@@ -1,0 +1,25 @@
+name: conflix
+version: 0.1.0.0
+github: "Arthi-chaud/conflix"
+license: BSD-3-Clause
+author: "Arthi-chaud"
+copyright: "2026 Arthi-chaud"
+
+description: Self-hosted media server for concert films and other music-related media
+
+dependencies:
+  - base >= 4.7 && < 5
+
+ghc-options:
+  - -Wall
+  - -Wcompat
+  - -Widentities
+  - -Wincomplete-record-updates
+  - -Wincomplete-uni-patterns
+  - -Wmissing-export-lists
+  - -Wmissing-home-modules
+  - -Wpartial-fields
+  - -Wredundant-constraints
+
+library:
+  source-dirs: src
