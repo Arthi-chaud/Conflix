@@ -21,5 +21,30 @@ ghc-options:
   - -Wpartial-fields
   - -Wredundant-constraints
 
+default-extensions:
+  - DataKinds
+  - DeriveGeneric
+  - LambdaCase
+  - RecordWildCards
+  - TemplateHaskell
+  - TupleSections
+
+executables:
+  conflix-api:
+    main: Main.hs
+    source-dirs: api
+    ghc-options:
+      - -threaded
+      - -rtsopts
+      - -with-rtsopts=-N
+    dependencies:
+      - aeson
+      - conflix
+      - servant-server
+      - warp
+
 library:
-  source-dirs: src
+  source-dirs: common
+  dependencies:
+    - githash
+    - template-haskell

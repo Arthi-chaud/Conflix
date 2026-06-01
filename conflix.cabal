@@ -22,14 +22,48 @@ source-repository head
 
 library
   exposed-modules:
-      Lib
+      Conflix.Common.BuildInfo
   other-modules:
       Paths_conflix
   autogen-modules:
       Paths_conflix
   hs-source-dirs:
-      src
+      common
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      LambdaCase
+      RecordWildCards
+      TemplateHaskell
+      TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       base >=4.7 && <5
+    , githash
+    , template-haskell
+  default-language: Haskell2010
+
+executable conflix-api
+  main-is: Main.hs
+  other-modules:
+      Conflix.Api.Endpoints.Index
+      Paths_conflix
+  autogen-modules:
+      Paths_conflix
+  hs-source-dirs:
+      api
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      LambdaCase
+      RecordWildCards
+      TemplateHaskell
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , conflix
+    , servant-server
+    , warp
   default-language: Haskell2010
