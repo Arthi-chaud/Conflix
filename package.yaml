@@ -32,8 +32,8 @@ default-extensions:
 
 executables:
   conflix-api:
-    main: Main.hs
-    source-dirs: api
+    main: ../Main.hs
+    source-dirs: api/src
     ghc-options:
       - -threaded
       - -rtsopts

@@ -45,14 +45,14 @@ library
   default-language: Haskell2010
 
 executable conflix-api
-  main-is: Main.hs
+  main-is: ../Main.hs
   other-modules:
       Conflix.Api.Endpoints.Index
       Paths_conflix
   autogen-modules:
       Paths_conflix
   hs-source-dirs:
-      api
+      api/src
   default-extensions:
       DataKinds
       DeriveGeneric
