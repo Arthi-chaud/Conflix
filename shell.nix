@@ -28,6 +28,7 @@ pkgs.mkShell {
     hlint
     (haskell-language-server.override { supportedGhcVersions = [ "9103" ]; })
     zlib
+    xz # Require by swagger ui
     pkg-config
   ]);
 

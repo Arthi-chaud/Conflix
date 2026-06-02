@@ -35,6 +35,7 @@ library
       LambdaCase
       RecordWildCards
       TemplateHaskell
+      TypeOperators
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
@@ -58,12 +59,18 @@ executable conflix-api
       LambdaCase
       RecordWildCards
       TemplateHaskell
+      TypeOperators
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , base >=4.7 && <5
     , conflix
+    , microlens
     , servant-server
+    , servant-swagger
+    , servant-swagger-ui
+    , swagger2
+    , text
     , warp
   default-language: Haskell2010

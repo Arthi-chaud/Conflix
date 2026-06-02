@@ -2,10 +2,11 @@ module Conflix.Api.Endpoints.Index (API, server) where
 
 import Conflix.Common.BuildInfo
 import Data.Aeson
+import Data.Swagger.Schema
 import GHC.Generics
 import Servant
 
-type API = Get '[JSON] IndexResponse
+type API = Summary "Index endpoint. Provides build number" :> Get '[JSON] IndexResponse
 
 data IndexResponse = IndexResponse
     { message :: String
@@ -14,6 +15,7 @@ data IndexResponse = IndexResponse
     deriving (Eq, Show, Generic)
 
 instance ToJSON IndexResponse
+instance ToSchema IndexResponse
 
 server :: Server API
 server = return $ IndexResponse "Welcome to Conflix's API" $$buildTagOrCommit
