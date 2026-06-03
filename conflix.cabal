@@ -41,11 +41,17 @@ library
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
-      base >=4.7 && <5
+      aeson
+    , base >=4.7 && <5
+    , containers
     , githash
     , log-base
+    , microlens
+    , mmorph
     , template-haskell
     , text
+    , time
+    , transformers
   default-language: Haskell2010
 
 executable conflix-api
@@ -73,6 +79,7 @@ executable conflix-api
       aeson
     , base >=4.7 && <5
     , conflix
+    , containers
     , http-types
     , microlens
     , mmorph

@@ -1,3 +1,4 @@
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RankNTypes #-}
 
 module Conflix.Common.Logger (
@@ -16,8 +17,15 @@ module Conflix.Common.Logger (
     logInfo_,
 ) where
 
-import Data.Text
+import Data.Aeson
+import Data.Aeson.KeyMap
+import Data.Aeson.Text (encodeToLazyText)
+import Data.Aeson.Types
+import qualified Data.Map as Map
+import Data.Text as T
 import qualified Data.Text.IO as Text
+import Data.Text.Lazy as T (toStrict)
+import Data.Time
 import Log
 import Log.Internal.Logger
 import System.Environment.Blank
@@ -38,8 +46,23 @@ readEnvMinLogLevel = do
 
 withStdoutLogger :: Text -> LogLevel -> ((forall a. LogT IO a -> IO a) -> LogT IO ()) -> IO ()
 withStdoutLogger appName minLogLevel action = do
-    logger <- mkLogger appName (Text.putStrLn . showLogMessage Nothing)
+    logger <- mkLogger appName (Text.putStrLn . formatLogMessage)
     withLogger logger (\lgr -> let runLog = runLogT appName lgr minLogLevel in runLog $ action runLog)
 
--- TODO: Customise format
--- TODO: Color?
+formatLogMessage :: LogMessage -> Text
+formatLogMessage LogMessage{..} =
+    T.concat $
+        [ T.pack $ formatTime defaultTimeLocale "[%Y-%m-%d %H:%M:%S]" lmTime
+        , " "
+        , T.concat ["[", lmComponent, "]"]
+        , " "
+        , T.concat ["[", showLogLevel lmLevel, "]"]
+        , " "
+        , lmMessage
+        ]
+            ++ if lmData == emptyObject
+                then []
+                else [" ", fmtData lmData]
+  where
+    fmtData (Object kvs) = Map.foldMapWithKey (\key val -> T.concat [key, "=", T.toStrict $ encodeToLazyText val, " "]) $ toMapText kvs
+    fmtData val = T.toStrict $ encodeToLazyText val

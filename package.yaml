@@ -10,6 +10,12 @@ description: Self-hosted media server for concert films and other music-related 
 
 dependencies:
   - base >= 4.7 && < 5
+  - aeson
+  - containers
+  - text
+  - microlens
+  - mmorph
+  - transformers
 
 ghc-options:
   - -Wall
@@ -40,17 +46,12 @@ executables:
       - -rtsopts
       - -with-rtsopts=-N
     dependencies:
-      - aeson
       - conflix
       - http-types
-      - microlens
-      - mmorph
-      - transformers
       - servant-server
       - servant-swagger
       - servant-swagger-ui
       - swagger2
-      - text
       - uuid
       - wai
       - warp
@@ -61,4 +62,4 @@ library:
     - githash
     - log-base
     - template-haskell
-    - text
+    - time
