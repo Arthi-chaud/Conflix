@@ -48,6 +48,7 @@ executable conflix-api
   main-is: ../Main.hs
   other-modules:
       Conflix.Api.Endpoints.Index
+      Servant.Swagger.Tag
       Paths_conflix
   autogen-modules:
       Paths_conflix
