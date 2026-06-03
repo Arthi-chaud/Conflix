@@ -42,17 +42,22 @@ executables:
     dependencies:
       - aeson
       - conflix
+      - http-types
       - microlens
+      - mmorph
       - servant-server
       - servant-swagger
       - servant-swagger-ui
       - swagger2
       - text
       - uuid
+      - wai
       - warp
 
 library:
   source-dirs: common
   dependencies:
     - githash
+    - log-base
     - template-haskell
+    - text

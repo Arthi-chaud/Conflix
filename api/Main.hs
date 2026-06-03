@@ -1,3 +1,4 @@
+{-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TemplateHaskell #-}
 
@@ -6,9 +7,18 @@ module Main (main) where
 import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Index as Index
 import Conflix.Common.BuildInfo
-import Data.Swagger
+import Conflix.Common.Logger
+import Conflix.Common.Port
+import Control.Monad.Morph
+import Data.Aeson
+import Data.Aeson.Key
+import Data.Bifunctor (Bifunctor (bimap))
+import Data.Swagger hiding (port)
 import qualified Data.Text as T
+import Data.Text.Encoding
 import Lens.Micro
+import Network.HTTP.Types.Status
+import Network.Wai
 import Network.Wai.Handler.Warp
 import Servant
 import Servant.Swagger
@@ -38,7 +48,24 @@ app :: Application
 app = serve api server
 
 main :: IO ()
-main = run 8081 app
-
--- TODO: Lookup port from env
--- TODO: When the server is run in prod, specify to swagger the base path
+main = do
+    -- TODO: When the server is run in prod, specify to swagger the base path
+    port <- readEnvPort 80
+    logLevel <- readEnvMinLogLevel
+    withStdoutLogger "API" logLevel $ \runLog -> do
+        let settings = setLogger (\req st _ -> runLog $ logRequest req st) $ setPort port defaultSettings
+        lift $ runSettings settings app
+  where
+    logRequest req st =
+        logInfo
+            (decodeUtf8Lenient $ rawPathInfo req)
+            $ object
+                ( bimap
+                    fromString
+                    String
+                    <$> [ ("method", decodeUtf8Lenient $ requestMethod req)
+                        , ("query", decodeUtf8Lenient $ rawQueryString req)
+                        , ("status", T.pack $ show $ statusCode st) -- TODO: Shows as string, should be number
+                        , ("agent", maybe "null" decodeUtf8Lenient $ requestHeaderUserAgent req)
+                        ]
+                )
