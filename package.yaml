@@ -45,6 +45,7 @@ executables:
       - http-types
       - microlens
       - mmorph
+      - transformers
       - servant-server
       - servant-swagger
       - servant-swagger-ui

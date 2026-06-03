@@ -2,6 +2,7 @@
 
 module Conflix.Api.Endpoints.Index (API, endpoints) where
 
+import Conflix.Api.App
 import Conflix.Common.BuildInfo
 import Data.Aeson
 import Data.Swagger
@@ -27,5 +28,5 @@ instance ToSchema IndexResponse where
                 . example
                 ?~ toJSON (IndexResponse "Generic welcome message" "v0.0.1")
 
-endpoints :: Server API
+endpoints :: ServerT API AppM
 endpoints = return $ IndexResponse "Welcome to Conflix's API" $$buildTagOrCommit

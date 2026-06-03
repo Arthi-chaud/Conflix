@@ -51,6 +51,7 @@ library
 executable conflix-api
   main-is: ../Main.hs
   other-modules:
+      Conflix.Api.App
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
       Servant.Swagger.Tag
@@ -80,6 +81,7 @@ executable conflix-api
     , servant-swagger-ui
     , swagger2
     , text
+    , transformers
     , uuid
     , wai
     , warp

@@ -4,12 +4,14 @@
 
 module Main (main) where
 
+import Conflix.Api.App
 import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Index as Index
 import Conflix.Common.BuildInfo
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad.Morph
+import Control.Monad.Trans.Reader (runReaderT)
 import Data.Aeson
 import Data.Aeson.Key
 import Data.Bifunctor (Bifunctor (bimap))
@@ -27,8 +29,8 @@ import Servant.Swagger.UI
 type API = Index.API :<|> Artist.API
 type APIWithSwagger = SwaggerSchemaUI "swagger" "swagger.json" :<|> API
 
-server :: Server APIWithSwagger
-server = swaggerSchemaUIServer swaggerDoc :<|> Index.endpoints :<|> Artist.endpoints
+server :: ServerT APIWithSwagger AppM
+server = swaggerSchemaUIServerT swaggerDoc :<|> Index.endpoints :<|> Artist.endpoints
 
 swaggerDoc :: Swagger
 swaggerDoc =
@@ -44,8 +46,8 @@ swaggerDoc =
 api :: Proxy APIWithSwagger
 api = Proxy
 
-app :: Application
-app = serve api server
+app :: State -> Application
+app s = serve api $ hoistServer api (`runReaderT` s) server
 
 main :: IO ()
 main = do
@@ -54,10 +56,11 @@ main = do
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "API" logLevel $ \runLog -> do
         let settings = setLogger (\req st _ -> runLog $ logRequest req st) $ setPort port defaultSettings
-        lift $ runSettings settings app
+            state = MkState runLog
+        lift $ runSettings settings (app state)
   where
     logRequest req st =
-        logInfo
+        logTrace
             (decodeUtf8Lenient $ rawPathInfo req)
             $ object
                 ( bimap

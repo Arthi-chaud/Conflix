@@ -1,5 +1,8 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module Conflix.Api.Endpoints.Artist (API, endpoints) where
 
+import Conflix.Api.App
 import Data.Aeson
 import Data.Swagger
 import Data.UUID
@@ -22,5 +25,6 @@ instance ToJSON ArtistResponse
 
 instance ToSchema ArtistResponse
 
-endpoints :: Server API
-endpoints = \uuid -> return $ ArtistResponse uuid "ABBA"
+endpoints :: ServerT API AppM
+endpoints = \uuid -> do
+    return $ ArtistResponse uuid "ABBA"

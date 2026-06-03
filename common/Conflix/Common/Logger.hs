@@ -3,10 +3,11 @@
 module Conflix.Common.Logger (
     withStdoutLogger,
     readEnvMinLogLevel,
-    LogLevel,
+    LogLevel (..),
+    MonadLog (..),
+    LogT,
 
     -- * Logging functions
-    logMessage,
     logTrace,
     logTrace_,
     logAttention,
@@ -35,7 +36,7 @@ readEnvMinLogLevel = do
         Just _ -> printf "Invalid log level. Using %s instead" (Prelude.show defaultLogLevel) >> return defaultLogLevel
         Nothing -> return defaultLogLevel
 
-withStdoutLogger :: Text -> LogLevel -> ((LogT IO () -> IO ()) -> LogT IO ()) -> IO ()
+withStdoutLogger :: Text -> LogLevel -> ((forall a. LogT IO a -> IO a) -> LogT IO ()) -> IO ()
 withStdoutLogger appName minLogLevel action = do
     logger <- mkLogger appName (Text.putStrLn . showLogMessage Nothing)
     withLogger logger (\lgr -> let runLog = runLogT appName lgr minLogLevel in runLog $ action runLog)
