@@ -48,6 +48,7 @@ executables:
       - servant-swagger-ui
       - swagger2
       - text
+      - uuid
       - warp
 
 library:

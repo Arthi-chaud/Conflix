@@ -1,7 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TemplateHaskell #-}
 
 module Main (main) where
 
+import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Index as Index
 import Conflix.Common.BuildInfo
 import Data.Swagger
@@ -12,21 +14,22 @@ import Servant
 import Servant.Swagger
 import Servant.Swagger.UI
 
-type API = Index.API
+type API = Index.API :<|> Artist.API
 type APIWithSwagger = SwaggerSchemaUI "swagger" "swagger.json" :<|> API
 
 server :: Server APIWithSwagger
-server = swaggerSchemaUIServer swaggerDoc :<|> Index.server
+server = swaggerSchemaUIServer swaggerDoc :<|> Index.endpoints :<|> Artist.endpoints
 
 swaggerDoc :: Swagger
 swaggerDoc =
     toSwagger (Proxy :: Proxy API)
         & info
-            . title
-            .~ "Conflix API"
+        . title
+        .~ "Conflix API"
         & info
-            . version
-            .~ T.pack $$buildTagOrCommit
+        . version
+        .~ T.pack
+            $$buildTagOrCommit
 
 api :: Proxy APIWithSwagger
 api = Proxy

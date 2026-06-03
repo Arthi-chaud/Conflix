@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Endpoints.Index (API, server) where
+module Conflix.Api.Endpoints.Index (API, endpoints) where
 
 import Conflix.Common.BuildInfo
 import Data.Aeson
@@ -27,5 +27,5 @@ instance ToSchema IndexResponse where
                 . example
                 ?~ toJSON (IndexResponse "Generic welcome message" "v0.0.1")
 
-server :: Server API
-server = return $ IndexResponse "Welcome to Conflix's API" $$buildTagOrCommit
+endpoints :: Server API
+endpoints = return $ IndexResponse "Welcome to Conflix's API" $$buildTagOrCommit
