@@ -48,6 +48,7 @@ library
     , log-base
     , microlens
     , mmorph
+    , scientific
     , template-haskell
     , text
     , time
@@ -83,6 +84,7 @@ executable conflix-api
     , http-types
     , microlens
     , mmorph
+    , scientific
     , servant-server
     , servant-swagger
     , servant-swagger-ui

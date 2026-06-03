@@ -14,7 +14,8 @@ import Control.Monad.Morph
 import Control.Monad.Trans.Reader (runReaderT)
 import Data.Aeson
 import Data.Aeson.Key
-import Data.Bifunctor (Bifunctor (bimap))
+import Data.Bifunctor (first)
+import Data.Scientific
 import Data.Swagger hiding (port)
 import qualified Data.Text as T
 import Data.Text.Encoding
@@ -63,12 +64,11 @@ main = do
         logTrace
             (decodeUtf8Lenient $ rawPathInfo req)
             $ object
-                ( bimap
+                ( first
                     fromString
-                    String
-                    <$> [ ("method", decodeUtf8Lenient $ requestMethod req)
-                        , ("query", decodeUtf8Lenient $ rawQueryString req)
-                        , ("status", T.pack $ show $ statusCode st) -- TODO: Shows as string, should be number
-                        , ("agent", maybe "null" decodeUtf8Lenient $ requestHeaderUserAgent req)
+                    <$> [ ("method", String $ decodeUtf8Lenient $ requestMethod req)
+                        , ("query", String $ decodeUtf8Lenient $ rawQueryString req)
+                        , ("status", Number $ scientific (fromIntegral $ statusCode st) 0)
+                        , ("agent", maybe Null (String . decodeUtf8Lenient) $ requestHeaderUserAgent req)
                         ]
                 )

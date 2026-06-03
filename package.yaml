@@ -16,6 +16,7 @@ dependencies:
   - microlens
   - mmorph
   - transformers
+  - scientific
 
 ghc-options:
   - -Wall
