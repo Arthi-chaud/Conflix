@@ -15,6 +15,7 @@ import Control.Monad.Trans.Reader (runReaderT)
 import Data.Aeson
 import Data.Aeson.Key
 import Data.Bifunctor (first)
+import qualified Data.ByteString.Char8 as BS
 import Data.Scientific
 import Data.Swagger hiding (port)
 import qualified Data.Text as T
@@ -24,6 +25,7 @@ import Network.HTTP.Types.Status
 import Network.Wai
 import Network.Wai.Handler.Warp
 import Servant
+import Servant.API.ContentTypes
 import Servant.Swagger
 import Servant.Swagger.UI
 
@@ -32,6 +34,59 @@ type APIWithSwagger = SwaggerSchemaUI "swagger" "swagger.json" :<|> API
 
 server :: ServerT APIWithSwagger AppM
 server = swaggerSchemaUIServerT swaggerDoc :<|> Index.endpoints :<|> Artist.endpoints
+
+api :: Proxy APIWithSwagger
+api = Proxy
+
+app :: State -> Application
+app s = serveWithContext api (errorFormatters :. EmptyContext) $ hoistServer api (`runReaderT` s) server
+
+main :: IO ()
+main = do
+    -- TODO: When the server is run in prod, specify to swagger the base path
+    port <- readEnvPort 80
+    logLevel <- readEnvMinLogLevel
+    withStdoutLogger "API" logLevel $ \runLog -> do
+        let settings = setLogger (\req st _ -> runLog $ logRequest req st) $ setPort port defaultSettings
+            state = MkState runLog
+        lift $ runSettings settings (app state)
+
+-- Config + Utils
+
+errorFormatters :: ErrorFormatters
+errorFormatters =
+    defaultErrorFormatters
+        { bodyParserErrorFormatter = const errorFormatter
+        , urlParseErrorFormatter = const errorFormatter
+        , notFoundErrorFormatter = (`errorFormatter` "Route not found")
+        }
+  where
+    errorFormatter req err =
+        let
+            value = object ["error" .= err]
+            accH = getAcceptHeader req
+         in
+            case handleAcceptH (Proxy :: Proxy '[JSON]) accH value of
+                Nothing -> err400{errBody = BS.fromStrict $ BS.pack err}
+                Just (ctypeH, body) ->
+                    err400
+                        { errBody = body
+                        , errHeaders = [("Content-Type", BS.toStrict ctypeH)]
+                        }
+
+logRequest :: Request -> Status -> LogT IO ()
+logRequest req st =
+    logTrace
+        (decodeUtf8Lenient $ rawPathInfo req)
+        $ object
+            ( first
+                fromString
+                <$> [ ("method", String $ decodeUtf8Lenient $ requestMethod req)
+                    , ("query", String $ decodeUtf8Lenient $ rawQueryString req)
+                    , ("status", Number $ scientific (fromIntegral $ statusCode st) 0)
+                    , ("agent", maybe Null (String . decodeUtf8Lenient) $ requestHeaderUserAgent req)
+                    ]
+            )
 
 swaggerDoc :: Swagger
 swaggerDoc =
@@ -43,32 +98,3 @@ swaggerDoc =
         . version
         .~ T.pack
             $$buildTagOrCommit
-
-api :: Proxy APIWithSwagger
-api = Proxy
-
-app :: State -> Application
-app s = serve api $ hoistServer api (`runReaderT` s) server
-
-main :: IO ()
-main = do
-    -- TODO: When the server is run in prod, specify to swagger the base path
-    port <- readEnvPort 80
-    logLevel <- readEnvMinLogLevel
-    withStdoutLogger "API" logLevel $ \runLog -> do
-        let settings = setLogger (\req st _ -> runLog $ logRequest req st) $ setPort port defaultSettings
-            state = MkState runLog
-        lift $ runSettings settings (app state)
-  where
-    logRequest req st =
-        logTrace
-            (decodeUtf8Lenient $ rawPathInfo req)
-            $ object
-                ( first
-                    fromString
-                    <$> [ ("method", String $ decodeUtf8Lenient $ requestMethod req)
-                        , ("query", String $ decodeUtf8Lenient $ rawQueryString req)
-                        , ("status", Number $ scientific (fromIntegral $ statusCode st) 0)
-                        , ("agent", maybe Null (String . decodeUtf8Lenient) $ requestHeaderUserAgent req)
-                        ]
-                )

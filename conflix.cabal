@@ -43,6 +43,7 @@ library
   build-depends:
       aeson
     , base >=4.7 && <5
+    , bytestring
     , containers
     , githash
     , log-base
@@ -79,12 +80,14 @@ executable conflix-api
   build-depends:
       aeson
     , base >=4.7 && <5
+    , bytestring
     , conflix
     , containers
     , http-types
     , microlens
     , mmorph
     , scientific
+    , servant
     , servant-server
     , servant-swagger
     , servant-swagger-ui

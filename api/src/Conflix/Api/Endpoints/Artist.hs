@@ -12,7 +12,7 @@ import Servant.Swagger.Tag
 
 type API =
     SwaggerTag "Artist"
-        :> "artist"
+        :> "artists"
         :> (Capture "id" UUID :> Summary "Get one artist" :> Get '[JSON] ArtistResponse)
 
 data ArtistResponse = ArtistResponse

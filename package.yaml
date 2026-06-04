@@ -12,6 +12,7 @@ dependencies:
   - base >= 4.7 && < 5
   - aeson
   - containers
+  - bytestring
   - text
   - microlens
   - mmorph
@@ -49,6 +50,7 @@ executables:
     dependencies:
       - conflix
       - http-types
+      - servant
       - servant-server
       - servant-swagger
       - servant-swagger-ui
