@@ -26,6 +26,7 @@ pkgs.mkShell {
   ++ (with pkgs; [
     fourmolu
     hlint
+    ghcid
     (haskell-language-server.override { supportedGhcVersions = [ "9103" ]; })
     zlib
     xz # Require by swagger ui

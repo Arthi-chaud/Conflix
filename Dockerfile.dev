@@ -1,0 +1,13 @@
+FROM haskell:9.10.3-slim-bookworm
+
+RUN apt update -y && apt install --no-install-recommends -y \
+	liblzma-dev \
+	pkg-config
+
+
+WORKDIR /app
+RUN stack install ghcid
+COPY stack.yaml stack.yaml.lock package.yaml ./
+RUN stack build --system-ghc --dependencies-only
+
+CMD ["stack", "build", "--exec", "ghcid --command \"stack ghci conflix:exe:$APP\" --test Main.main"]
