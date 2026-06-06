@@ -49,6 +49,10 @@ executables:
       - -with-rtsopts=-N
     dependencies:
       - conflix
+      - hasql
+      - hasql-pool
+      - hasql-migration
+      - hasql-transaction
       - http-types
       - servant
       - servant-server

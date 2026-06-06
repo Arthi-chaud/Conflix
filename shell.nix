@@ -31,6 +31,8 @@ pkgs.mkShell {
     zlib
     xz # Require by swagger ui
     pkg-config
+    sleek
+    libpq
   ]);
 
   NIX_PATH = "nixpkgs=" + pkgs.path;
