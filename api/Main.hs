@@ -47,7 +47,10 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "API" logLevel $ \runLog -> do
-        let settings = setLogger (\req st _ -> runLog $ logRequest req st) $ setPort port defaultSettings
+        let settings =
+                setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
+                    setLogger (\req st _ -> runLog $ logRequest req st) $
+                        setPort port defaultSettings
             state = MkState runLog
         lift $ runSettings settings (app state)
 
