@@ -12,14 +12,13 @@ services:
       APP: conflix-api
       PORT: 4000
       LOG_LEVEL: 0
+      POSTGRES_HOST: db
     ports:
       - 4000:4000
     volumes:
-      - ./api:/app/api
-      - ./common:/app/common
+      - ./:/app
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
-      - .git:/app/.git
 
   db:
     image: postgres:alpine3.22
