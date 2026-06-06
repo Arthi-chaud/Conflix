@@ -17,6 +17,8 @@ services:
     volumes:
       - ./api:/app/api
       - ./common:/app/common
+      - root_stack:/root/.stack
+      - project_stack:/app/.stack-work
       - .git:/app/.git
 
   db:
@@ -27,3 +29,6 @@ services:
       timeout: 5s
       retries: 10
     env_file: .env
+volumes:
+  project_stack:
+  root_stack:
