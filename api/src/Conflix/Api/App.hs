@@ -7,10 +7,12 @@ module Conflix.Api.App (AppM, State (..)) where
 import Conflix.Common.Logger
 import Control.Monad.IO.Class
 import Control.Monad.Trans.Reader
+import Hasql.Pool (Pool)
 import Servant
 
 data State = MkState
     { logger :: forall a. LogT IO a -> IO a
+    , dbPool :: Pool
     }
 
 type AppM = ReaderT State Handler

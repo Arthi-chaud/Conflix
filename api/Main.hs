@@ -5,6 +5,7 @@
 module Main (main) where
 
 import Conflix.Api.App
+import Conflix.Api.Db.Setup
 import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Index as Index
 import Conflix.Common.BuildInfo
@@ -43,16 +44,18 @@ app s = serveWithContext api (errorFormatters :. EmptyContext) $ hoistServer api
 
 main :: IO ()
 main = do
-    -- TODO: When the server is run in prod, specify to swagger the base path
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
-    withStdoutLogger "API" logLevel $ \runLog -> do
+    withStdoutLogger "API" logLevel $ \runLog -> lift $ do
         let settings =
                 setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
                     setLogger (\req st _ -> runLog $ logRequest req st) $
                         setPort port defaultSettings
-            state = MkState runLog
-        lift $ runSettings settings (app state)
+
+        pool <- createDbPool
+        applyMigrations runLog pool
+        -- TODO: Handle resource cleanup/release pool
+        runSettings settings (app $ MkState runLog pool)
 
 -- Config + Utils
 
@@ -91,6 +94,7 @@ logRequest req st =
                     ]
             )
 
+-- TODO: When the server is run in prod, specify to swagger the base path
 swaggerDoc :: Swagger
 swaggerDoc =
     toSwagger (Proxy :: Proxy API)
