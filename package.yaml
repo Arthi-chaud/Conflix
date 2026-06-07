@@ -60,6 +60,7 @@ executables:
       - servant-swagger-ui
       - swagger2
       - uuid
+      - unix
       - wai
       - warp
 

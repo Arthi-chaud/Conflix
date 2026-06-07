@@ -1,8 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Db.Setup (createDbPool, applyMigrations) where
+module Conflix.Api.Db.Setup (withDbPool, applyMigrations) where
 
 import Conflix.Common.Logger
+import Control.Exception
 import Control.Monad
 import Data.List (singleton)
 import qualified Data.Text as T
@@ -10,15 +11,20 @@ import qualified Hasql.Connection.Setting as DBConn
 import qualified Hasql.Connection.Setting.Connection as DBConn
 import qualified Hasql.Connection.Setting.Connection.Param as DBConn
 import Hasql.Migration
-import Hasql.Pool (Pool, acquire, use)
+import Hasql.Pool (Pool, acquire, release, use)
 import Hasql.Pool.Config as Pool
 import Hasql.Transaction.Sessions
 import System.Environment (getEnv)
 
-createDbPool :: IO Pool
-createDbPool = acquire (Pool.settings [Pool.dynamicConnectionSettings (singleton <$> readEnvDbSettings)])
+withDbPool :: RunLogger () -> (Pool -> IO ()) -> IO ()
+withDbPool runLog action = do
+    pool <- acquire (Pool.settings [Pool.dynamicConnectionSettings (singleton <$> readEnvDbSettings)])
+    runLog $ logTrace_ "Database pool acquired"
+    action pool `finally` do
+        release pool
+        runLog $ logTrace_ "Database pool released"
 
-applyMigrations :: (LogT IO () -> IO ()) -> Pool -> IO ()
+applyMigrations :: RunLogger () -> Pool -> IO ()
 applyMigrations runLog pool = do
     migrations <- loadMigrationsFromDirectory "./api/migrations"
     r <-

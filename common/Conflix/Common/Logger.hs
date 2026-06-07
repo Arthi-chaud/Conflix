@@ -2,6 +2,7 @@
 {-# LANGUAGE RankNTypes #-}
 
 module Conflix.Common.Logger (
+    RunLogger,
     withStdoutLogger,
     readEnvMinLogLevel,
     LogLevel (..),
@@ -31,6 +32,8 @@ import Log.Internal.Logger
 import System.Environment.Blank
 import Text.Printf
 
+type RunLogger a = LogT IO a -> IO a
+
 -- | Reads the env var "LOG_LEVEL" (value between 0 and 2 inc.) and returns a 'LogLevel'
 --
 -- LOG_LEVEL=0 will return 'LogTrace'
@@ -44,10 +47,18 @@ readEnvMinLogLevel = do
         Just _ -> printf "Invalid log level. Using %s instead" (Prelude.show defaultLogLevel) >> return defaultLogLevel
         Nothing -> return defaultLogLevel
 
-withStdoutLogger :: Text -> LogLevel -> ((forall a. LogT IO a -> IO a) -> LogT IO ()) -> IO ()
+withStdoutLogger :: Text -> LogLevel -> ((forall a. RunLogger a) -> LogT IO ()) -> IO ()
 withStdoutLogger appName minLogLevel action = do
     logger <- mkLogger appName (Text.putStrLn . formatLogMessage)
-    withLogger logger (\lgr -> let runLog = runLogT appName lgr minLogLevel in runLog $ action runLog)
+    withLogger
+        logger
+        ( \lgr ->
+            let runLog = runLogT appName lgr minLogLevel
+             in runLog $ do
+                    runLog $ logTrace_ "Logger created"
+                    action runLog
+                    runLog $ logTrace_ "Logger destroyed"
+        )
 
 formatLogMessage :: LogMessage -> Text
 formatLogMessage LogMessage{..} =

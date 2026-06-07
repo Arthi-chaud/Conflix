@@ -11,6 +11,7 @@ import qualified Conflix.Api.Endpoints.Index as Index
 import Conflix.Common.BuildInfo
 import Conflix.Common.Logger
 import Conflix.Common.Port
+import Control.Monad (void)
 import Control.Monad.Morph
 import Control.Monad.Trans.Reader (runReaderT)
 import Data.Aeson
@@ -29,6 +30,7 @@ import Servant
 import Servant.API.ContentTypes
 import Servant.Swagger
 import Servant.Swagger.UI
+import System.Posix (Handler (Catch), installHandler, sigINT)
 
 type API = Index.API :<|> Artist.API
 type APIWithSwagger = SwaggerSchemaUI "swagger" "swagger.json" :<|> API
@@ -47,15 +49,21 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "API" logLevel $ \runLog -> lift $ do
-        let settings =
-                setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
-                    setLogger (\req st _ -> runLog $ logRequest req st) $
-                        setPort port defaultSettings
+        withDbPool runLog $ \pool -> do
+            let settings =
+                    setInstallShutdownHandler (setupShutdownHandler runLog) $
+                        setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
+                            setLogger (\req st _ -> runLog $ logRequest req st) $
+                                setPort port defaultSettings
 
-        pool <- createDbPool
-        applyMigrations runLog pool
-        -- TODO: Handle resource cleanup/release pool
-        runSettings settings (app $ MkState runLog pool)
+            applyMigrations runLog pool
+            runSettings settings (app $ MkState runLog pool)
+  where
+    setupShutdownHandler runLog closeSocket =
+        void $
+            installHandler sigINT (Catch $ shutdownHandler runLog closeSocket) Nothing
+    -- TODO: Test in prod docker
+    shutdownHandler runLog closeSocket = runLog (logAttention_ "Shutting down...") >> closeSocket
 
 -- Config + Utils
 

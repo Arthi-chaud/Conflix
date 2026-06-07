@@ -99,6 +99,7 @@ executable conflix-api
     , swagger2
     , text
     , transformers
+    , unix
     , uuid
     , wai
     , warp
