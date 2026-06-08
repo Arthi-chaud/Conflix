@@ -25,6 +25,5 @@ instance ToJSON ArtistResponse
 
 instance ToSchema ArtistResponse
 
-endpoints :: ServerT API AppM
-endpoints = \uuid -> do
-    return $ ArtistResponse uuid "ABBA"
+endpoints :: (MonadDb m) => ServerT API m
+endpoints = \uuid -> return $ ArtistResponse uuid "ABBA"

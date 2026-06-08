@@ -2,12 +2,18 @@
 {-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE RankNTypes #-}
 
-module Conflix.Api.App (AppM, State (..)) where
+module Conflix.Api.App (
+    AppM,
+    State (..),
+    MonadLog (..),
+    MonadDb (..),
+) where
 
 import Conflix.Common.Logger
 import Control.Monad.IO.Class
 import Control.Monad.Trans.Reader
-import Hasql.Pool (Pool)
+import Hasql.Pool (Pool, use)
+import Hasql.Session (Session)
 import Servant
 
 data State = MkState
@@ -28,3 +34,14 @@ instance MonadLog AppM where
     localData p = withReaderT (\st -> st{logger = logger st . localData p})
     localDomain p = withReaderT (\st -> st{logger = logger st . localDomain p})
     localMaxLogLevel p = withReaderT (\st -> st{logger = logger st . localMaxLogLevel p})
+
+class (Monad m) => MonadDb m where
+    withDb :: Session a -> m a
+
+instance MonadDb AppM where
+    withDb session = do
+        MkState{dbPool} <- ask
+        res <- liftIO $ use dbPool session
+        case res of
+            Right val -> pure val
+            Left err -> fail (show err)
