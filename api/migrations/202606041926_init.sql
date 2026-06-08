@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS "images" (
     "type" "image_type" NOT NULL,
     "blurhash" varchar(40),
     "aspect_ratio" double precision,
-    "colors" integer [],
+    "colors" varchar(7) [],
     CONSTRAINT "image_id_unique" UNIQUE("id"),
     CONSTRAINT "image_aspect_ratio_pos" CHECK (
         0 < "images"."aspect_ratio"
