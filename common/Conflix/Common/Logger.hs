@@ -16,6 +16,10 @@ module Conflix.Common.Logger (
     logAttention_,
     logInfo,
     logInfo_,
+
+    -- * Helpers
+    (.=),
+    object,
 ) where
 
 import Data.Aeson

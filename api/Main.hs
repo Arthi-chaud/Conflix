@@ -15,8 +15,6 @@ import Control.Monad (void)
 import Control.Monad.Morph
 import Control.Monad.Trans.Reader (runReaderT)
 import Data.Aeson
-import Data.Aeson.Key
-import Data.Bifunctor (first)
 import qualified Data.ByteString.Char8 as BS
 import Data.Scientific
 import Data.Swagger hiding (port)
@@ -93,14 +91,11 @@ logRequest req st =
     logTrace
         (decodeUtf8Lenient $ rawPathInfo req)
         $ object
-            ( first
-                fromString
-                <$> [ ("method", String $ decodeUtf8Lenient $ requestMethod req)
-                    , ("query", String $ decodeUtf8Lenient $ rawQueryString req)
-                    , ("status", Number $ scientific (fromIntegral $ statusCode st) 0)
-                    , ("agent", maybe Null (String . decodeUtf8Lenient) $ requestHeaderUserAgent req)
-                    ]
-            )
+            [ "method" .= decodeUtf8Lenient (requestMethod req)
+            , "query" .= decodeUtf8Lenient (rawQueryString req)
+            , "status" .= scientific (fromIntegral $ statusCode st) 0
+            , "agent" .= maybe Null (String . decodeUtf8Lenient) (requestHeaderUserAgent req)
+            ]
 
 -- TODO: When the server is run in prod, specify to swagger the base path
 swaggerDoc :: Swagger
