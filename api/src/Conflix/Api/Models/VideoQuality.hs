@@ -1,5 +1,3 @@
-{-# OPTIONS_GHC -Wno-orphans #-}
-
 module Conflix.Api.Models.VideoQuality (VideoQuality (..)) where
 
 import Conflix.Api.Db.Models.VideoQuality

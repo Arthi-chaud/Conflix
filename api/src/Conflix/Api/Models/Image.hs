@@ -1,8 +1,8 @@
-{-# OPTIONS_GHC -Wno-orphans #-}
-
 module Conflix.Api.Models.Image (Image (..), ImageType (..)) where
 
+import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Db.Models.Image (ImageType (..))
+import Conflix.Api.Models.Internal.FromDbModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson
 import Data.Aeson.TH
@@ -25,3 +25,6 @@ $(deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix "ima
 
 instance ToSchema ImageType
 instance ToSchema Image
+
+instance FromDbToModel (Db.Image Db.Result) Image where
+    toModel Db.Image{..} = Image{..}

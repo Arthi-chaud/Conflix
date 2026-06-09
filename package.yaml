@@ -29,13 +29,17 @@ ghc-options:
   - -Wmissing-home-modules
   - -Wpartial-fields
   - -Wredundant-constraints
+  - -Wno-orphans
 
 default-extensions:
   - DataKinds
   - DeriveAnyClass
   - DeriveGeneric
   - DerivingStrategies
+  - FlexibleInstances
+  - FlexibleContexts
   - LambdaCase
+  - MultiParamTypeClasses
   - RecordWildCards
   - StandaloneDeriving
   - TemplateHaskell

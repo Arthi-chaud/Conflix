@@ -18,7 +18,7 @@ data ExtraType
     | AlternateView
     | Backdrops
     | Performance
-    | Other
+    | OtherExtra
     deriving (Eq, Show, Generic)
 
 makeDBEnum

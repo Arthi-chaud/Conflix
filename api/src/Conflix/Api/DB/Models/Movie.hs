@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Db.Models.Movie (Movie (..), movieSchema) where
+module Conflix.Api.Db.Models.Movie (MovieType (..), Movie (..), movieSchema) where
 
 import Conflix.Api.Db.Models.Internal.TH
 import Data.Int
@@ -10,7 +10,7 @@ import Data.UUID
 import GHC.Generics
 import Rel8
 
-data MovieType = Concert | Documentary | RealMovie | Other deriving (Eq, Show, Generic)
+data MovieType = Concert | Documentary | RealMovie | OtherMovieType deriving (Eq, Show, Generic)
 
 makeDBEnum ''MovieType "movie_type" ["concert", "documentary", "movie", "other"]
 

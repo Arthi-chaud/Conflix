@@ -1,5 +1,7 @@
 module Conflix.Api.Models.File (File (..)) where
 
+import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Models.Internal.FromDbModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.VideoQuality (VideoQuality)
 import Data.Aeson.TH
@@ -22,3 +24,6 @@ data File = File
 $(deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix "file"} ''File)
 
 instance ToSchema File
+
+instance FromDbToModel (Db.File Db.Result) File where
+    toModel Db.File{..} = File{..}
