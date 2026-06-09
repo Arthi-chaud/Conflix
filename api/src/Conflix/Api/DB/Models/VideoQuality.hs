@@ -16,7 +16,20 @@ data VideoQuality
     | P360
     | P240
     | Other
-    deriving (Eq, Show, Generic)
+    deriving (Eq, Generic)
+
+instance Show VideoQuality where
+    show = \case
+        K8 -> "8k"
+        K4 -> "4k"
+        K2 -> "2k"
+        P1080 -> "1080p"
+        P720 -> "720p"
+        P576 -> "576p"
+        P480 -> "480p"
+        P360 -> "360p"
+        P240 -> "240p"
+        Other -> "other"
 
 makeDBEnum
     ''VideoQuality

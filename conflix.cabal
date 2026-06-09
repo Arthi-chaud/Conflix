@@ -75,6 +75,11 @@ executable conflix-api
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
+      Conflix.Api.Models.Artist
+      Conflix.Api.Models.File
+      Conflix.Api.Models.Image
+      Conflix.Api.Models.Internal.Utils
+      Conflix.Api.Models.VideoQuality
       Servant.Swagger.Tag
       Paths_conflix
   autogen-modules:
