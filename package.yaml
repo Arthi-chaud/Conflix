@@ -32,9 +32,12 @@ ghc-options:
 
 default-extensions:
   - DataKinds
+  - DeriveAnyClass
   - DeriveGeneric
+  - DerivingStrategies
   - LambdaCase
   - RecordWildCards
+  - StandaloneDeriving
   - TemplateHaskell
   - TypeOperators
   - TupleSections
@@ -54,11 +57,14 @@ executables:
       - hasql-migration
       - hasql-transaction
       - http-types
+      - rel8
       - servant
       - servant-server
       - servant-swagger
       - servant-swagger-ui
       - swagger2
+      - template-haskell
+      - time
       - uuid
       - unix
       - wai

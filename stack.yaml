@@ -2,3 +2,5 @@ resolver: lts-24.43 # GHC 9.10.3
 system-ghc: true
 packages:
   - .
+extra-deps:
+  - rel8-1.7.0.0

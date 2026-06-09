@@ -33,9 +33,12 @@ library
       common
   default-extensions:
       DataKinds
+      DeriveAnyClass
       DeriveGeneric
+      DerivingStrategies
       LambdaCase
       RecordWildCards
+      StandaloneDeriving
       TemplateHaskell
       TypeOperators
       TupleSections
@@ -60,6 +63,15 @@ executable conflix-api
   main-is: ../Main.hs
   other-modules:
       Conflix.Api.App
+      Conflix.Api.Db.Models.Artist
+      Conflix.Api.Db.Models.Chapter
+      Conflix.Api.Db.Models.Extra
+      Conflix.Api.Db.Models.File
+      Conflix.Api.Db.Models.Image
+      Conflix.Api.Db.Models.Internal.TH
+      Conflix.Api.Db.Models.Movie
+      Conflix.Api.Db.Models.Package
+      Conflix.Api.Db.Models.VideoQuality
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
@@ -71,9 +83,12 @@ executable conflix-api
       api/src
   default-extensions:
       DataKinds
+      DeriveAnyClass
       DeriveGeneric
+      DerivingStrategies
       LambdaCase
       RecordWildCards
+      StandaloneDeriving
       TemplateHaskell
       TypeOperators
       TupleSections
@@ -91,13 +106,16 @@ executable conflix-api
     , http-types
     , microlens
     , mmorph
+    , rel8
     , scientific
     , servant
     , servant-server
     , servant-swagger
     , servant-swagger-ui
     , swagger2
+    , template-haskell
     , text
+    , time
     , transformers
     , unix
     , uuid
