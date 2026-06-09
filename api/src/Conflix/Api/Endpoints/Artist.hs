@@ -19,4 +19,4 @@ type API =
 endpoints :: (MonadDb m, MonadIO m) => ServerT API m
 endpoints = \uuid -> do
     r <- liftIO $ getCurrentTime
-    return $ Artist uuid "ABBA" r (Just $ Image uuid Avatar "AAAA" 1 [])
+    return $ Artist uuid "ABBA" r (Just $ Image uuid Avatar (Just "AAAA") (Just 1) (Just []))

@@ -4,11 +4,9 @@ import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable
-import Conflix.Api.Models.Internal.FromDbModel
+import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Aeson.TH
 import Data.Int
-import Data.Swagger (ToSchema)
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -26,9 +24,7 @@ data Package = Package
     }
     deriving stock (Generic)
 
-$(deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix "package"} ''Package)
-
-instance ToSchema Package
+$(deriveToJSONAndSchemaForRecord ''Package "package")
 
 instance FromDbToModel (Db.Package Db.Result, Maybe Image, Maybe Image, Maybe Artist) Package where
     toModel (Db.Package{..}, packagePoster, packageBanner, artist) = Package{..}

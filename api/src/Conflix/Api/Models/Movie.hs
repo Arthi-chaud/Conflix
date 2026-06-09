@@ -6,7 +6,7 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable
-import Conflix.Api.Models.Internal.FromDbModel
+import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package
 import Data.Aeson.TH
@@ -29,9 +29,9 @@ data Movie = Movie
     deriving (Generic)
 
 $(deriveToJSON defaultOptions{constructorTagModifier = toSnakeCase} ''MovieType)
-$(deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix "movie"} ''Movie)
 instance ToSchema MovieType
-instance ToSchema Movie
+
+$(deriveToJSONAndSchemaForRecord ''Movie "movie")
 
 instance FromDbToModel (Db.Movie Db.Result, Maybe Image, Maybe Package, Maybe Artist, Maybe File) Movie where
     toModel (Db.Movie{..}, movieThumbnail, package, artist, file) = Movie{..}

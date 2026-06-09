@@ -85,7 +85,7 @@ executable conflix-api
       Conflix.Api.Models.File
       Conflix.Api.Models.Image
       Conflix.Api.Models.Includeable
-      Conflix.Api.Models.Internal.FromDbModel
+      Conflix.Api.Models.Internal.FromDbToModel
       Conflix.Api.Models.Internal.Utils
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package

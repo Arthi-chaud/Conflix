@@ -6,7 +6,7 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable (Includeable, fromMaybe)
-import Conflix.Api.Models.Internal.FromDbModel
+import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package (Package)
 import Data.Aeson.TH
@@ -29,9 +29,8 @@ data Extra = Extra
     deriving (Generic)
 
 $(deriveToJSON defaultOptions{constructorTagModifier = toSnakeCase} ''ExtraType)
-$(deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix "extra"} ''Extra)
 instance ToSchema ExtraType
-instance ToSchema Extra
+$(deriveToJSONAndSchemaForRecord ''Extra "extra")
 
 instance FromDbToModel (Db.Extra Db.Result, Maybe Image, Maybe Package, Maybe Artist, Maybe File) Extra where
     toModel (Db.Extra{..}, extraThumbnail, package, artist, file) = Extra{..}

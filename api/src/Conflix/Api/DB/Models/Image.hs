@@ -22,9 +22,9 @@ data Image f = Image
     { imagePk :: Column f Int64
     , imageId :: Column f UUID
     , imageType :: Column f ImageType
-    , imageBlurhash :: Column f T.Text
-    , imageAspectRatio :: Column f Double
-    , imageColors :: Column f [String]
+    , imageBlurhash :: Column f (Maybe T.Text)
+    , imageAspectRatio :: Column f (Maybe Double)
+    , imageColors :: Column f (Maybe [String])
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
