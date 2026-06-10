@@ -24,7 +24,7 @@ data Image f = Image
     , imageType :: Column f ImageType
     , imageBlurhash :: Column f (Maybe T.Text)
     , imageAspectRatio :: Column f (Maybe Double)
-    , imageColors :: Column f (Maybe [String])
+    , imageColors :: Column f (Maybe [Int64])
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)

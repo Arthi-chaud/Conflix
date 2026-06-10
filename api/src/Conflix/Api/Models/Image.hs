@@ -3,9 +3,16 @@
 module Conflix.Api.Models.Image (
     Image (..),
     ImageType (..),
+
+    -- * Blurhash
     Blurhash,
     toText,
     unsafeToBlurhash,
+
+    -- * Image Color
+    ImageColor,
+    toWord32,
+    toImageColor,
 ) where
 
 import qualified Conflix.Api.Db.Models as Db
@@ -13,11 +20,35 @@ import Conflix.Api.Db.Models.Image (ImageType (..))
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson (ToJSON (toJSON))
+import Data.Bits
 import Data.Swagger
 import qualified Data.Text as T
 import Data.UUID (UUID)
+import Data.Word
 import GHC.Generics
 import Lens.Micro
+import Text.Printf (printf)
+
+type ImageColors = [ImageColor]
+newtype ImageColor = ImageColor {toWord32 :: Word32}
+
+instance Show ImageColor where
+    show (ImageColor w) = printf "%x" (w .&. 0xffffff)
+
+toImageColor :: (Integral a) => a -> ImageColor
+toImageColor w = ImageColor (fromIntegral w .&. 0xffffff)
+
+instance ToJSON ImageColor where
+    toJSON = toJSON . show
+
+instance ToSchema ImageColor where
+    declareNamedSchema _ =
+        pure $
+            NamedSchema (Just "ImageColor") $
+                mempty
+                    & type_ ?~ SwaggerString
+                    & example ?~ "0xffffff"
+                    & description ?~ "One prominent color from an image"
 
 newtype Blurhash = Blurhash {toText :: T.Text}
 
@@ -41,7 +72,7 @@ data Image = Image
     , imageType :: ImageType
     , imageBlurhash :: Maybe Blurhash
     , imageAspectRatio :: Maybe Double
-    , imageColors :: Maybe [String]
+    , imageColors :: Maybe ImageColors
     }
     deriving (Generic)
 
@@ -49,6 +80,7 @@ $(deriveToJSONAndSchemaForEnum ''ImageType)
 $(deriveToJSONAndSchemaForRecord ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
-    toModel image@Db.Image{imageId, imageType, imageAspectRatio, imageColors} = Image{..}
+    toModel image@Db.Image{imageId, imageType, imageAspectRatio} = Image{..}
       where
+        imageColors = fmap toImageColor <$> Db.imageColors image
         imageBlurhash = unsafeToBlurhash <$> Db.imageBlurhash image
