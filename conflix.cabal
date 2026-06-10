@@ -91,6 +91,8 @@ executable conflix-api
       Conflix.Api.Models.Internal.Utils
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package
+      Conflix.Api.Models.Pagination
+      Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist
       Servant.Swagger.Tag

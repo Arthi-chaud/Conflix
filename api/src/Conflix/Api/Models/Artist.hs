@@ -1,4 +1,4 @@
-module Conflix.Api.Models.Artist (Artist (..)) where
+module Conflix.Api.Models.Artist (Artist (..), ArtistSortingKey (..)) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
@@ -16,6 +16,10 @@ data Artist = Artist
     , artistImage :: Maybe Image
     }
     deriving (Generic)
+
+data ArtistSortingKey = ArtistName | AddDate
+
+-- TODO: Parser + schema
 
 $(deriveToJSONAndSchemaForRecord ''Artist "artist")
 
