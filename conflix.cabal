@@ -81,6 +81,7 @@ executable conflix-api
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
       Conflix.Api.Error
+      Conflix.Api.Internal.TH
       Conflix.Api.Models.Artist
       Conflix.Api.Models.Chapter
       Conflix.Api.Models.Extra
@@ -91,7 +92,6 @@ executable conflix-api
       Conflix.Api.Models.Internal.Utils
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package
-      Conflix.Api.Models.Pagination
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist

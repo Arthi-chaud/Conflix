@@ -1,6 +1,6 @@
 module Conflix.Api.Db.Models.Internal.TH (makeDBEnum) where
 
-import Control.Monad
+import Conflix.Api.Internal.TH
 import Data.Functor ((<&>))
 import qualified Data.Text as T
 import Language.Haskell.TH
@@ -49,13 +49,3 @@ makeDBEnumInstance adtTyName dbTypeName pairs = do
             ]
     enumTypeNameDec <- funD 'enumTypeName [clause [] (normalB [|QualifiedName $(litE $ stringL dbTypeName) Nothing|]) []]
     return $ InstanceD Nothing [] ty [enumValueDec, enumTypeNameDec]
-
-getConNames :: Name -> Q [Name]
-getConNames tyName = do
-    info <- reify tyName
-    cons <- case info of
-        TyConI (DataD _ _ _ _ cons _) -> pure cons
-        _ -> fail "Invalid input: expected type constructor"
-    forM cons $ \case
-        NormalC n [] -> pure n
-        c -> fail $ "Invalid enum constructor" ++ show c

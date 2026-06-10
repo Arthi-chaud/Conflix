@@ -3,12 +3,17 @@ module Conflix.Api.Models.Internal.Utils (
     dropPrefix,
     deriveToJSONAndSchemaForRecord,
     deriveToJSONAndSchemaForEnum,
+    deriveFromHttpApiDataAndParamSchemaForEnum,
 ) where
 
+import Conflix.Api.Internal.TH (getConNames)
 import Data.Aeson
 import Data.Aeson.TH
+import Data.Functor
+import Data.Swagger.ParamSchema (ToParamSchema, toParamSchema)
 import qualified Data.Swagger.Schema as Schema
 import Language.Haskell.TH
+import qualified Servant
 
 toSnakeCase :: String -> String
 toSnakeCase = camelTo2 '_'
@@ -59,3 +64,37 @@ deriveToJSONAndSchemaForEnum tyName = do
                 ]
             ]
     return $ schemaInstance : toJson
+
+deriveFromHttpApiDataAndParamSchemaForEnum :: Name -> [String] -> DecsQ
+deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
+    paramSchema <-
+        [d|
+            instance ToParamSchema $(conT tyName) where
+                toParamSchema _ =
+                    mempty
+                        & ( type_
+                                ?~ SwaggerString
+                          )
+                        & ( enum_
+                                ?~ $(listE $ litE . stringL <$> enumStr)
+                          )
+            |]
+    cons <- getConNames tyName
+    httpDataParser <-
+        instanceD
+            (pure [])
+            [t|Servant.FromHttpApiData $(conT tyName)|]
+            [ funD
+                'Servant.parseQueryParam
+                [ clause
+                    []
+                    ( normalB
+                        ( lamCaseE $
+                            ((cons `zip` enumStr) <&> \(con, str) -> match (litP $ stringL str) (normalB [|Right $(conE con)|]) [])
+                                ++ [match wildP (normalB [|Left $(litE $ stringL ("Invald value for " ++ camelTo2 ' ' (nameBase tyName)))|]) []]
+                        )
+                    )
+                    []
+                ]
+            ]
+    return $ httpDataParser : paramSchema
