@@ -11,6 +11,27 @@ packages:
       size: 11523
   original:
     hackage: rel8-1.7.0.0
+- completed:
+    hackage: servant-queryparam-core-2.0.1@sha256:73d10e92b7bc45f8bccb06102156c03bc20fcf3c42e7b41503851750e01b1610,1540
+    pantry-tree:
+      sha256: 7dfc801830eeede6aa7711b29a65011972db413373588b3703711cf499b65d99
+      size: 272
+  original:
+    hackage: servant-queryparam-core-2.0.1
+- completed:
+    hackage: servant-queryparam-openapi3-2.0.0@sha256:15e11066df781da669e510ebdb89b7e3df344020561b2ea3715a05fdfb0c54a8,973
+    pantry-tree:
+      sha256: 10d5b08f486af9df961de180cbcc8ff980913274af98e67da3b2ca761f46745b
+      size: 157
+  original:
+    hackage: servant-queryparam-openapi3-2.0.0
+- completed:
+    hackage: servant-queryparam-server-2.0.0@sha256:1285b9847726aef5cd658fb2ea5af48601a51fe533f4f0b7290bcc7d1204676e,892
+    pantry-tree:
+      sha256: 22cebe1b159118751aeec710aa3a5e0ed22aa0917b0c2c20e518dfe4dd72aed7
+      size: 155
+  original:
+    hackage: servant-queryparam-server-2.0.0
 snapshots:
 - completed:
     sha256: 3c412a7c13dba6d3d808455a458e0776c58b6cf99b8a7961a2f5e55589d6f1d6

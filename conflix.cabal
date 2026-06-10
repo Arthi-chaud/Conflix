@@ -80,6 +80,7 @@ executable conflix-api
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
+      Conflix.Api.Endpoints.Internal.Utils
       Conflix.Api.Error
       Conflix.Api.Internal.TH
       Conflix.Api.Models.Artist
@@ -92,9 +93,11 @@ executable conflix-api
       Conflix.Api.Models.Internal.Utils
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package
+      Conflix.Api.Models.Pagination
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist
+      Servant.Swagger.Record
       Servant.Swagger.Tag
       Paths_conflix
   autogen-modules:
@@ -134,6 +137,9 @@ executable conflix-api
     , rel8
     , scientific
     , servant
+    , servant-queryparam-core
+    , servant-queryparam-openapi3
+    , servant-queryparam-server
     , servant-server
     , servant-swagger
     , servant-swagger-ui

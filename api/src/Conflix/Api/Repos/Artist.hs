@@ -19,12 +19,12 @@ getArtistById aid = do
         return (artist, mimage)
     return $ toModelF martist $ second (fmap toModel)
 
-getArtists :: (MonadDb m) => ArtistSortingKey -> SortOrder -> m [Model.Artist]
-getArtists sortBy order = do
-    artists <- withDb $ run $ select $ getArtists_ (Just (sortBy, order))
+getArtists :: (MonadDb m) => Sort ArtistSortingKey -> m [Model.Artist]
+getArtists sort = do
+    artists <- withDb $ run $ select $ getArtists_ (Just sort)
     return $ toModelF artists $ second (fmap toModel)
 
-getArtists_ :: Maybe (ArtistSortingKey, SortOrder) -> Query (Db.Artist Expr, MaybeTable Expr (Db.Image Expr))
+getArtists_ :: Maybe (Sort ArtistSortingKey) -> Query (Db.Artist Expr, MaybeTable Expr (Db.Image Expr))
 getArtists_ msort = do
     artist <- orderBy sort $ each artistSchema
     mimage <- optional $ do
@@ -35,5 +35,5 @@ getArtists_ msort = do
   where
     sort = case msort of
         Nothing -> mempty
-        Just (ArtistName, order') -> artistName >$< toOrder order'
-        Just (AddDate, order') -> artistRegisteredAt >$< toOrder order'
+        Just (Sort ArtistName order') -> artistName >$< toOrder order'
+        Just (Sort AddDate order') -> artistRegisteredAt >$< toOrder order'

@@ -27,6 +27,7 @@ import Network.Wai.Handler.Warp
 import Servant
 import Servant.API.ContentTypes
 import Servant.Swagger
+import Servant.Swagger.Record ()
 import Servant.Swagger.UI
 import System.Posix (Handler (Catch), installHandler, sigINT)
 

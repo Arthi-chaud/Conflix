@@ -5,11 +5,10 @@
 module Conflix.Api.Endpoints.Artist (API, endpoints) where
 
 import Conflix.Api.App
+import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Error
 import Conflix.Api.Models.Artist
-import Conflix.Api.Models.Sort
 import qualified Conflix.Api.Repos.Artist as Repo
-import Data.Maybe (fromMaybe)
 import Data.UUID
 import Servant
 import Servant.Swagger.Tag
@@ -18,7 +17,7 @@ type API =
     SwaggerTag "Artist"
         :> "artists"
         :> ( (Capture "id" UUID :> Summary "Get one artist" :> Get '[JSON] Artist)
-                :<|> (QueryParam "sort" ArtistSortingKey :> QueryParam "order" SortOrder :> Summary "Get many artists" :> Get '[JSON] [Artist])
+                :<|> (SortQueryParam ArtistSortingKey :> Summary "Get many artists" :> Get '[JSON] [Artist])
            )
 
 endpoints :: ServerT API AppM
@@ -31,5 +30,5 @@ getArtist uuid = do
         Just artist -> pure artist
         _ -> throwError $ mkError NotFound "Artist not found"
 
-getArtists :: Maybe ArtistSortingKey -> Maybe SortOrder -> AppM [Artist]
-getArtists msort morder = Repo.getArtists (fromMaybe ArtistName msort) (fromMaybe Asc morder)
+getArtists :: SortParam ArtistSortingKey -> AppM [Artist]
+getArtists sort = Repo.getArtists (toSort sort ArtistName)

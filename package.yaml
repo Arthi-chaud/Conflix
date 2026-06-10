@@ -68,6 +68,9 @@ executables:
       - servant-server
       - servant-swagger
       - servant-swagger-ui
+      - servant-queryparam-core
+      - servant-queryparam-openapi3
+      - servant-queryparam-server
       - swagger2
       - template-haskell
       - time
