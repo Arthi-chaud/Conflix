@@ -40,6 +40,7 @@ library
       FlexibleContexts
       LambdaCase
       MultiParamTypeClasses
+      NamedFieldPuns
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
@@ -105,6 +106,7 @@ executable conflix-api
       FlexibleContexts
       LambdaCase
       MultiParamTypeClasses
+      NamedFieldPuns
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
