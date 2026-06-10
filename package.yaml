@@ -62,6 +62,7 @@ executables:
       - hasql-migration
       - hasql-transaction
       - http-types
+      - mtl
       - rel8
       - servant
       - servant-server

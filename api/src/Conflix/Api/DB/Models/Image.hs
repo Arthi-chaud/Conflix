@@ -40,7 +40,7 @@ imageSchema =
                 , imageId = "id"
                 , imageType = "type"
                 , imageBlurhash = "blurhash"
-                , imageAspectRatio = "adpect_ratio"
+                , imageAspectRatio = "aspect_ratio"
                 , imageColors = "colors"
                 }
         }

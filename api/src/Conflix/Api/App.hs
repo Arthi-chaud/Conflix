@@ -13,7 +13,9 @@ import Conflix.Common.Logger
 import Control.Monad.IO.Class
 import Control.Monad.Trans.Reader
 import Hasql.Pool (Pool, use)
-import Hasql.Session (Session)
+import Hasql.Statement
+import Hasql.Transaction
+import Hasql.Transaction.Sessions
 import Servant
 
 data State = MkState
@@ -36,12 +38,12 @@ instance MonadLog AppM where
     localMaxLogLevel p = withReaderT (\st -> st{logger = logger st . localMaxLogLevel p})
 
 class (Monad m) => MonadDb m where
-    withDb :: Session a -> m a
+    withDb :: Statement () a -> m a
 
 instance MonadDb AppM where
-    withDb session = do
+    withDb stmt = do
         MkState{dbPool} <- ask
-        res <- liftIO $ use dbPool session
+        res <- liftIO $ use dbPool $ transaction Serializable Write $ statement () stmt
         case res of
             Right val -> pure val
             Left err -> fail (show err)

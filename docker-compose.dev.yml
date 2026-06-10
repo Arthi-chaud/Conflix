@@ -1,6 +1,7 @@
 services:
   api:
     init: true
+    restart: "on-failure"
     build:
       context: ./
       dockerfile: Dockerfile.dev

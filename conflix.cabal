@@ -80,6 +80,7 @@ executable conflix-api
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
+      Conflix.Api.Error
       Conflix.Api.Models.Artist
       Conflix.Api.Models.Chapter
       Conflix.Api.Models.Extra
@@ -91,6 +92,7 @@ executable conflix-api
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package
       Conflix.Api.Models.VideoQuality
+      Conflix.Api.Repos.Artist
       Servant.Swagger.Tag
       Paths_conflix
   autogen-modules:
@@ -126,6 +128,7 @@ executable conflix-api
     , http-types
     , microlens
     , mmorph
+    , mtl
     , rel8
     , scientific
     , servant
