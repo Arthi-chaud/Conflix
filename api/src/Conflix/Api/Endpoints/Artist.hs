@@ -17,7 +17,7 @@ type API =
     SwaggerTag "Artist"
         :> "artists"
         :> ( (Capture "id" UUID :> Summary "Get one artist" :> Get '[JSON] Artist)
-                :<|> (SortQueryParam ArtistSortingKey :> Summary "Get many artists" :> Get '[JSON] [Artist])
+                :<|> (SortQueryParam ArtistSortingKey :> PaginationQueryParam :> Summary "Get many artists" :> Get '[JSON] [Artist])
            )
 
 endpoints :: ServerT API AppM
@@ -30,5 +30,5 @@ getArtist uuid = do
         Just artist -> pure artist
         _ -> throwError $ mkError NotFound "Artist not found"
 
-getArtists :: SortParam ArtistSortingKey -> AppM [Artist]
-getArtists sort = Repo.getArtists (toSort sort ArtistName)
+getArtists :: SortParam ArtistSortingKey -> PaginationParam -> AppM [Artist]
+getArtists sort page = Repo.getArtists (toSort sort ArtistName) (toPagination page)

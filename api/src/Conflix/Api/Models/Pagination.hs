@@ -1,12 +1,8 @@
-module Conflix.Api.Models.Pagination () where
+module Conflix.Api.Models.Pagination (Pagination (..), defaultPageSize) where
 
--- import GHC.Generics
--- import Servant (FromHttpApiData)
---
--- data Pagination = Pagination {take :: Int, skip :: Int} deriving (Eq, Show, Generic)
---
--- defaultPageSize :: Int
--- defaultPageSize = 20
+import GHC.Generics
 
--- instance FromHttpApiData Pagination where
---     parseUrlPiece
+data Pagination = Pagination {pageSize :: Word, skip :: Word} deriving (Eq, Show, Generic)
+
+defaultPageSize :: Word
+defaultPageSize = 20

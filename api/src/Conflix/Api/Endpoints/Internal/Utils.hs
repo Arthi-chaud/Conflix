@@ -6,8 +6,12 @@ module Conflix.Api.Endpoints.Internal.Utils (
     SortQueryParam,
     SortParam (..),
     toSort,
+    PaginationParam (..),
+    PaginationQueryParam,
+    toPagination,
 ) where
 
+import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort (Sort (..), SortOrder (..))
 import Data.Maybe (fromMaybe)
 import Data.Swagger
@@ -27,3 +31,10 @@ toSort :: SortParam k -> k -> Sort k
 toSort (SortParam key o) k = Sort (fromMaybe k key) (fromMaybe Asc o)
 
 type SortQueryParam key = RecordParam KeepPrefixExp (SortParam key)
+
+data PaginationParam = PaginationParam {take :: Maybe Word, skip :: Maybe Word} deriving (Eq, Show, Generic, ToSchema)
+
+toPagination :: PaginationParam -> Pagination
+toPagination (PaginationParam mtake mskip) = Pagination (fromMaybe defaultPageSize mtake) (fromMaybe 0 mskip)
+
+type PaginationQueryParam = RecordParam KeepPrefixExp PaginationParam
