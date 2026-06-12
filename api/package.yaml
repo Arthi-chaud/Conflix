@@ -88,9 +88,14 @@ tests:
   api-test:
     main: Spec.hs
     source-dirs: test
+    ghc-options:
+      - -threaded
+      - -rtsopts
+      - -with-rtsopts=-N
     dependencies:
+      - conflix-api
+      - hasql-pool
       - hspec
-      - servant
-      - servant-client
-      - servant-server
+      - hspec-wai
+      - log-base
       - warp
