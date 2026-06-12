@@ -22,6 +22,7 @@ module Conflix.Common.Logger (
     object,
 ) where
 
+import Control.Monad.IO.Class
 import Data.Aeson
 import Data.Aeson.KeyMap
 import Data.Aeson.Text (encodeToLazyText)
@@ -51,7 +52,7 @@ readEnvMinLogLevel = do
         Just _ -> printf "Invalid log level. Using %s instead" (Prelude.show defaultLogLevel) >> return defaultLogLevel
         Nothing -> return defaultLogLevel
 
-withStdoutLogger :: Text -> LogLevel -> ((forall a. RunLogger a) -> LogT IO ()) -> IO ()
+withStdoutLogger :: Text -> LogLevel -> ((forall a. RunLogger a) -> IO ()) -> IO ()
 withStdoutLogger appName minLogLevel action = do
     logger <- mkLogger appName (Text.putStrLn . formatLogMessage)
     withLogger
@@ -60,7 +61,7 @@ withStdoutLogger appName minLogLevel action = do
             let runLog = runLogT appName lgr minLogLevel
              in runLog $ do
                     runLog $ logTrace_ "Logger created"
-                    action runLog
+                    liftIO $ action runLog
                     runLog $ logTrace_ "Logger destroyed"
         )
 

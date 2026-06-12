@@ -9,7 +9,6 @@ import Conflix.Api.Endpoints as Conflix
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad (void)
-import Control.Monad.Morph
 import Control.Monad.Reader (runReaderT)
 import Data.Aeson
 import qualified Data.ByteString.Char8 as BS
@@ -42,7 +41,7 @@ main :: IO ()
 main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
-    withStdoutLogger "API" logLevel $ \runLog -> lift $ do
+    withStdoutLogger "API" logLevel $ \runLog -> do
         withDbPool runLog $ \pool -> do
             let settings =
                     setInstallShutdownHandler (setupShutdownHandler runLog) $

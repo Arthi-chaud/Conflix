@@ -16,7 +16,6 @@ dependencies:
   - bytestring
   - text
   - microlens
-  - mmorph
   - mtl
   - scientific
   - servant

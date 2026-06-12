@@ -89,7 +89,6 @@ library
     , hasql-pool
     , hasql-transaction
     , microlens
-    , mmorph
     , mtl
     , rel8
     , scientific
@@ -139,7 +138,6 @@ executable api
     , containers
     , http-types
     , microlens
-    , mmorph
     , mtl
     , scientific
     , servant
@@ -191,7 +189,6 @@ test-suite api-test
     , hspec-wai
     , log-base
     , microlens
-    , mmorph
     , mtl
     , scientific
     , servant
