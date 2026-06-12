@@ -6,8 +6,7 @@ module Main (main) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Setup
-import qualified Conflix.Api.Endpoints.Artist as Artist
-import qualified Conflix.Api.Endpoints.Index as Index
+import Conflix.Api.Endpoints as Conflix
 import Conflix.Common.BuildInfo
 import Conflix.Common.Logger
 import Conflix.Common.Port
@@ -31,13 +30,12 @@ import Servant.Swagger.Record ()
 import Servant.Swagger.UI
 import System.Posix (Handler (Catch), installHandler, sigINT)
 
-type API = Index.API :<|> Artist.API
-type APIWithSwagger = SwaggerSchemaUI "swagger" "swagger.json" :<|> API
+type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints
 
-server :: ServerT APIWithSwagger AppM
-server = swaggerSchemaUIServerT swaggerDoc :<|> Index.endpoints :<|> Artist.endpoints
+server :: ServerT API AppM
+server = swaggerSchemaUIServerT swaggerDoc :<|> Conflix.endpoints
 
-api :: Proxy APIWithSwagger
+api :: Proxy API
 api = Proxy
 
 app :: State -> Application
@@ -101,7 +99,7 @@ logRequest req st =
 -- TODO: When the server is run in prod, specify to swagger the base path
 swaggerDoc :: Swagger
 swaggerDoc =
-    toSwagger (Proxy :: Proxy API)
+    toSwagger (Proxy :: Proxy Conflix.Endpoints)
         & info
         . title
         .~ "Conflix API"

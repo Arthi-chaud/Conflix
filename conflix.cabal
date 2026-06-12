@@ -78,6 +78,7 @@ executable conflix-api
       Conflix.Api.Db.Models.Package
       Conflix.Api.Db.Models.VideoQuality
       Conflix.Api.Db.Setup
+      Conflix.Api.Endpoints
       Conflix.Api.Endpoints.Artist
       Conflix.Api.Endpoints.Index
       Conflix.Api.Endpoints.Internal.Utils
