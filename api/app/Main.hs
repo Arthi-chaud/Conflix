@@ -10,7 +10,7 @@ import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad (void)
 import Control.Monad.Morph
-import Control.Monad.Trans.Reader (runReaderT)
+import Control.Monad.Reader (runReaderT)
 import Data.Aeson
 import qualified Data.ByteString.Char8 as BS
 import Data.Scientific

@@ -17,7 +17,7 @@ dependencies:
   - text
   - microlens
   - mmorph
-  - transformers
+  - mtl
   - scientific
   - servant
   - servant-server
@@ -75,7 +75,6 @@ library:
     - hasql-pool
     - hasql-migration
     - hasql-transaction
-    - mtl
     - rel8
     - servant-queryparam-core
     - servant-queryparam-openapi3

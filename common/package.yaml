@@ -45,5 +45,6 @@ library:
     - aeson
     - containers
     - log-base
+    - mtl
     - text
     - time
