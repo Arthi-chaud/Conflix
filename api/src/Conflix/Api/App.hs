@@ -11,7 +11,7 @@ module Conflix.Api.App (
 
 import Conflix.Common.Logger
 import Control.Monad.IO.Class
-import Control.Monad.Trans.Reader
+import Control.Monad.Reader
 import Hasql.Pool (Pool, use)
 import Hasql.Statement
 import Hasql.Transaction

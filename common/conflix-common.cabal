@@ -1,0 +1,57 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.38.1.
+--
+-- see: https://github.com/sol/hpack
+
+name:           conflix-common
+version:        0.1.0.0
+description:    Core for Conflix
+homepage:       https://github.com/Arthi-chaud/conflix#readme
+bug-reports:    https://github.com/Arthi-chaud/conflix/issues
+author:         Arthi-chaud
+maintainer:     Arthi-chaud
+copyright:      2026 Arthi-chaud
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+
+source-repository head
+  type: git
+  location: https://github.com/Arthi-chaud/conflix
+
+library
+  exposed-modules:
+      Conflix.Common.BuildInfo
+      Conflix.Common.Logger
+      Conflix.Common.Port
+  other-modules:
+      Paths_conflix_common
+  autogen-modules:
+      Paths_conflix_common
+  hs-source-dirs:
+      src
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , containers
+    , log-base
+    , text
+    , time
+  default-language: Haskell2010

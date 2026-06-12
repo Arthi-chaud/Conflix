@@ -1,23 +1,15 @@
 # yaml-language-server: $schema=https://gist.githubusercontent.com/Arthi-chaud/3f1943dabae9ed25db814e47789a7947/raw/bbd946a9cb2d089546931db832ee0fe6c6c57eb1/hpack.schema.json
-name: conflix
+name: conflix-common
 version: 0.1.0.0
 github: "Arthi-chaud/conflix"
 license: BSD-3-Clause
 author: "Arthi-chaud"
 copyright: "2026 Arthi-chaud"
 
-description: Self-hosted media server for concert films and other music-related media
+description: Core for Conflix
 
 dependencies:
   - base >= 4.7 && < 5
-  - aeson
-  - containers
-  - bytestring
-  - text
-  - microlens
-  - mmorph
-  - transformers
-  - scientific
 
 ghc-options:
   - -Wall
@@ -47,42 +39,11 @@ default-extensions:
   - TypeOperators
   - TupleSections
 
-executables:
-  conflix-api:
-    main: ../Main.hs
-    source-dirs: api/src
-    ghc-options:
-      - -threaded
-      - -rtsopts
-      - -with-rtsopts=-N
-    dependencies:
-      - conflix
-      - hasql
-      - hasql-pool
-      - hasql-migration
-      - hasql-transaction
-      - http-types
-      - mtl
-      - rel8
-      - servant
-      - servant-server
-      - servant-swagger
-      - servant-swagger-ui
-      - servant-queryparam-core
-      - servant-queryparam-openapi3
-      - servant-queryparam-server
-      - swagger2
-      - template-haskell
-      - time
-      - uuid
-      - unix
-      - wai
-      - warp
-
 library:
-  source-dirs: common
+  source-dirs: src
   dependencies:
-    - githash
+    - aeson
+    - containers
     - log-base
-    - template-haskell
+    - text
     - time

@@ -1,0 +1,200 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.38.1.
+--
+-- see: https://github.com/sol/hpack
+
+name:           conflix-api
+version:        0.1.0.0
+description:    API for Conflix
+homepage:       https://github.com/Arthi-chaud/conflix#readme
+bug-reports:    https://github.com/Arthi-chaud/conflix/issues
+author:         Arthi-chaud
+maintainer:     Arthi-chaud
+copyright:      2026 Arthi-chaud
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+
+source-repository head
+  type: git
+  location: https://github.com/Arthi-chaud/conflix
+
+library
+  exposed-modules:
+      Conflix.Api.App
+      Conflix.Api.Db.Models
+      Conflix.Api.Db.Models.Artist
+      Conflix.Api.Db.Models.Chapter
+      Conflix.Api.Db.Models.Extra
+      Conflix.Api.Db.Models.File
+      Conflix.Api.Db.Models.Image
+      Conflix.Api.Db.Models.Internal.TH
+      Conflix.Api.Db.Models.Movie
+      Conflix.Api.Db.Models.Package
+      Conflix.Api.Db.Models.VideoQuality
+      Conflix.Api.Db.Setup
+      Conflix.Api.Endpoints
+      Conflix.Api.Endpoints.Artist
+      Conflix.Api.Endpoints.Index
+      Conflix.Api.Endpoints.Internal.Utils
+      Conflix.Api.Error
+      Conflix.Api.Internal.TH
+      Conflix.Api.Models.Artist
+      Conflix.Api.Models.Chapter
+      Conflix.Api.Models.Extra
+      Conflix.Api.Models.File
+      Conflix.Api.Models.Image
+      Conflix.Api.Models.Includeable
+      Conflix.Api.Models.Internal.FromDbToModel
+      Conflix.Api.Models.Internal.Utils
+      Conflix.Api.Models.Movie
+      Conflix.Api.Models.Package
+      Conflix.Api.Models.Pagination
+      Conflix.Api.Models.Sort
+      Conflix.Api.Models.VideoQuality
+      Conflix.Api.Repos.Artist
+      Servant.Swagger.Record
+      Servant.Swagger.Tag
+  other-modules:
+      Paths_conflix_api
+  autogen-modules:
+      Paths_conflix_api
+  hs-source-dirs:
+      src
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-common
+    , containers
+    , hasql
+    , hasql-migration
+    , hasql-pool
+    , hasql-transaction
+    , microlens
+    , mmorph
+    , mtl
+    , rel8
+    , scientific
+    , servant
+    , servant-queryparam-core
+    , servant-queryparam-openapi3
+    , servant-queryparam-server
+    , servant-server
+    , servant-swagger
+    , swagger2
+    , template-haskell
+    , text
+    , time
+    , transformers
+    , uuid
+  default-language: Haskell2010
+
+executable api
+  main-is: Main.hs
+  other-modules:
+      Paths_conflix_api
+  autogen-modules:
+      Paths_conflix_api
+  hs-source-dirs:
+      app
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-api
+    , conflix-common
+    , containers
+    , http-types
+    , microlens
+    , mmorph
+    , scientific
+    , servant
+    , servant-server
+    , servant-swagger
+    , servant-swagger-ui
+    , swagger2
+    , text
+    , transformers
+    , unix
+    , wai
+    , warp
+  default-language: Haskell2010
+
+test-suite api-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Endpoints.ArtistSpec
+      Paths_conflix_api
+  autogen-modules:
+      Paths_conflix_api
+  hs-source-dirs:
+      test
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-common
+    , containers
+    , hspec
+    , microlens
+    , mmorph
+    , scientific
+    , servant
+    , servant-client
+    , servant-server
+    , servant-swagger
+    , text
+    , transformers
+    , warp
+  default-language: Haskell2010

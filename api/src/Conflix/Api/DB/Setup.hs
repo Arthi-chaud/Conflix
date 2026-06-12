@@ -26,7 +26,7 @@ withDbPool runLog action = do
 
 applyMigrations :: RunLogger () -> Pool -> IO ()
 applyMigrations runLog pool = do
-    migrations <- loadMigrationsFromDirectory "./api/migrations"
+    migrations <- loadMigrationsFromDirectory "./migrations"
     r <-
         use
             pool

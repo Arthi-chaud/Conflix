@@ -4,6 +4,7 @@ module Conflix.Api.Endpoints.Index (API, endpoints) where
 
 import Conflix.Api.App
 import Conflix.Common.BuildInfo
+import Control.Monad.IO.Class
 import Data.Aeson
 import Data.Swagger
 import GHC.Generics
@@ -29,4 +30,4 @@ instance ToSchema IndexResponse where
                 ?~ toJSON (IndexResponse "Generic welcome message" "v0.0.1")
 
 endpoints :: ServerT API AppM
-endpoints = return $ IndexResponse "Welcome to Conflix's API" $$buildTagOrCommit
+endpoints = IndexResponse "Welcome to Conflix's API" <$> liftIO buildTagOrCommit

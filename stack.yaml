@@ -1,7 +1,8 @@
 resolver: lts-24.43 # GHC 9.10.3
 system-ghc: true
 packages:
-  - .
+  - api
+  - common
 extra-deps:
   - rel8-1.7.0.0
   - servant-queryparam-core-2.0.1

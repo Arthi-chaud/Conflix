@@ -3,14 +3,14 @@ services:
     init: true
     restart: "on-failure"
     build:
-      context: ./
+      context: ./api
       dockerfile: Dockerfile.dev
     depends_on:
       db:
         condition: service_healthy
     env_file: .env
     environment:
-      APP: conflix-api
+      VERSION: dev
       PORT: 4000
       LOG_LEVEL: 0
       POSTGRES_HOST: db

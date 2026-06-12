@@ -1,13 +1,11 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE TemplateHaskell #-}
 
 module Main (main) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Setup
 import Conflix.Api.Endpoints as Conflix
-import Conflix.Common.BuildInfo
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad (void)
@@ -17,7 +15,6 @@ import Data.Aeson
 import qualified Data.ByteString.Char8 as BS
 import Data.Scientific
 import Data.Swagger hiding (port)
-import qualified Data.Text as T
 import Data.Text.Encoding
 import Lens.Micro
 import Network.HTTP.Types.Status
@@ -101,9 +98,5 @@ swaggerDoc :: Swagger
 swaggerDoc =
     toSwagger (Proxy :: Proxy Conflix.Endpoints)
         & info
-        . title
-        .~ "Conflix API"
-        & info
-        . version
-        .~ T.pack
-            $$buildTagOrCommit
+            . title
+            .~ "Conflix API"

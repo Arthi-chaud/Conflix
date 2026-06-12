@@ -154,3 +154,46 @@ executable conflix-api
     , wai
     , warp
   default-language: Haskell2010
+
+test-suite api-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Endpoints.ArtistSpec
+      Paths_conflix
+  autogen-modules:
+      Paths_conflix
+  hs-source-dirs:
+      api/test
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , containers
+    , hspec
+    , microlens
+    , mmorph
+    , scientific
+    , servant
+    , servant-client
+    , servant-server
+    , text
+    , transformers
+    , warp
+  default-language: Haskell2010
