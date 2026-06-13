@@ -7,7 +7,7 @@ module Endpoints.ArtistSpec (spec) where
 import Conflix.Api.App
 import Conflix.Api.Db.Setup
 import qualified Conflix.Api.Endpoints as Endpoints
-import Conflix.Common.Logger (LogLevel (LogAttention))
+import Conflix.Common.Logger (LogLevel (LogAttention), RunLogger)
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
 import Log.Logger
@@ -22,10 +22,13 @@ withApp tests = do
     beforeAll
         ( do
             logger' <- mkLogger "" (const $ pure ())
+            let runLog :: RunLogger a
+                runLog = runLogT "" logger' LogAttention
             pool <- createDbPool
+            applyMigrations runLog pool
             writeIORef stateRef (Just (pool, logger'))
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState (runLogT "" logger' LogAttention) pool
+                st = MkState runLog pool
             return ((), serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_

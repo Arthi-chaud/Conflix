@@ -97,4 +97,5 @@ tests:
       - hspec
       - hspec-wai
       - log-base
+      - wai-extra
       - warp

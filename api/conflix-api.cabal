@@ -195,5 +195,6 @@ test-suite api-test
     , servant-server
     , servant-swagger
     , text
+    , wai-extra
     , warp
   default-language: Haskell2010
