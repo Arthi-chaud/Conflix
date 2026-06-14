@@ -23,7 +23,7 @@ data Artist = Artist
 
 $(deriveToJSONAndSchemaForRecord ''Artist "artist")
 
-data ArtistSortingKey = ArtistName | AddDate
+data ArtistSortingKey = ArtistName | AddDate deriving (Eq, Show)
 
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistSortingKey ["name", "add_date"])
 

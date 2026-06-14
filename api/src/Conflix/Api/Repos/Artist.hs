@@ -25,7 +25,10 @@ getArtists sort page = do
     artists <- withDb $ run $ select $ getArtists_ (Just sort) (Just page)
     return $ toModelF artists $ second (fmap toModel)
 
-getArtists_ :: Maybe (Sort ArtistSortingKey) -> Maybe Pagination -> Query (Db.Artist Expr, MaybeTable Expr (Db.Image Expr))
+getArtists_ ::
+    Maybe (Sort ArtistSortingKey) ->
+    Maybe Pagination ->
+    Query (Db.Artist Expr, MaybeTable Expr (Db.Image Expr))
 getArtists_ msort mpage = do
     artist <- paginate $ orderBy sort $ each artistSchema
     mimage <- optional $ do
@@ -37,7 +40,11 @@ getArtists_ msort mpage = do
     paginate = case mpage of
         Nothing -> id
         Just (Pagination{..}) -> limit pageSize . offset skip
-    sort = case msort of
-        Nothing -> mempty
-        Just (Sort ArtistName order') -> artistName >$< toOrder order'
-        Just (Sort AddDate order') -> artistRegisteredAt >$< toOrder order'
+    sort =
+        mconcat $
+            ( case msort of
+                Nothing -> mempty
+                Just (Sort ArtistName order') -> artistName >$< toOrder order'
+                Just (Sort AddDate order') -> artistRegisteredAt >$< toOrder order'
+            )
+                : [artistPk >$< asc]
