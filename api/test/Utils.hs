@@ -21,12 +21,12 @@ decodeJSONResponse :: (MonadFail m) => SResponse -> m Object
 decodeJSONResponse = decodeJSON . simpleBody
 
 shouldParse :: (Eq a, Show a) => Parser a -> a -> WaiExpectation s
-shouldParse parser expected = shouldParseSpec parser (`shouldBe` expected)
+shouldParse parser expected = shouldParseSpec parser (liftSpec . (`shouldBe` expected))
 
-shouldParseSpec :: Parser a -> (a -> Expectation) -> WaiExpectation s
+shouldParseSpec :: Parser a -> (a -> WaiExpectation s) -> WaiExpectation s
 shouldParseSpec parser spec = case parse (const parser) () of
     Error err -> fail err
-    Success a -> liftSpec $ spec a
+    Success a -> spec a
 
 statusShouldBe200 :: SResponse -> WaiExpectation s
 statusShouldBe200 res = statusShouldBe res ok200

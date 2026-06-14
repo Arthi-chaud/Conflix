@@ -99,6 +99,7 @@ tests:
       - hspec
       - hspec-wai
       - log-base
+      - microlens-th
       - rel8
       - wai-extra
       - warp

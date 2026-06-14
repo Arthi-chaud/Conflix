@@ -1,10 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Seed.Repo (Repo (..), runS, newArtist, newImage) where
+module Seed.Repo (Repo (..), artists, images, runS, newArtist, newImage) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Data.Int
 import qualified Data.Text as T
+import Lens.Micro.TH (makeLenses)
 import Rel8
 import Seed.Db
 
@@ -12,6 +13,8 @@ data Repo = Repo
     { _artists :: [Db.Artist Result]
     , _images :: [Db.Image Result]
     }
+
+makeLenses ''Repo
 
 newImage :: Db.ImageType -> S (Db.Image Result)
 newImage imageType = do

@@ -198,6 +198,7 @@ test-suite api-test
     , http-types
     , log-base
     , microlens
+    , microlens-th
     , mtl
     , rel8
     , scientific
