@@ -21,7 +21,7 @@ dependencies:
   - servant
   - servant-server
   - servant-swagger
-
+  - uuid
 ghc-options:
   - -Wall
   - -Wcompat
@@ -81,7 +81,6 @@ library:
     - swagger2
     - template-haskell
     - time
-    - uuid
 
 tests:
   api-test:
@@ -93,9 +92,13 @@ tests:
       - -with-rtsopts=-N
     dependencies:
       - conflix-api
+      - hasql
       - hasql-pool
+      - hasql-transaction
+      - http-types
       - hspec
       - hspec-wai
       - log-base
+      - rel8
       - wai-extra
       - warp
