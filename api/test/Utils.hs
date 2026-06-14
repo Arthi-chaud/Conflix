@@ -14,11 +14,14 @@ import Test.Hspec.Wai (WaiExpectation)
 liftSpec :: Expectation -> WaiExpectation s
 liftSpec = liftIO
 
-decodeJSON :: (MonadFail m) => ByteString -> m Object
+decodeJSON :: (MonadFail m, FromJSON a) => ByteString -> m a
 decodeJSON = either fail return . eitherDecode
 
-decodeJSONResponse :: (MonadFail m) => SResponse -> m Object
-decodeJSONResponse = decodeJSON . simpleBody
+decodeJSONResObject :: (MonadFail m) => SResponse -> m Object
+decodeJSONResObject = decodeJSON . simpleBody
+
+decodeJSONResArray :: (MonadFail m, FromJSON a) => SResponse -> m [a]
+decodeJSONResArray = decodeJSON . simpleBody
 
 shouldParse :: (Eq a, Show a) => Parser a -> a -> WaiExpectation s
 shouldParse parser expected = shouldParseSpec parser (liftSpec . (`shouldBe` expected))

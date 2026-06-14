@@ -9,16 +9,28 @@ import Rel8 (Result)
 import Seed.Db (Seed)
 import Seed.Repo
 
-newtype DefaultRepo = DefaultRepo Repo
+newtype DefaultRepo = DefaultRepo {toRepo :: Repo}
 
+artist_ :: Int -> DefaultRepo -> Db.Artist Result
+artist_ idx (DefaultRepo repo) = (repo ^. artists) !! idx
+
+image_ :: Int -> DefaultRepo -> Db.Image Result
+image_ idx (DefaultRepo repo) = (repo ^. images) !! idx
+
+-- | Does have an image
 artist1 :: DefaultRepo -> Db.Artist Result
-artist1 (DefaultRepo repo) = (repo ^. artists) !! 0
+artist1 = artist_ 0
+
+-- | Does not have an image
+artist2 :: DefaultRepo -> Db.Artist Result
+artist2 = artist_ 1
 
 artist1Image :: DefaultRepo -> Db.Image Result
-artist1Image (DefaultRepo repo) = (repo ^. images) !! 0
+artist1Image = image_ 0
 
 defaultRepo :: Seed DefaultRepo
 defaultRepo pool = do
     i <- runS pool $ newImage Db.Avatar
-    a <- runS pool $ newArtist "Madonna" (Just $ Db.imagePk i)
-    return $ DefaultRepo $ Repo [a] [i]
+    a1 <- runS pool $ newArtist "Madonna" (Just $ Db.imagePk i)
+    a2 <- runS pool $ newArtist "Peplab" Nothing
+    return $ DefaultRepo $ Repo [a1, a2] [i]
