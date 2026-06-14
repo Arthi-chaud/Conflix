@@ -160,6 +160,7 @@ test-suite api-test
   other-modules:
       Endpoints.ArtistSpec
       Endpoints.ImageSpec
+      Models
       Seed.Db
       Seed.Default
       Seed.Repo
