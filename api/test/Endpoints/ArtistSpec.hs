@@ -3,21 +3,14 @@
 module Endpoints.ArtistSpec (spec) where
 
 import qualified Conflix.Api.Db.Models as Db
-import Control.Monad.Reader
-import Data.Aeson (Object, eitherDecode, (.:))
-import Data.Aeson.Types (Result (Success), parse)
-import Data.ByteString.Lazy (ByteString)
+import Data.Aeson ((.:))
 import qualified Data.UUID as UUID
-import Network.HTTP.Types.Status
-import Network.Wai.Test
 import Seed.Default
 import Seed.Repo
 import SetupApp
 import Test.Hspec
 import Test.Hspec.Wai
-
-decodeJSON :: (MonadFail m) => ByteString -> m Object
-decodeJSON = either fail return . eitherDecode
+import Utils
 
 spec :: Spec
 spec = withApp defaultRepo $ do
@@ -29,6 +22,6 @@ spec = withApp defaultRepo $ do
         it "Valid UUID: should return the correct object" $ do
             artistId <- Db.artistId . head . _artists . _repo <$> getState
             res <- get ("/artists/" <> UUID.toASCIIBytes artistId)
-            liftIO $ simpleStatus res `shouldBe` ok200
-            jsonBody <- decodeJSON $ simpleBody res
-            liftIO (parse (.: "id") jsonBody `shouldBe` Success artistId)
+            statusShouldBe200 res
+            jsonBody <- decodeJSONResponse res
+            jsonBody .: "id" `shouldParse` artistId

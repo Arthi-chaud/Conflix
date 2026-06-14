@@ -161,6 +161,7 @@ test-suite api-test
       Seed.Default
       Seed.Repo
       SetupApp
+      Utils
       Paths_conflix_api
   autogen-modules:
       Paths_conflix_api
