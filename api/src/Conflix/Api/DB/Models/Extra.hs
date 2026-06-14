@@ -38,7 +38,7 @@ data Extra f = Extra
     { extraPk :: Column f Int64
     , extraId :: Column f UUID
     , extraName :: Column f Text
-    , extraType :: Column f ExtraType
+    , extraType :: Column f (Rel8.Enum ExtraType)
     , extraRegisteredAt :: Column f UTCTime
     , extraThumbnailPk :: Column f (Maybe Int64)
     , extraPackagePk :: Column f Int64
@@ -47,8 +47,6 @@ data Extra f = Extra
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-
-deriving stock instance (f ~ Result) => Show (Extra f)
 
 extraSchema :: TableSchema (Extra Name)
 extraSchema =

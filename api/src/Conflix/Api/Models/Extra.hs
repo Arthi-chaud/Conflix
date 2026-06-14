@@ -15,6 +15,7 @@ import qualified Data.Text as T
 import Data.Time
 import Data.UUID
 import GHC.Generics
+import qualified Rel8
 
 data Extra = Extra
     { extraId :: UUID
@@ -33,8 +34,10 @@ instance ToSchema ExtraType
 $(deriveToJSONAndSchemaForRecord ''Extra "extra")
 
 instance FromDbToModel (Db.Extra Db.Result, Maybe Image, Maybe Package, Maybe Artist, Maybe File) Extra where
-    toModel (Db.Extra{..}, extraThumbnail, package, artist, file) = Extra{..}
+    toModel (extra, extraThumbnail, package, artist, file) = Extra{..}
       where
+        Db.Extra{extraId, extraName, extraRegisteredAt} = extra
+        Rel8.Enum extraType = Db.extraType extra
         extraPackage = fromMaybe package
         extraArtist = fromMaybe artist
         extraFile = fromMaybe file

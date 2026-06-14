@@ -27,6 +27,7 @@ import Data.UUID (UUID)
 import Data.Word
 import GHC.Generics
 import Lens.Micro
+import qualified Rel8
 import Text.Printf (printf)
 
 type ImageColors = [ImageColor]
@@ -80,7 +81,8 @@ $(deriveToJSONAndSchemaForEnum ''ImageType)
 $(deriveToJSONAndSchemaForRecord ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
-    toModel image@Db.Image{imageId, imageType, imageAspectRatio} = Image{..}
+    toModel image@Db.Image{imageId, imageAspectRatio} = Image{..}
       where
+        Rel8.Enum imageType = Db.imageType image
         imageColors = fmap toImageColor <$> Db.imageColors image
         imageBlurhash = unsafeToBlurhash <$> Db.imageBlurhash image

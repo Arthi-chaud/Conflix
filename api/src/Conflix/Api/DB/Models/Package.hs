@@ -21,7 +21,6 @@ data Package f = Package
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (Package f)
 
 packageSchema :: TableSchema (Package Name)
 packageSchema =

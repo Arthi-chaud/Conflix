@@ -15,6 +15,7 @@ import qualified Data.Text as T
 import Data.Time
 import Data.UUID
 import GHC.Generics
+import qualified Rel8
 
 data Movie = Movie
     { movieId :: UUID
@@ -34,8 +35,10 @@ instance ToSchema MovieType
 $(deriveToJSONAndSchemaForRecord ''Movie "movie")
 
 instance FromDbToModel (Db.Movie Db.Result, Maybe Image, Maybe Package, Maybe Artist, Maybe File) Movie where
-    toModel (Db.Movie{..}, movieThumbnail, package, artist, file) = Movie{..}
+    toModel (movie, movieThumbnail, package, artist, file) = Movie{..}
       where
+        Db.Movie{movieId, movieName, movieRegisteredAt} = movie
+        Rel8.Enum movieType = Db.movieType movie
         moviePackage = fromMaybe package
         movieArtist = fromMaybe artist
         movieFile = fromMaybe file

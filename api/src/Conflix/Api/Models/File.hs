@@ -9,6 +9,7 @@ import qualified Data.Text as T
 import Data.Time
 import Data.UUID
 import GHC.Generics
+import qualified Rel8
 
 data File = File
     { fileId :: UUID
@@ -22,4 +23,7 @@ data File = File
 $(deriveToJSONAndSchemaForRecord ''File "file")
 
 instance FromDbToModel (Db.File Db.Result) File where
-    toModel Db.File{..} = File{..}
+    toModel file = File{..}
+      where
+        Db.File{fileId, filePath, fileDuration, fileRegisteredAt} = file
+        Rel8.Enum fileQuality = Db.fileQuality file

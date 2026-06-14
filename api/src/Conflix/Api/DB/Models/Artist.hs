@@ -18,7 +18,6 @@ data Artist f = Artist
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (Artist f)
 
 artistSchema :: TableSchema (Artist Name)
 artistSchema =

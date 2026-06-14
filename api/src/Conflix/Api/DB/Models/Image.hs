@@ -21,14 +21,13 @@ makeDBEnum ''ImageType "image_type" ["poster", "banner", "avatar", "thumbnail"]
 data Image f = Image
     { imagePk :: Column f Int64
     , imageId :: Column f UUID
-    , imageType :: Column f ImageType
+    , imageType :: Column f (Rel8.Enum ImageType)
     , imageBlurhash :: Column f (Maybe T.Text)
     , imageAspectRatio :: Column f (Maybe Double)
     , imageColors :: Column f (Maybe [Int64])
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (Image f)
 
 imageSchema :: TableSchema (Image Name)
 imageSchema =

@@ -19,7 +19,6 @@ data Chapter f = Chapter
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (Chapter f)
 
 chapterSchema :: TableSchema (Chapter Name)
 chapterSchema =

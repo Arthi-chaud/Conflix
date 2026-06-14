@@ -14,13 +14,12 @@ data File f = File
     { filePk :: Column f Int64
     , fileId :: Column f UUID
     , filePath :: Column f Text
-    , fileQuality :: Column f VideoQuality
+    , fileQuality :: Column f (Rel8.Enum VideoQuality)
     , fileDuration :: Column f Int64
     , fileRegisteredAt :: Column f UTCTime
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (File f)
 
 fileSchema :: TableSchema (File Name)
 fileSchema =

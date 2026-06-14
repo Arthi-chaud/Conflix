@@ -18,7 +18,7 @@ data Movie f = Movie
     { moviePk :: Column f Int64
     , movieId :: Column f UUID
     , movieName :: Column f Text
-    , movieType :: Column f MovieType
+    , movieType :: Column f (Rel8.Enum MovieType)
     , movieRegisteredAt :: Column f UTCTime
     , movieThumbnailPk :: Column f (Maybe Int64)
     , moviePackagePk :: Column f Int64
@@ -27,7 +27,6 @@ data Movie f = Movie
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
-deriving stock instance (f ~ Result) => Show (Movie f)
 
 movieSchema :: TableSchema (Movie Name)
 movieSchema =
