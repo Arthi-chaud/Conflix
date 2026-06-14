@@ -53,7 +53,21 @@ spec = withApp defaultRepo $ do
                 liftSpec $ length items `shouldBe` length allArtists
                 items !! 0 .: "name" `shouldParse` Db.artistName (allArtists !! 0)
                 items !! 1 .: "name" `shouldParse` Db.artistName (allArtists !! 1)
-
+            describe "Pagination" $ do
+                it "take 1" $ do
+                    res <- get "/artists?take=1"
+                    expected <- artist1 <$> getState
+                    statusShouldBe200 res
+                    items <- decodeJSONResArray res
+                    liftSpec $ length items `shouldBe` 1
+                    items !! 0 .: "name" `shouldParse` Db.artistName expected
+                it "skip 1" $ do
+                    res <- get "/artists?take1&skip=1"
+                    expected <- artist2 <$> getState
+                    statusShouldBe200 res
+                    items <- decodeJSONResArray res
+                    liftSpec $ length items `shouldBe` 1
+                    items !! 0 .: "name" `shouldParse` Db.artistName expected
             describe "Sort" $ do
                 it "name, desc" $ do
                     res <- get "/artists?sortBy=name&order=desc"
@@ -61,5 +75,5 @@ spec = withApp defaultRepo $ do
                     secondArtist <- artist1 <$> getState
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
-                    items !! 0 .: "name" `shouldParse` Db.artistName firstArtist
-                    items !! 1 .: "name" `shouldParse` Db.artistName secondArtist
+                    (items !! 0) .: "name" `shouldParse` Db.artistName firstArtist
+                    (items !! 1) .: "name" `shouldParse` Db.artistName secondArtist
