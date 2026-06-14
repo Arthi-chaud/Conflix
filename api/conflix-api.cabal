@@ -36,6 +36,7 @@ library
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints
       Conflix.Api.Endpoints.Artist
+      Conflix.Api.Endpoints.Image
       Conflix.Api.Endpoints.Index
       Conflix.Api.Endpoints.Internal.Utils
       Conflix.Api.Error
@@ -54,6 +55,7 @@ library
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist
+      Conflix.Api.Repos.Image
       Servant.Swagger.Record
       Servant.Swagger.Tag
   other-modules:
@@ -157,6 +159,7 @@ test-suite api-test
   main-is: Spec.hs
   other-modules:
       Endpoints.ArtistSpec
+      Endpoints.ImageSpec
       Seed.Db
       Seed.Default
       Seed.Repo

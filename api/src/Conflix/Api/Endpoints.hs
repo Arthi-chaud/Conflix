@@ -2,10 +2,11 @@ module Conflix.Api.Endpoints (Endpoints, endpoints) where
 
 import Conflix.Api.App
 import qualified Conflix.Api.Endpoints.Artist as Artist
+import qualified Conflix.Api.Endpoints.Image as Image
 import qualified Conflix.Api.Endpoints.Index as Index
-import qualified Servant
+import Servant hiding (Endpoints)
 
-type Endpoints = Index.API Servant.:<|> Artist.API
+type Endpoints = Index.API :<|> Artist.API :<|> Image.API
 
 endpoints :: Servant.ServerT Endpoints AppM
-endpoints = Index.endpoints Servant.:<|> Artist.endpoints
+endpoints = Index.endpoints :<|> Artist.endpoints :<|> Image.endpoints
