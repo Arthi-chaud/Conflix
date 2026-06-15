@@ -1,7 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Seed.Repo (Repo (..), artists, images, runS, newArtist, newImage) where
+module Seed.Repo (Repo (..), artists, images, files, runS, newArtist, newImage, newFile) where
 
+import Conflix.Api.Db.Models (VideoQuality)
 import qualified Conflix.Api.Db.Models as Db
 import Data.Int
 import qualified Data.Text as T
@@ -12,6 +13,7 @@ import Seed.Db
 data Repo = Repo
     { _artists :: [Db.Artist Result]
     , _images :: [Db.Image Result]
+    , _files :: [Db.File Result]
     }
 
 makeLenses ''Repo
@@ -50,6 +52,26 @@ newArtist artistName imagePk = do
                             (lit artistName)
                             unsafeDefault
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) imagePk)
+                        ]
+                , onConflict = Abort
+                , returning = Returning id
+                }
+
+newFile :: T.Text -> VideoQuality -> Int64 -> S (Db.File Result)
+newFile path quality duration = do
+    run1 $
+        insert $
+            Insert
+                { into = Db.fileSchema
+                , rows =
+                    values
+                        [ Db.File
+                            unsafeDefault
+                            unsafeDefault
+                            (lit path)
+                            (lit $ Enum quality)
+                            (lit duration)
+                            unsafeDefault
                         ]
                 , onConflict = Abort
                 , returning = Returning id

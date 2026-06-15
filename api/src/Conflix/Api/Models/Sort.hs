@@ -18,4 +18,4 @@ toOrder = \case
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''SortOrder ["asc", "desc"])
 instance ToSchema SortOrder
 
-data Sort k = Sort {sort :: k, order :: SortOrder}
+data Sort k = Sort {sort :: k, order :: SortOrder} deriving (Eq, Show)

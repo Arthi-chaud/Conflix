@@ -3,6 +3,7 @@
 
 module Seed.Default where
 
+import Conflix.Api.Db.Models (VideoQuality (P1080))
 import qualified Conflix.Api.Db.Models as Db
 import Lens.Micro ((^.))
 import Rel8 (Result)
@@ -17,6 +18,9 @@ artist_ idx (DefaultRepo repo) = (repo ^. artists) !! idx
 image_ :: Int -> DefaultRepo -> Db.Image Result
 image_ idx (DefaultRepo repo) = (repo ^. images) !! idx
 
+file_ :: Int -> DefaultRepo -> Db.File Result
+file_ idx (DefaultRepo repo) = (repo ^. files) !! idx
+
 -- | Does have an image
 artist1 :: DefaultRepo -> Db.Artist Result
 artist1 = artist_ 0
@@ -28,9 +32,13 @@ artist2 = artist_ 1
 artist1Image :: DefaultRepo -> Db.Image Result
 artist1Image = image_ 0
 
+file1 :: DefaultRepo -> Db.File Result
+file1 = file_ 0
+
 defaultRepo :: Seed DefaultRepo
 defaultRepo pool = do
     i <- runS pool $ newImage Db.Avatar
     a1 <- runS pool $ newArtist "Madonna" (Just $ Db.imagePk i)
     a2 <- runS pool $ newArtist "Peplab" Nothing
-    return $ DefaultRepo $ Repo [a1, a2] [i]
+    f1 <- runS pool $ newFile "/a/b.mkv" P1080 300
+    return $ DefaultRepo $ Repo [a1, a2] [i] [f1]

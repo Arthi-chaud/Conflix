@@ -1,9 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Models (shouldBeImageModel, shouldBeArtistModel) where
+module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
+import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
 import Rel8
 import Test.Hspec.Wai (WaiExpectation)
@@ -23,3 +24,11 @@ shouldBeArtistModel obj artist = do
     obj .: "name" `shouldParse` Db.artistName artist
     obj .: "id" `shouldParse` Db.artistId artist
     obj .: "registered_at" `shouldParse` Db.artistRegisteredAt artist
+
+shouldBeFileModel :: Object -> Db.File Rel8.Result -> WaiExpectation a
+shouldBeFileModel obj file = do
+    obj .: "id" `shouldParse` Db.fileId file
+    obj .: "path" `shouldParse` Db.filePath file
+    obj .: "quality" `shouldParse` (let Enum ty_ = Db.fileQuality file in toJSON ty_)
+    obj .: "duration" `shouldParse` Db.fileDuration file
+    obj .: "registered_at" `shouldParse` Db.fileRegisteredAt file
