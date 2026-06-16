@@ -44,5 +44,5 @@ instance SortKey ArtistSortingKey where
     type Table ArtistSortingKey = Db.Artist
     sort = \case
         Sort ArtistName o -> Db.artistName >$< toOrder o
-        Sort AddDate o -> Db.artistRegisteredAt >$< toOrder o
+        Sort ArtistAddDate o -> Db.artistRegisteredAt >$< toOrder o
     defaultSort = Db.artistId >$< asc

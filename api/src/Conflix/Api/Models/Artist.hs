@@ -7,12 +7,10 @@ import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable (Includeable)
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Swagger
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
 import GHC.Generics
-import Lens.Micro
 
 data Artist = Artist
     { artistId :: UUID
@@ -21,14 +19,12 @@ data Artist = Artist
     , artistImage :: Includeable (Maybe Image)
     }
     deriving (Show, Generic)
+$(deriveToJSONAndSchemaForRecord ''Artist "artist")
 
 data ArtistInclude = ArtistImage deriving (Eq, Ord)
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistInclude ["image"])
 
-$(deriveToJSONAndSchemaForRecord ''Artist "artist")
-
-data ArtistSortingKey = ArtistName | AddDate deriving (Eq, Show)
-
+data ArtistSortingKey = ArtistName | ArtistAddDate deriving (Eq, Show)
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistSortingKey ["name", "add_date"])
 
 instance FromDbToModel (Db.Artist Db.Result, Includeable (Maybe Image)) Artist where
