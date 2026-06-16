@@ -51,7 +51,7 @@ instance ToSchema ImageColor where
                     & example ?~ "0xffffff"
                     & description ?~ "One prominent color from an image"
 
-newtype Blurhash = Blurhash {toText :: T.Text}
+newtype Blurhash = Blurhash {toText :: T.Text} deriving (Show)
 
 unsafeToBlurhash :: T.Text -> Blurhash
 unsafeToBlurhash = Blurhash
@@ -75,7 +75,7 @@ data Image = Image
     , imageAspectRatio :: Maybe Double
     , imageColors :: Maybe ImageColors
     }
-    deriving (Generic)
+    deriving (Show, Generic)
 
 $(deriveToJSONAndSchemaForEnum ''ImageType)
 $(deriveToJSONAndSchemaForRecord ''Image "image")

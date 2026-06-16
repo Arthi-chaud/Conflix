@@ -9,14 +9,18 @@ module Conflix.Api.Endpoints.Internal.Utils (
     PaginationParam (..),
     PaginationQueryParam,
     toPagination,
+    IncludeQueryParam,
+    toIncludes,
 ) where
 
+import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort (Sort (..), SortOrder (..))
 import Data.Maybe (fromMaybe)
 import Data.Swagger
 import GHC.Generics
 import GHC.TypeLits (Symbol)
+import Servant (QueryParam)
 import Servant.QueryParam.OpenApi.Record ()
 import Servant.QueryParam.Record (RecordParam)
 import Servant.QueryParam.Server.Record ()
@@ -38,3 +42,8 @@ toPagination :: PaginationParam -> Pagination
 toPagination (PaginationParam mtake mskip) = Pagination (fromMaybe defaultPageSize mtake) (fromMaybe 0 mskip)
 
 type PaginationQueryParam = RecordParam KeepPrefixExp PaginationParam
+
+type IncludeQueryParam key = QueryParam "with" (With key)
+
+toIncludes :: (Ord a) => Maybe (With a) -> With a
+toIncludes = fromMaybe mempty

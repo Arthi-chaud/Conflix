@@ -80,6 +80,7 @@ library:
     - servant-queryparam-server
     - swagger2
     - template-haskell
+    - th-abstraction
     - time
 
 tests:

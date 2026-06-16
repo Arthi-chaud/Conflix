@@ -6,11 +6,12 @@ import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
+import GHC.Stack
 import Rel8
 import Test.Hspec.Wai (WaiExpectation)
 import Utils
 
-shouldBeImageModel :: Object -> Db.Image Rel8.Result -> WaiExpectation a
+shouldBeImageModel :: (HasCallStack) => Object -> Db.Image Rel8.Result -> WaiExpectation a
 shouldBeImageModel obj image = do
     obj .: "id" `shouldParse` Db.imageId image
     obj .: "colors" `shouldParse` (fmap (show . toImageColor) <$> Db.imageColors image)
@@ -19,13 +20,13 @@ shouldBeImageModel obj image = do
     obj .: "type" `shouldParse` (let Enum ty_ = Db.imageType image in toJSON ty_)
 
 -- | Warning: does not check the 'image' field
-shouldBeArtistModel :: Object -> Db.Artist Rel8.Result -> WaiExpectation a
+shouldBeArtistModel :: (HasCallStack) => Object -> Db.Artist Rel8.Result -> WaiExpectation a
 shouldBeArtistModel obj artist = do
     obj .: "name" `shouldParse` Db.artistName artist
     obj .: "id" `shouldParse` Db.artistId artist
     obj .: "registered_at" `shouldParse` Db.artistRegisteredAt artist
 
-shouldBeFileModel :: Object -> Db.File Rel8.Result -> WaiExpectation a
+shouldBeFileModel :: (HasCallStack) => Object -> Db.File Rel8.Result -> WaiExpectation a
 shouldBeFileModel obj file = do
     obj .: "id" `shouldParse` Db.fileId file
     obj .: "path" `shouldParse` Db.filePath file

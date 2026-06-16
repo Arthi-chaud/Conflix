@@ -8,6 +8,7 @@ import Conflix.Api.App
 import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Error
 import Conflix.Api.Models.Artist
+import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Artist as Repo
 import Data.UUID
 import Servant
@@ -16,19 +17,19 @@ import Servant.Swagger.Tag
 type API =
     SwaggerTag "Artist"
         :> "artists"
-        :> ( (Capture "id" UUID :> Summary "Get one artist" :> Get '[JSON] Artist)
-                :<|> (SortQueryParam ArtistSortingKey :> PaginationQueryParam :> Summary "Get many artists" :> Get '[JSON] [Artist])
+        :> ( (Capture "id" UUID :> IncludeQueryParam ArtistInclude :> Summary "Get one artist" :> Get '[JSON] Artist)
+                :<|> (IncludeQueryParam ArtistInclude :> SortQueryParam ArtistSortingKey :> PaginationQueryParam :> Summary "Get many artists" :> Get '[JSON] [Artist])
            )
 
 endpoints :: ServerT API AppM
 endpoints = getArtist :<|> getArtists
 
-getArtist :: UUID -> AppM Artist
-getArtist uuid = do
-    martist <- Repo.getArtistById uuid
+getArtist :: UUID -> Maybe (With ArtistInclude) -> AppM Artist
+getArtist uuid include = do
+    martist <- Repo.getArtistById uuid (toIncludes include)
     case martist of
         Just artist -> pure artist
         _ -> throwError $ mkError NotFound "Artist not found"
 
-getArtists :: SortParam ArtistSortingKey -> PaginationParam -> AppM [Artist]
-getArtists sort page = Repo.getArtists (toSort sort ArtistName) (toPagination page)
+getArtists :: Maybe (With ArtistInclude) -> SortParam ArtistSortingKey -> PaginationParam -> AppM [Artist]
+getArtists include sort page = Repo.getArtists (toSort sort ArtistName) (toPagination page) (toIncludes include)

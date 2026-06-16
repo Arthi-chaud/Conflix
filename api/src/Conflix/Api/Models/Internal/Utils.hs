@@ -7,12 +7,16 @@ module Conflix.Api.Models.Internal.Utils (
 ) where
 
 import Conflix.Api.Internal.TH (getConNames)
+import Conflix.Api.Models.Includeable
+import Control.Monad
 import Data.Aeson
+import Data.Aeson.Key
 import Data.Aeson.TH
 import Data.Functor
 import Data.Swagger.ParamSchema (ToParamSchema, toParamSchema)
 import qualified Data.Swagger.Schema as Schema
 import Language.Haskell.TH
+import Language.Haskell.TH.Datatype
 import qualified Servant
 
 toSnakeCase :: String -> String
@@ -23,7 +27,38 @@ dropPrefix = drop . length
 
 deriveToJSONAndSchemaForRecord :: Name -> String -> DecsQ
 deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
-    toJson <- deriveToJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix fieldPrefix} tyName
+    -- toJson <- deriveJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix fieldPrefix} tyName
+    toJson <- do
+        DatatypeInfo{datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]} <- reifyDatatype tyName
+        vars <- forM fsTypes $ const $ newName "f"
+        instanceD
+            (pure [])
+            [t|ToJSON $(conT tyName)|]
+            [ funD
+                'toJSON
+                [ clause
+                    [conP c (varP <$> vars)]
+                    ( normalB $
+                        varE 'object
+                            `appE` foldl1 -- TODO: Filter out 'Includeable' fields
+                                (\r l -> [|$l <> $r|])
+                                ( zip3 fsTypes fsNames vars <&> \(fTy, fName, var) ->
+                                    let body v = [|[fromString $(litE $ stringL $ toSnakeCase . dropPrefix fieldPrefix $ nameBase fName) .= toJSON $(varE v)]|]
+                                     in case fTy of
+                                            AppT (ConT n) _
+                                                | n == ''Includeable -> do
+                                                    f <- newName "included"
+                                                    [|
+                                                        case $(varE var) of
+                                                            NotIncluded -> mempty
+                                                            Included $(varP f) -> $(body f)
+                                                        |]
+                                            _ -> body var
+                                )
+                    )
+                    []
+                ]
+            ]
     schemaInstance <-
         instanceD
             (pure [])
@@ -41,7 +76,7 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
                     []
                 ]
             ]
-    return $ schemaInstance : toJson
+    return $ [schemaInstance, toJson]
 
 deriveToJSONAndSchemaForEnum :: Name -> DecsQ
 deriveToJSONAndSchemaForEnum tyName = do

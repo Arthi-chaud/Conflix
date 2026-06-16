@@ -1,9 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Models.Artist (Artist (..), ArtistSortingKey (..)) where
+module Conflix.Api.Models.Artist (Artist (..), ArtistSortingKey (..), ArtistInclude (..)) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
+import Conflix.Api.Models.Includeable (Includeable)
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Swagger
@@ -17,9 +18,12 @@ data Artist = Artist
     { artistId :: UUID
     , artistName :: T.Text
     , artistRegisteredAt :: UTCTime
-    , artistImage :: Maybe Image
+    , artistImage :: Includeable (Maybe Image)
     }
-    deriving (Generic)
+    deriving (Show, Generic)
+
+data ArtistInclude = ArtistImage deriving (Eq, Ord)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistInclude ["image"])
 
 $(deriveToJSONAndSchemaForRecord ''Artist "artist")
 
@@ -27,5 +31,5 @@ data ArtistSortingKey = ArtistName | AddDate deriving (Eq, Show)
 
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistSortingKey ["name", "add_date"])
 
-instance FromDbToModel (Db.Artist Db.Result, Maybe Image) Artist where
+instance FromDbToModel (Db.Artist Db.Result, Includeable (Maybe Image)) Artist where
     toModel (Db.Artist{..}, artistImage) = Artist{..}

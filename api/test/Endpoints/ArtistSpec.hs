@@ -21,18 +21,27 @@ spec = withApp defaultRepo $ do
             it "Should return artist with image" $ do
                 artist <- artist1 <$> getState
                 image <- artist1Image <$> getState
-                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist))
+                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist) <> "?with=image")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeArtistModel` artist
                 body .: "image" `shouldParseSpec` \imageObj -> shouldBeImageModel imageObj image
 
             it "Should return artist without image" $ do
-                artist <- artist2 <$> getState
+                artist <- artist1 <$> getState
                 res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist))
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeArtistModel` artist
+                body `shouldNotHaveKey` "image"
+
+            it "Should return artist will null image" $ do
+                artist <- artist2 <$> getState
+                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist) <> "?with=image")
+                statusShouldBe200 res
+                body <- decodeJSONResObject res
+                body `shouldBeArtistModel` artist
+                body `shouldHaveKey` "image"
                 body .: "image" `shouldParse` Null
 
             describe "Errors" $ do
@@ -72,6 +81,6 @@ spec = withApp defaultRepo $ do
                     secondArtist <- artist1 <$> getState
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
-                    liftIO $ length items `shouldBe` 2
+                    liftSpec $ length items `shouldBe` 2
                     items !! 0 `shouldBeArtistModel` firstArtist
                     items !! 1 `shouldBeArtistModel` secondArtist

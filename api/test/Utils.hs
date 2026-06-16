@@ -5,6 +5,8 @@ module Utils where
 
 import Control.Monad.IO.Class
 import Data.Aeson
+import Data.Aeson.KeyMap
+import qualified Data.Aeson.KeyMap as Aeson
 import Data.Aeson.Types
 import Data.ByteString.Lazy
 import Network.HTTP.Types (Status, badRequest400, notFound404, ok200)
@@ -12,7 +14,7 @@ import Network.Wai.Test (SResponse (simpleBody, simpleStatus))
 import Test.Hspec
 import Test.Hspec.Wai (WaiExpectation, WaiSession)
 
-liftSpec :: Expectation -> WaiExpectation s
+liftSpec :: (HasCallStack) => Expectation -> WaiExpectation s
 liftSpec = liftIO
 
 decodeJSON :: (HasCallStack, FromJSON a) => ByteString -> WaiSession s a
@@ -31,6 +33,12 @@ shouldParseSpec :: (HasCallStack) => Parser a -> (a -> WaiExpectation s) -> WaiE
 shouldParseSpec parser spec = case parse (const parser) () of
     Error err -> liftSpec $ expectationFailure err
     Success a -> spec a
+
+shouldNotHaveKey :: (HasCallStack) => Object -> Key -> WaiExpectation s
+shouldNotHaveKey obj k = liftSpec $ Aeson.lookup k obj `shouldBe` Nothing
+
+shouldHaveKey :: (HasCallStack) => Object -> Key -> WaiExpectation s
+shouldHaveKey obj k = liftSpec $ member k obj `shouldBe` True
 
 statusShouldBe200 :: (HasCallStack) => SResponse -> WaiExpectation s
 statusShouldBe200 res = statusShouldBe res ok200

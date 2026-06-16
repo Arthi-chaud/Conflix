@@ -58,6 +58,7 @@ library
       Conflix.Api.Repos.Artist
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
+      Conflix.Api.Repos.Internal.Utils
       Servant.Swagger.Record
       Servant.Swagger.Tag
   other-modules:
@@ -105,6 +106,7 @@ library
     , swagger2
     , template-haskell
     , text
+    , th-abstraction
     , time
     , uuid
   default-language: Haskell2010
