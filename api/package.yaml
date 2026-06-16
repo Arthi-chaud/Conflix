@@ -44,9 +44,12 @@ default-extensions:
   - LambdaCase
   - MultiParamTypeClasses
   - NamedFieldPuns
+  - RankNTypes
   - RecordWildCards
   - StandaloneDeriving
   - TemplateHaskell
+  - TypeApplications
+  - TypeFamilies
   - TypeOperators
   - TupleSections
 

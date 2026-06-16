@@ -1,6 +1,5 @@
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingStrategies #-}
-{-# LANGUAGE TypeFamilies #-}
 
 module Conflix.Api.Endpoints.Internal.Utils (
     SortQueryParam,

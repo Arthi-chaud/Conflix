@@ -77,9 +77,12 @@ library
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
+      TypeApplications
+      TypeFamilies
       TypeOperators
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
@@ -129,9 +132,12 @@ executable api
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
+      TypeApplications
+      TypeFamilies
       TypeOperators
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
@@ -186,9 +192,12 @@ test-suite api-test
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      RankNTypes
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
+      TypeApplications
+      TypeFamilies
       TypeOperators
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
