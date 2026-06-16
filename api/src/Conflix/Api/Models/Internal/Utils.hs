@@ -12,11 +12,14 @@ import Control.Monad
 import Data.Aeson
 import Data.Aeson.Key
 import Data.Aeson.TH
+import Data.Function
 import Data.Functor
+import Data.Swagger (SwaggerType (SwaggerString), enum_, type_)
 import Data.Swagger.ParamSchema (ToParamSchema, toParamSchema)
 import qualified Data.Swagger.Schema as Schema
 import Language.Haskell.TH
 import Language.Haskell.TH.Datatype
+import Lens.Micro
 import qualified Servant
 
 toSnakeCase :: String -> String
@@ -27,7 +30,6 @@ dropPrefix = drop . length
 
 deriveToJSONAndSchemaForRecord :: Name -> String -> DecsQ
 deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
-    -- toJson <- deriveJSON defaultOptions{fieldLabelModifier = toSnakeCase . dropPrefix fieldPrefix} tyName
     toJson <- do
         DatatypeInfo{datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]} <- reifyDatatype tyName
         vars <- forM fsTypes $ const $ newName "f"
@@ -76,7 +78,7 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
                     []
                 ]
             ]
-    return $ [schemaInstance, toJson]
+    return [schemaInstance, toJson]
 
 deriveToJSONAndSchemaForEnum :: Name -> DecsQ
 deriveToJSONAndSchemaForEnum tyName = do
