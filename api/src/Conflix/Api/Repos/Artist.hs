@@ -23,8 +23,8 @@ getArtistById aid include = do
     return $ toModelF martist $ second (fmap toModelMaybe . I.fromMaybe)
 
 getArtists :: (MonadDb m) => Sort ArtistSortingKey -> Pagination -> With Model.ArtistInclude -> m [Model.Artist]
-getArtists sort page include = do
-    artists <- withDb $ run $ select $ getArtists_ (Just sort) (Just page) include
+getArtists srt page include = do
+    artists <- withDb $ run $ select $ getArtists_ (Just srt) (Just page) include
     return $ toModelF artists $ second (fmap toModelMaybe . I.fromMaybe)
 
 getArtists_ ::
@@ -33,21 +33,16 @@ getArtists_ ::
     With Model.ArtistInclude ->
     Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)))
 getArtists_ msort mpage include = do
-    artist <- paginate $ orderBy sort $ each artistSchema
+    artist <- paginate mpage $ sortWith msort $ each artistSchema
     mimage <- includeIf Model.ArtistImage include $ optional $ do
         image <- each imageSchema
         where_ $ nullify (imagePk image) ==? artistImagePk artist
         return image
     return (artist, mimage)
-  where
-    paginate = case mpage of
-        Nothing -> id
-        Just (Pagination{..}) -> limit pageSize . offset skip
-    sort =
-        mconcat $
-            ( case msort of
-                Nothing -> mempty
-                Just (Sort ArtistName order') -> artistName >$< toOrder order'
-                Just (Sort AddDate order') -> artistRegisteredAt >$< toOrder order'
-            )
-                : [artistPk >$< asc]
+
+instance SortKey ArtistSortingKey where
+    type Table ArtistSortingKey = Db.Artist
+    sort = \case
+        Sort ArtistName o -> Db.artistName >$< toOrder o
+        Sort AddDate o -> Db.artistRegisteredAt >$< toOrder o
+    defaultSort = Db.artistId >$< asc
