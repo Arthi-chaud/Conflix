@@ -68,4 +68,4 @@ instance SortKey PackageSortingKey where
         Sort PackageName o -> Db.packageName >$< toOrder o
         Sort PackageAddDate o -> Db.packageRegisteredAt >$< toOrder o
         Sort PackageReleaseDate o -> Db.packageReleaseDate >$< nullsLast (toOrder o)
-    defaultSort = Db.packageId >$< asc
+    defaultSort = Db.packagePk >$< asc

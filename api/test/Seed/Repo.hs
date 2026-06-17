@@ -1,12 +1,24 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Seed.Repo (Repo (..), artists, images, files, runS, newArtist, newImage, newFile) where
+module Seed.Repo (
+    Repo (..),
+    artists,
+    images,
+    files,
+    packages,
+    runS,
+    newArtist,
+    newImage,
+    newFile,
+    newPackage,
+) where
 
 import Conflix.Api.Db.Models (VideoQuality)
 import qualified Conflix.Api.Db.Models as Db
 import Data.Int
 import qualified Data.Text as T
 import Lens.Micro.TH (makeLenses)
+import Log (UTCTime)
 import Rel8
 import Seed.Db
 
@@ -14,6 +26,7 @@ data Repo = Repo
     { _artists :: [Db.Artist Result]
     , _images :: [Db.Image Result]
     , _files :: [Db.File Result]
+    , _packages :: [Db.Package Result]
     }
 
 makeLenses ''Repo
@@ -72,6 +85,28 @@ newFile path quality duration = do
                             (lit $ Enum quality)
                             (lit duration)
                             unsafeDefault
+                        ]
+                , onConflict = Abort
+                , returning = Returning id
+                }
+
+newPackage :: T.Text -> Maybe UTCTime -> Int64 -> Maybe Int64 -> Maybe Int64 -> S (Db.Package Result)
+newPackage packageName date artistId posterId bannerId = do
+    run1 $
+        insert $
+            Insert
+                { into = Db.packageSchema
+                , rows =
+                    values
+                        [ Db.Package
+                            unsafeDefault
+                            unsafeDefault
+                            (lit packageName)
+                            unsafeDefault
+                            (lit date)
+                            (lit artistId)
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) posterId)
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) bannerId)
                         ]
                 , onConflict = Abort
                 , returning = Returning id

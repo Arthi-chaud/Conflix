@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel) where
+module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel, shouldBePackageModel) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
@@ -28,8 +28,15 @@ shouldBeArtistModel obj artist = do
 
 shouldBeFileModel :: (HasCallStack) => Object -> Db.File Rel8.Result -> WaiExpectation a
 shouldBeFileModel obj file = do
-    obj .: "id" `shouldParse` Db.fileId file
     obj .: "path" `shouldParse` Db.filePath file
+    obj .: "id" `shouldParse` Db.fileId file
     obj .: "quality" `shouldParse` (let Enum ty_ = Db.fileQuality file in toJSON ty_)
     obj .: "duration" `shouldParse` Db.fileDuration file
     obj .: "registered_at" `shouldParse` Db.fileRegisteredAt file
+
+shouldBePackageModel :: (HasCallStack) => Object -> Db.Package Rel8.Result -> WaiExpectation a
+shouldBePackageModel obj package = do
+    obj .: "name" `shouldParse` Db.packageName package
+    obj .: "id" `shouldParse` Db.packageId package
+    obj .: "registered_at" `shouldParse` Db.packageRegisteredAt package
+    obj .: "release_date" `shouldParse` Db.packageReleaseDate package
