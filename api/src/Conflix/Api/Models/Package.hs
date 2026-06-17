@@ -8,15 +8,13 @@ import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Int
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
 import GHC.Generics (Generic)
 
 data Package = Package
-    { packagePk :: Int64
-    , packageId :: UUID
+    { packageId :: UUID
     , packageName :: T.Text
     , packageRegisteredAt :: UTCTime
     , packageReleaseDate :: Maybe UTCTime
