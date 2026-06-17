@@ -5,9 +5,20 @@ import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.File as File
 import qualified Conflix.Api.Endpoints.Image as Image
 import qualified Conflix.Api.Endpoints.Index as Index
+import qualified Conflix.Api.Endpoints.Package as Package
 import Servant hiding (Endpoints)
 
-type Endpoints = Index.API :<|> Artist.API :<|> Image.API :<|> File.API
+type Endpoints =
+    Index.API
+        :<|> Artist.API
+        :<|> Image.API
+        :<|> File.API
+        :<|> Package.API
 
 endpoints :: Servant.ServerT Endpoints AppM
-endpoints = Index.endpoints :<|> Artist.endpoints :<|> Image.endpoints :<|> File.endpoints
+endpoints =
+    Index.endpoints
+        :<|> Artist.endpoints
+        :<|> Image.endpoints
+        :<|> File.endpoints
+        :<|> Package.endpoints

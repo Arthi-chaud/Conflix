@@ -40,6 +40,7 @@ library
       Conflix.Api.Endpoints.Image
       Conflix.Api.Endpoints.Index
       Conflix.Api.Endpoints.Internal.Utils
+      Conflix.Api.Endpoints.Package
       Conflix.Api.Error
       Conflix.Api.Internal.TH
       Conflix.Api.Models.Artist
@@ -59,6 +60,7 @@ library
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
       Conflix.Api.Repos.Internal.Utils
+      Conflix.Api.Repos.Package
       Servant.Swagger.Record
       Servant.Swagger.Tag
   other-modules:

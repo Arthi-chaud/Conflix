@@ -1,4 +1,6 @@
-module Conflix.Api.Models.Package (Package (..)) where
+{-# LANGUAGE OverloadedStrings #-}
+
+module Conflix.Api.Models.Package (Package (..), PackageSortingKey (..), PackageInclude (..)) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist
@@ -19,14 +21,18 @@ data Package = Package
     , packageRegisteredAt :: UTCTime
     , packageReleaseDate :: Maybe UTCTime
     , packageArtist :: Includeable Artist
-    , packagePoster :: Maybe Image
-    , packageBanner :: Maybe Image
+    , packagePoster :: Includeable (Maybe Image)
+    , packageBanner :: Includeable (Maybe Image)
     }
     deriving stock (Generic)
 
 $(deriveToJSONAndSchemaForRecord ''Package "package")
 
-instance FromDbToModel (Db.Package Db.Result, Maybe Image, Maybe Image, Maybe Artist) Package where
-    toModel (Db.Package{..}, packagePoster, packageBanner, artist) = Package{..}
-      where
-        packageArtist = fromMaybe artist
+data PackageInclude = PackageArtist | PackagePoster | PackageBanner deriving (Eq, Ord)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageInclude ["artist", "poster", "banner"])
+
+data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageSortingKey ["name", "release_date", "add_date"])
+
+instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
+    toModel (Db.Package{..}, packagePoster, packageBanner, packageArtist) = Package{..}

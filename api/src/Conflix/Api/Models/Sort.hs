@@ -7,7 +7,6 @@ import Conflix.Api.Models.Internal.Utils
 import Data.Kind (Type)
 import Data.Swagger
 import GHC.Generics
-import Lens.Micro
 import qualified Rel8 as R
 
 data SortOrder = Asc | Desc deriving (Eq, Show, Generic)

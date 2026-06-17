@@ -1,0 +1,35 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Conflix.Api.Endpoints.Package (API, endpoints) where
+
+import Conflix.Api.App
+import Conflix.Api.Endpoints.Internal.Utils
+import Conflix.Api.Error
+import Conflix.Api.Models.Includeable (With)
+import Conflix.Api.Models.Package
+import qualified Conflix.Api.Repos.Package as Repo
+import Data.UUID
+import Servant
+import Servant.Swagger.Tag
+
+type API =
+    SwaggerTag "Package"
+        :> "packages"
+        :> ( (Capture "id" UUID :> IncludeQueryParam PackageInclude :> Summary "Get one package" :> Get '[JSON] Package)
+                :<|> (IncludeQueryParam PackageInclude :> SortQueryParam PackageSortingKey :> PaginationQueryParam :> Summary "Get many packages" :> Get '[JSON] [Package])
+           )
+
+endpoints :: ServerT API AppM
+endpoints = getPackage :<|> getPackages
+
+getPackage :: UUID -> Maybe (With PackageInclude) -> AppM Package
+getPackage uuid include = do
+    mpackage <- Repo.getPackageById uuid (toIncludes include)
+    case mpackage of
+        Just package -> pure package
+        _ -> throwError $ mkError NotFound "Package not found"
+
+getPackages :: Maybe (With PackageInclude) -> SortParam PackageSortingKey -> PaginationParam -> AppM [Package]
+getPackages include sort page = Repo.getPackages (toSort sort PackageName) (toPagination page) (toIncludes include)
