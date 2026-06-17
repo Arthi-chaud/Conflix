@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS "files" (
     "quality" "video_quality" NOT NULL,
     "duration" integer NOT NULL,
     "registered_at" timestamp WITH time zone DEFAULT NOW() NOT NULL,
-    CONSTRAINT "file_id_unique" UNIQUE("id")
+    CONSTRAINT "file_id_unique" UNIQUE("id"),
+    CONSTRAINT "file_path_unique" UNIQUE("path")
 );
 
 CREATE INDEX IF NOT EXISTS "files_id_index" ON "files"("id");
