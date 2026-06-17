@@ -11,11 +11,10 @@ import Conflix.Api.Models.Includeable
 import Control.Monad
 import Data.Aeson
 import Data.Aeson.Key
-import Data.Aeson.TH
+import Data.Aeson.TH as Aeson
 import Data.Function
 import Data.Functor
-import Data.Swagger (SwaggerType (SwaggerString), enum_, type_)
-import Data.Swagger.ParamSchema (ToParamSchema, toParamSchema)
+import Data.Swagger
 import qualified Data.Swagger.Schema as Schema
 import Language.Haskell.TH
 import Language.Haskell.TH.Datatype
@@ -30,9 +29,16 @@ dropPrefix = drop . length
 
 deriveToJSONAndSchemaForRecord :: Name -> String -> DecsQ
 deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
+    DatatypeInfo{datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]} <- reifyDatatype tyName
+    let fields =
+            zip fsTypes fsNames <&> \(fTy, fName) ->
+                ( toSnakeCase $ dropPrefix fieldPrefix $ nameBase fName
+                , case fTy of
+                    AppT (ConT n) _ | n == ''Includeable -> False
+                    _ -> True
+                )
     toJson <- do
-        DatatypeInfo{datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]} <- reifyDatatype tyName
-        vars <- forM fsTypes $ const $ newName "f"
+        vars <- forM fields $ const $ newName "f"
         instanceD
             (pure [])
             [t|ToJSON $(conT tyName)|]
@@ -42,37 +48,38 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
                     [conP c (varP <$> vars)]
                     ( normalB $
                         varE 'object
-                            `appE` foldl1 -- TODO: Filter out 'Includeable' fields
+                            `appE` foldl1
                                 (\r l -> [|$l <> $r|])
-                                ( zip3 fsTypes fsNames vars <&> \(fTy, fName, var) ->
-                                    let body v = [|[fromString $(litE $ stringL $ toSnakeCase . dropPrefix fieldPrefix $ nameBase fName) .= toJSON $(varE v)]|]
-                                     in case fTy of
-                                            AppT (ConT n) _
-                                                | n == ''Includeable -> do
-                                                    f <- newName "included"
-                                                    [|
-                                                        case $(varE var) of
-                                                            NotIncluded -> mempty
-                                                            Included $(varP f) -> $(body f)
-                                                        |]
-                                            _ -> body var
+                                ( zip fields vars <&> \((fName, isRequired), var) ->
+                                    let body v = [|[fromString $(litE $ stringL fName) .= toJSON $(varE v)]|]
+                                     in if not isRequired
+                                            then do
+                                                f <- newName "included"
+                                                [|
+                                                    case $(varE var) of
+                                                        NotIncluded -> mempty
+                                                        Included $(varP f) -> $(body f)
+                                                    |]
+                                            else body var
                                 )
                     )
                     []
                 ]
             ]
-    schemaInstance <-
+    schemaInstance <- do
+        proxy <- newName "proxy"
         instanceD
             (pure [])
             [t|Schema.ToSchema $(conT tyName)|]
             [ funD
                 'Schema.declareNamedSchema
                 [ clause
-                    []
+                    [varP proxy]
                     ( normalB
                         [|
-                            Schema.genericDeclareNamedSchema $
+                            Schema.genericDeclareNamedSchema
                                 Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . dropPrefix $(litE $ stringL fieldPrefix)}
+                                $(varE proxy)
                             |]
                     )
                     []
@@ -82,7 +89,7 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
 
 deriveToJSONAndSchemaForEnum :: Name -> DecsQ
 deriveToJSONAndSchemaForEnum tyName = do
-    toJson <- deriveToJSON defaultOptions{constructorTagModifier = toSnakeCase} tyName
+    toJson <- deriveToJSON defaultOptions{Aeson.constructorTagModifier = toSnakeCase} tyName
     schemaInstance <-
         instanceD
             (pure [])
@@ -104,7 +111,7 @@ deriveToJSONAndSchemaForEnum tyName = do
 
 deriveFromHttpApiDataAndParamSchemaForEnum :: Name -> [String] -> DecsQ
 deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
-    paramSchema <-
+    pSchema <-
         [d|
             instance ToParamSchema $(conT tyName) where
                 toParamSchema _ =
@@ -126,12 +133,11 @@ deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
                 [ clause
                     []
                     ( normalB
-                        ( lamCaseE $
+                        ( lamCaseE
                             ((cons `zip` enumStr) <&> \(con, str) -> match (litP $ stringL str) (normalB [|Right $(conE con)|]) [])
-                                ++ [match wildP (normalB [|Left $(litE $ stringL ("Invald value for " ++ camelTo2 ' ' (nameBase tyName)))|]) []]
                         )
                     )
                     []
                 ]
             ]
-    return $ httpDataParser : paramSchema
+    return $ httpDataParser : pSchema

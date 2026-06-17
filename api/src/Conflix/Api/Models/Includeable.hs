@@ -6,6 +6,7 @@ module Conflix.Api.Models.Includeable (Includeable (..), fromMaybe, With) where
 import Data.Proxy
 import qualified Data.Set as S
 import Data.Swagger
+import Data.Swagger.Internal.Schema
 import qualified Data.Text as T
 import GHC.Generics
 import Servant
@@ -18,8 +19,11 @@ fromMaybe = \case
     Just a -> Included a
 
 instance forall a. (ToSchema a) => ToSchema (Includeable a) where
-    -- TODO: Add comment to explain that this field might not always be present
     declareNamedSchema _ = declareNamedSchema (Proxy :: Proxy a)
+
+-- | Says that 'Includeable' fields are not required fields (copied from the instance for Maybe)
+instance {-# OVERLAPPING #-} (Selector s, ToSchema c) => GToSchema (S1 s (K1 i (Includeable c))) where
+    gdeclareNamedSchema opts _ = fmap unnamed . withFieldSchema opts (Proxy2 :: Proxy2 s (K1 i (Includeable c))) False
 
 -- | A collection of include keys
 type With a = S.Set a
