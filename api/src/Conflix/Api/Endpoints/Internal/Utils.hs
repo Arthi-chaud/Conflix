@@ -28,7 +28,7 @@ import Servant.QueryParam.TypeLevel
 data KeepPrefixExp :: Symbol -> Exp Symbol
 type instance Eval (KeepPrefixExp sym) = sym
 
-data SortParam k = SortParam {sortBy :: Maybe k, order :: Maybe SortOrder} deriving (Eq, Show, Generic, ToSchema)
+data SortParam k = SortParam {sort_by :: Maybe k, order :: Maybe SortOrder} deriving (Eq, Show, Generic, ToSchema)
 
 toSort :: SortParam k -> k -> Sort k
 toSort (SortParam key o) k = Sort (fromMaybe k key) (fromMaybe Asc o)

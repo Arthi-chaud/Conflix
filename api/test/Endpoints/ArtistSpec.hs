@@ -68,7 +68,7 @@ spec = withApp defaultRepo $ do
                     liftSpec $ length items `shouldBe` 1
                     items !! 0 `shouldBeArtistModel` expected
                 it "skip 1" $ do
-                    res <- get "/artists?take1&skip=1"
+                    res <- get "/artists?take=1&skip=1"
                     expected <- artist2 <$> getState
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
@@ -76,7 +76,7 @@ spec = withApp defaultRepo $ do
                     items !! 0 `shouldBeArtistModel` expected
             describe "Sort" $ do
                 it "name, desc" $ do
-                    res <- get "/artists?sortBy=name&order=desc"
+                    res <- get "/artists?sort_by=name&order=desc"
                     firstArtist <- artist2 <$> getState
                     secondArtist <- artist1 <$> getState
                     statusShouldBe200 res
