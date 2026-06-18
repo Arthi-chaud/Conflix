@@ -2,7 +2,6 @@ module Conflix.Api.Repos.Package (getPackageById, getPackages) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Models as Db
-import qualified Conflix.Api.Models.Image as Model
 import Conflix.Api.Models.Includeable as I
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Package (PackageSortingKey (..))
@@ -10,7 +9,6 @@ import qualified Conflix.Api.Models.Package as Model
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort
 import Conflix.Api.Repos.Internal.Utils
-import Data.Functor
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
@@ -41,23 +39,16 @@ getPackages_ ::
         )
 getPackages_ pfilter msort mpage include = do
     package <- paginate mpage $ sortWith msort $ each packageSchema
-    poster <- includeImage package Model.PackagePoster packagePosterPk
-    banner <- includeImage package Model.PackageBanner packageBannerPk
-    artist <- includeIf Model.PackageArtist include $ joinArtist package id
+    poster <- includeImage package Model.PackagePoster Db.packagePosterPk
+    banner <- includeImage package Model.PackageBanner Db.packageBannerPk
+    artist <- includeArtist package
     ifFilter Model.artist pfilter $ \artistId' -> do
-        artistId <- joinArtist package Db.artistId
+        artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.packageArtistPk package)
         where_ (lit artistId' ==. artistId)
     return (package, poster, banner, artist)
   where
-    joinArtist package fmt = do
-        artist <- each artistSchema
-        where_ $ artistPk artist ==. packageArtistPk package
-        return $ fmt artist
-
-    includeImage package flag getter = includeIf flag include $ optional $ do
-        image <- each imageSchema
-        where_ $ nullify (imagePk image) ==? getter package
-        return image
+    includeImage package flag getter = joinIncludeM flag include imageSchema Db.imagePk (getter package)
+    includeArtist = joinInclude Model.PackageArtist include artistSchema Db.artistPk . Db.packageArtistPk
 
 packageToModel :: (Db.Package Result, Maybe (Maybe (Image Result)), Maybe (Maybe (Image Result)), Maybe (Artist Result)) -> Model.Package
 packageToModel (p, mposter, mbanner, martist) =
@@ -65,7 +56,7 @@ packageToModel (p, mposter, mbanner, martist) =
         ( p
         , fromMaybe $ toModelMaybe <$> mposter
         , fromMaybe $ toModelMaybe <$> mbanner
-        , fromMaybe $ martist <&> (toModel . (,NotIncluded :: Includeable (Maybe Model.Image)))
+        , fromMaybe $ toModel <$> martist
         )
 
 instance SortKey PackageSortingKey where

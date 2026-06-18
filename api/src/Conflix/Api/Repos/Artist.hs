@@ -34,10 +34,7 @@ getArtists_ ::
     Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)))
 getArtists_ msort mpage include = do
     artist <- paginate mpage $ sortWith msort $ each artistSchema
-    mimage <- includeIf Model.ArtistImage include $ optional $ do
-        image <- each imageSchema
-        where_ $ nullify (imagePk image) ==? artistImagePk artist
-        return image
+    mimage <- joinIncludeM Model.ArtistImage include imageSchema Db.imagePk (Db.artistImagePk artist)
     return (artist, mimage)
 
 instance SortKey ArtistSortingKey where

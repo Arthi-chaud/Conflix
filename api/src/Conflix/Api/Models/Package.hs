@@ -37,3 +37,10 @@ newtype PackageFilter = Filter {artist :: Maybe UUID} deriving (Eq, Show, Generi
 
 instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
     toModel (Db.Package{..}, packagePoster, packageBanner, packageArtist) = Package{..}
+
+instance FromDbToModel (Db.Package Db.Result) Package where
+    toModel Db.Package{..} = Package{..}
+      where
+        packageArtist = NotIncluded
+        packagePoster = NotIncluded
+        packageBanner = NotIncluded
