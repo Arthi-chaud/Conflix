@@ -1,9 +1,10 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Conflix.Api.Repos.Internal.Utils (paginate, sortWith, includeIf) where
+module Conflix.Api.Repos.Internal.Utils (paginate, sortWith, includeIf, ifFilter) where
 
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort as Sort
+import Control.Monad
 import Data.Set
 import Rel8
 
@@ -17,3 +18,6 @@ paginate = \case
 
 sortWith :: forall k table. (SortKey k, table ~ Sort.Table k) => Maybe (Sort k) -> Query (table Expr) -> Query (table Expr)
 sortWith msort = orderBy (maybe mempty sort msort <> defaultSort @k)
+
+ifFilter :: (filter -> Maybe a) -> Maybe filter -> (a -> Query ()) -> Query ()
+ifFilter get filtr = forM_ (filtr >>= get)

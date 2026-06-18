@@ -10,6 +10,7 @@ module Conflix.Api.Endpoints.Internal.Utils (
     toPagination,
     IncludeQueryParam,
     toIncludes,
+    FilterQueryParam,
 ) where
 
 import Conflix.Api.Models.Includeable (With)
@@ -46,3 +47,5 @@ type IncludeQueryParam key = QueryParam "with" (With key)
 
 toIncludes :: (Ord a) => Maybe (With a) -> With a
 toIncludes = fromMaybe mempty
+
+type FilterQueryParam filter = RecordParam KeepPrefixExp filter

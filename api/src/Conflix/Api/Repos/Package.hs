@@ -18,17 +18,18 @@ import Rel8
 getPackageById :: (MonadDb m) => UUID -> With Model.PackageInclude -> m (Maybe Model.Package)
 getPackageById pid include = do
     mpackage <- withDb $ runMaybe $ select $ do
-        package@(p, _, _, _) <- getPackages_ Nothing Nothing include
+        package@(p, _, _, _) <- getPackages_ Nothing Nothing Nothing include
         where_ (packageId p ==. lit pid)
         return package
     return $ packageToModel <$> mpackage
 
-getPackages :: (MonadDb m) => Sort PackageSortingKey -> Pagination -> With Model.PackageInclude -> m [Model.Package]
-getPackages srt page include = do
-    packages <- withDb $ run $ select $ getPackages_ (Just srt) (Just page) include
+getPackages :: (MonadDb m) => Model.PackageFilter -> Sort PackageSortingKey -> Pagination -> With Model.PackageInclude -> m [Model.Package]
+getPackages pfilter srt page include = do
+    packages <- withDb $ run $ select $ getPackages_ (Just pfilter) (Just srt) (Just page) include
     return $ packageToModel <$> packages
 
 getPackages_ ::
+    Maybe Model.PackageFilter ->
     Maybe (Sort PackageSortingKey) ->
     Maybe Pagination ->
     With Model.PackageInclude ->
@@ -38,16 +39,21 @@ getPackages_ ::
         , MaybeTable Expr (MaybeTable Expr (Image Expr))
         , MaybeTable Expr (Artist Expr)
         )
-getPackages_ msort mpage include = do
+getPackages_ pfilter msort mpage include = do
     package <- paginate mpage $ sortWith msort $ each packageSchema
     poster <- includeImage package Model.PackagePoster packagePosterPk
     banner <- includeImage package Model.PackageBanner packageBannerPk
-    artist <- includeIf Model.PackageArtist include $ do
-        artist <- each artistSchema
-        where_ $ artistPk artist ==. packageArtistPk package
-        return artist
+    artist <- includeIf Model.PackageArtist include $ joinArtist package id
+    ifFilter Model.artist pfilter $ \artistId' -> do
+        artistId <- joinArtist package Db.artistId
+        where_ (lit artistId' ==. artistId)
     return (package, poster, banner, artist)
   where
+    joinArtist package fmt = do
+        artist <- each artistSchema
+        where_ $ artistPk artist ==. packageArtistPk package
+        return $ fmt artist
+
     includeImage package flag getter = includeIf flag include $ optional $ do
         image <- each imageSchema
         where_ $ nullify (imagePk image) ==? getter package

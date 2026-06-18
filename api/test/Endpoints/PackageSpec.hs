@@ -55,6 +55,15 @@ spec = withApp defaultRepo $ do
                 get ("/packages/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
 
         describe "Get many" $ do
+            describe "Filter" $ do
+                it "By Artist" $ do
+                    artist <- artist1 <$> getState
+                    expected <- artist1Package1 <$> getState
+                    res <- get $ "/packages?artist=" <> UUID.toASCIIBytes (Db.artistId artist)
+                    statusShouldBe200 res
+                    items <- decodeJSONResArray res
+                    liftSpec $ length items `shouldBe` 1
+                    items !! 0 `shouldBePackageModel` expected
             describe "Pagination" $ do
                 it "Take 1" $ do
                     res <- get "/packages?sort_by=release_date&order=desc&take=1"

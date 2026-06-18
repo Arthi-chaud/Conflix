@@ -17,8 +17,18 @@ import Servant.Swagger.Tag
 type API =
     SwaggerTag "Package"
         :> "packages"
-        :> ( (Capture "id" UUID :> IncludeQueryParam PackageInclude :> Summary "Get one package" :> Get '[JSON] Package)
-                :<|> (IncludeQueryParam PackageInclude :> SortQueryParam PackageSortingKey :> PaginationQueryParam :> Summary "Get many packages" :> Get '[JSON] [Package])
+        :> ( ( Capture "id" UUID
+                :> IncludeQueryParam PackageInclude
+                :> Summary "Get one package"
+                :> Get '[JSON] Package
+             )
+                :<|> ( FilterQueryParam PackageFilter
+                        :> IncludeQueryParam PackageInclude
+                        :> SortQueryParam PackageSortingKey
+                        :> PaginationQueryParam
+                        :> Summary "Get many packages"
+                        :> Get '[JSON] [Package]
+                     )
            )
 
 endpoints :: ServerT API AppM
@@ -31,5 +41,5 @@ getPackage uuid include = do
         Just package -> pure package
         _ -> throwError $ mkError NotFound "Package not found"
 
-getPackages :: Maybe (With PackageInclude) -> SortParam PackageSortingKey -> PaginationParam -> AppM [Package]
-getPackages include sort page = Repo.getPackages (toSort sort PackageName) (toPagination page) (toIncludes include)
+getPackages :: PackageFilter -> Maybe (With PackageInclude) -> SortParam PackageSortingKey -> PaginationParam -> AppM [Package]
+getPackages pfilter include sort page = Repo.getPackages pfilter (toSort sort PackageName) (toPagination page) (toIncludes include)
