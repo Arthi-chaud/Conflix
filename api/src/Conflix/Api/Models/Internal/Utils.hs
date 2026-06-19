@@ -134,7 +134,14 @@ deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
                     []
                     ( normalB
                         ( lamCaseE
-                            ((cons `zip` enumStr) <&> \(con, str) -> match (litP $ stringL str) (normalB [|Right $(conE con)|]) [])
+                            ( ( (cons `zip` enumStr) <&> \(con, str) ->
+                                    match
+                                        (litP $ stringL str)
+                                        (normalB [|Right $(conE con)|])
+                                        []
+                              )
+                                ++ [let p = mkName "other" in match (varP p) (normalB [|Left ("Unknown value: " <> $(varE p))|]) []]
+                            )
                         )
                     )
                     []

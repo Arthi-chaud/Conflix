@@ -36,6 +36,7 @@ library
       Conflix.Api.Db.Setup
       Conflix.Api.Endpoints
       Conflix.Api.Endpoints.Artist
+      Conflix.Api.Endpoints.Chapter
       Conflix.Api.Endpoints.File
       Conflix.Api.Endpoints.Image
       Conflix.Api.Endpoints.Index
@@ -58,6 +59,7 @@ library
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist
+      Conflix.Api.Repos.Chapter
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
       Conflix.Api.Repos.Internal.Utils
@@ -173,6 +175,7 @@ test-suite api-test
   main-is: Spec.hs
   other-modules:
       Endpoints.ArtistSpec
+      Endpoints.ChapterSpec
       Endpoints.FileSpec
       Endpoints.ImageSpec
       Endpoints.MovieSpec

@@ -40,7 +40,7 @@ spec = withApp defaultRepo $ do
 
         describe "Errors" $ do
             it "Nil UUID: should return 404" $ do
-                get ("/packages/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
+                get ("/movies/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
 
         describe "Get many" $ do
             describe "Filter" $ do

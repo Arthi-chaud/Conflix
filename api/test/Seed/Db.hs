@@ -26,6 +26,7 @@ wipeDb :: Pool -> IO ()
 wipeDb pool = runS pool $ run_ $ do
     delete_ Db.imageSchema
     delete_ Db.artistSchema
+    delete_ Db.chapterSchema
     delete_ Db.movieSchema
     delete_ Db.fileSchema
     delete_ Db.packageSchema

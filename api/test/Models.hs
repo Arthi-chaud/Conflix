@@ -1,6 +1,13 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel, shouldBePackageModel, shouldBeMovieModel) where
+module Models (
+    shouldBeImageModel,
+    shouldBeArtistModel,
+    shouldBeFileModel,
+    shouldBePackageModel,
+    shouldBeMovieModel,
+    shouldBeChapterModel,
+) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
@@ -48,3 +55,10 @@ shouldBeMovieModel obj movie = do
     obj .: "id" `shouldParse` Db.movieId movie
     obj .: "type" `shouldParse` (let Enum ty_ = Db.movieType movie in toJSON ty_)
     obj .: "registered_at" `shouldParse` Db.movieRegisteredAt movie
+
+shouldBeChapterModel :: (HasCallStack) => Object -> Db.Chapter Rel8.Result -> WaiExpectation a
+shouldBeChapterModel obj chapter = do
+    obj .: "name" `shouldParse` Db.chapterName chapter
+    obj .: "id" `shouldParse` Db.chapterId chapter
+    obj .: "start_time" `shouldParse` Db.chapterStartTime chapter
+    obj .: "end_time" `shouldParse` Db.chapterEndTime chapter

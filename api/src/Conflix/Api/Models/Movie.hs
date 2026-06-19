@@ -53,3 +53,13 @@ instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeab
       where
         Db.Movie{movieId, movieName, movieRegisteredAt} = movie
         Rel8.Enum movieType = Db.movieType movie
+
+instance FromDbToModel (Db.Movie Db.Result) Movie where
+    toModel movie = Movie{..}
+      where
+        Db.Movie{movieId, movieName, movieRegisteredAt} = movie
+        Rel8.Enum movieType = Db.movieType movie
+        movieThumbnail = NotIncluded
+        moviePackage = NotIncluded
+        movieArtist = NotIncluded
+        movieFile = NotIncluded

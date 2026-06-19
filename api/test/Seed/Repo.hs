@@ -7,12 +7,14 @@ module Seed.Repo (
     files,
     movies,
     packages,
+    chapters,
     runS,
     newArtist,
     newImage,
     newFile,
     newPackage,
     newMovie,
+    newChapter,
 ) where
 
 import Conflix.Api.Db.Models (VideoQuality)
@@ -31,6 +33,7 @@ data Repo = Repo
     , _files :: [Db.File Result]
     , _packages :: [Db.Package Result]
     , _movies :: [Db.Movie Result]
+    , _chapters :: [Db.Chapter Result]
     }
 
 makeLenses ''Repo
@@ -134,6 +137,27 @@ newMovie movieName movieType packageId artistId fileId thumbnailId = do
                             (lit packageId)
                             (lit artistId)
                             (lit fileId)
+                        ]
+                , onConflict = Abort
+                , returning = Returning id
+                }
+
+newChapter :: T.Text -> Int64 -> Int64 -> Maybe Int64 -> S (Db.Chapter Result)
+newChapter chapterName movieId startTime thumbnailId = do
+    run1 $
+        insert $
+            Insert
+                { into = Db.chapterSchema
+                , rows =
+                    values
+                        [ Db.Chapter
+                            unsafeDefault
+                            unsafeDefault
+                            (lit chapterName)
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) thumbnailId)
+                            (lit startTime)
+                            (lit $ startTime + 1)
+                            (lit movieId)
                         ]
                 , onConflict = Abort
                 , returning = Returning id
