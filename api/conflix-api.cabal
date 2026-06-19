@@ -60,6 +60,7 @@ library
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
       Conflix.Api.Repos.Internal.Utils
+      Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
       Servant.Swagger.Record
       Servant.Swagger.Tag

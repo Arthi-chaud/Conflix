@@ -10,11 +10,9 @@ module Conflix.Api.Db.Setup (
 import Conflix.Common.Logger
 import Control.Exception
 import Control.Monad
-import Data.List (singleton)
+import qualified Data.ByteString.Char8 as BS
 import qualified Data.Text as T
-import qualified Hasql.Connection.Setting as DBConn
-import qualified Hasql.Connection.Setting.Connection as DBConn
-import qualified Hasql.Connection.Setting.Connection.Param as DBConn
+import qualified Hasql.Connection as DBConn
 import Hasql.Migration
 import Hasql.Pool (Pool, acquire, release, use)
 import Hasql.Pool.Config as Pool
@@ -22,7 +20,7 @@ import Hasql.Transaction.Sessions
 import System.Environment (getEnv)
 
 createDbPool :: IO Pool
-createDbPool = acquire (Pool.settings [Pool.dynamicConnectionSettings (singleton <$> readEnvDbSettings)])
+createDbPool = acquire (Pool.settings [Pool.dynamicConnectionSettings readEnvDbSettings])
 
 closeDbPool :: Pool -> IO ()
 closeDbPool = release
@@ -48,19 +46,12 @@ applyMigrations runLog pool = do
         Left e -> runLog (logAttention_ (T.pack $ show e)) >> fail "Running migrations failed"
         _ -> runLog $ logInfo_ "Migrations run successfully"
 
-readEnvDbSettings :: IO DBConn.Setting
+readEnvDbSettings :: IO DBConn.Settings
 readEnvDbSettings = do
     hostname <- getEnvText "POSTGRES_HOST"
     user <- getEnvText "POSTGRES_USER"
     pw <- getEnvText "POSTGRES_PASSWORD"
     db <- getEnvText "POSTGRES_DB"
-    return $
-        DBConn.connection $
-            DBConn.params
-                [ DBConn.host hostname
-                , DBConn.user user
-                , DBConn.password pw
-                , DBConn.dbname db
-                ]
+    return $ DBConn.settings hostname 5432 user pw db
   where
-    getEnvText s = T.pack <$> getEnv s
+    getEnvText s = BS.pack <$> getEnv s

@@ -1,4 +1,12 @@
-module Conflix.Api.Models.Movie (Movie (..), MovieType (..)) where
+{-# LANGUAGE OverloadedStrings #-}
+
+module Conflix.Api.Models.Movie (
+    Movie (..),
+    MovieType (..),
+    MovieInclude (..),
+    MovieSortingKey (..),
+    MovieFilter (..),
+) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Db.Models.Movie (MovieType (..))
@@ -22,7 +30,7 @@ data Movie = Movie
     , movieName :: T.Text
     , movieType :: MovieType
     , movieRegisteredAt :: UTCTime
-    , movieThumbnail :: Maybe Image
+    , movieThumbnail :: Includeable (Maybe Image)
     , moviePackage :: Includeable Package
     , movieArtist :: Includeable Artist
     , movieFile :: Includeable File
@@ -34,11 +42,16 @@ instance ToSchema MovieType
 
 $(deriveToJSONAndSchemaForRecord ''Movie "movie")
 
-instance FromDbToModel (Db.Movie Db.Result, Maybe Image, Maybe Package, Maybe Artist, Maybe File) Movie where
-    toModel (movie, movieThumbnail, package, artist, file) = Movie{..}
+data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieInclude ["thumbnail", "package", "artist", "file"])
+
+data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieSortingKey ["name", "add_date"])
+
+data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID} deriving (Eq, Show, Generic, ToSchema)
+
+instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Movie where
+    toModel (movie, movieThumbnail, moviePackage, movieArtist, movieFile) = Movie{..}
       where
         Db.Movie{movieId, movieName, movieRegisteredAt} = movie
         Rel8.Enum movieType = Db.movieType movie
-        moviePackage = fromMaybe package
-        movieArtist = fromMaybe artist
-        movieFile = fromMaybe file
