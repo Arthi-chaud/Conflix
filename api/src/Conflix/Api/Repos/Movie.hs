@@ -50,9 +50,10 @@ getMovies_ pfilter msort mpage include = do
         packageId <- Db.packageId <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
         where_ (lit packageId' ==. packageId)
     ifFilter Model.artist pfilter $ \artistId' -> do
-        artistPk <- Db.packageArtistPk <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
-        artistId <- Db.artistId <$> join_ artistSchema Db.artistPk artistPk
+        artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.movieArtistPk movie)
         where_ (lit artistId' ==. artistId)
+    ifFilter Model.movie_type pfilter $ \type_ -> do
+        where_ (lit (Enum type_) ==. Db.movieType movie)
     return (movie, thumbnail, package, artist, file)
 
 movieToModel :: (Db.Movie Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Movie

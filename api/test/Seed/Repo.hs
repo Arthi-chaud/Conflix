@@ -5,16 +5,19 @@ module Seed.Repo (
     artists,
     images,
     files,
+    movies,
     packages,
     runS,
     newArtist,
     newImage,
     newFile,
     newPackage,
+    newMovie,
 ) where
 
 import Conflix.Api.Db.Models (VideoQuality)
 import qualified Conflix.Api.Db.Models as Db
+import qualified Conflix.Api.Models.Movie as Model
 import Data.Int
 import qualified Data.Text as T
 import Lens.Micro.TH (makeLenses)
@@ -27,6 +30,7 @@ data Repo = Repo
     , _images :: [Db.Image Result]
     , _files :: [Db.File Result]
     , _packages :: [Db.Package Result]
+    , _movies :: [Db.Movie Result]
     }
 
 makeLenses ''Repo
@@ -107,6 +111,29 @@ newPackage packageName date artistId posterId bannerId = do
                             (lit artistId)
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) posterId)
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) bannerId)
+                        ]
+                , onConflict = Abort
+                , returning = Returning id
+                }
+
+newMovie :: T.Text -> Model.MovieType -> Int64 -> Int64 -> Int64 -> Maybe Int64 -> S (Db.Movie Result)
+newMovie movieName movieType packageId artistId fileId thumbnailId = do
+    run1 $
+        insert $
+            Insert
+                { into = Db.movieSchema
+                , rows =
+                    values
+                        [ Db.Movie
+                            unsafeDefault
+                            unsafeDefault
+                            (lit movieName)
+                            (lit $ Enum movieType)
+                            unsafeDefault
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) thumbnailId)
+                            (lit packageId)
+                            (lit artistId)
+                            (lit fileId)
                         ]
                 , onConflict = Abort
                 , returning = Returning id

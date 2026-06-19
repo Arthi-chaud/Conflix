@@ -17,7 +17,6 @@ import Conflix.Api.Models.Includeable
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package
-import Data.Aeson.TH
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
 import Data.Time
@@ -37,9 +36,8 @@ data Movie = Movie
     }
     deriving (Generic)
 
-$(deriveToJSON defaultOptions{constructorTagModifier = toSnakeCase} ''MovieType)
-instance ToSchema MovieType
-
+$(deriveToJSONAndSchemaForEnum ''MovieType)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieType ["concert", "documentary", "movie", "other"])
 $(deriveToJSONAndSchemaForRecord ''Movie "movie")
 
 data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord)
@@ -48,7 +46,7 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieInclude ["thumbnail", "packa
 data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show)
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieSortingKey ["name", "add_date"])
 
-data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID} deriving (Eq, Show, Generic, ToSchema)
+data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType} deriving (Eq, Show, Generic, ToSchema)
 
 instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Movie where
     toModel (movie, movieThumbnail, moviePackage, movieArtist, movieFile) = Movie{..}

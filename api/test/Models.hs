@@ -1,9 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel, shouldBePackageModel) where
+module Models (shouldBeImageModel, shouldBeArtistModel, shouldBeFileModel, shouldBePackageModel, shouldBeMovieModel) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
+import Conflix.Api.Models.Movie ()
 import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
 import GHC.Stack
@@ -40,3 +41,10 @@ shouldBePackageModel obj package = do
     obj .: "id" `shouldParse` Db.packageId package
     obj .: "registered_at" `shouldParse` Db.packageRegisteredAt package
     obj .: "release_date" `shouldParse` Db.packageReleaseDate package
+
+shouldBeMovieModel :: (HasCallStack) => Object -> Db.Movie Rel8.Result -> WaiExpectation a
+shouldBeMovieModel obj movie = do
+    obj .: "name" `shouldParse` Db.movieName movie
+    obj .: "id" `shouldParse` Db.movieId movie
+    obj .: "type" `shouldParse` (let Enum ty_ = Db.movieType movie in toJSON ty_)
+    obj .: "registered_at" `shouldParse` Db.movieRegisteredAt movie

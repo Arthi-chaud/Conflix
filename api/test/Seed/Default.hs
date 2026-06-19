@@ -3,7 +3,6 @@
 
 module Seed.Default where
 
-import Conflix.Api.Db.Models (VideoQuality (P1080))
 import qualified Conflix.Api.Db.Models as Db
 import Data.Time
 import Lens.Micro ((^.))
@@ -24,6 +23,9 @@ file_ idx (DefaultRepo repo) = (repo ^. files) !! idx
 
 package_ :: Int -> DefaultRepo -> Db.Package Result
 package_ idx (DefaultRepo repo) = (repo ^. packages) !! idx
+
+movie_ :: Int -> DefaultRepo -> Db.Movie Result
+movie_ idx (DefaultRepo repo) = (repo ^. movies) !! idx
 
 -- | Does have an image
 artist1 :: DefaultRepo -> Db.Artist Result
@@ -54,6 +56,12 @@ artist1Package1Banner = image_ 2
 artist2Package1Poster :: DefaultRepo -> Db.Image Result
 artist2Package1Poster = image_ 3
 
+artist1Movie1 :: DefaultRepo -> Db.Movie Result
+artist1Movie1 = movie_ 0
+
+artist2Movie1 :: DefaultRepo -> Db.Movie Result
+artist2Movie1 = movie_ 1
+
 defaultRepo :: Seed DefaultRepo
 defaultRepo pool = do
     i <- runS pool $ newImage Db.Avatar
@@ -62,7 +70,8 @@ defaultRepo pool = do
     i3 <- runS pool $ newImage Db.Poster
     a1 <- runS pool $ newArtist "Madonna" (Just $ Db.imagePk i)
     a2 <- runS pool $ newArtist "Pink" Nothing
-    f1 <- runS pool $ newFile "/a/b.mkv" P1080 300
+    f1 <- runS pool $ newFile "/a/b.mkv" Db.P576 300
+    f2 <- runS pool $ newFile "/a/c.mkv" Db.P480 300
     p1 <-
         runS pool $
             newPackage
@@ -71,6 +80,16 @@ defaultRepo pool = do
                 (Db.artistPk a1)
                 (Just $ Db.imagePk i1)
                 (Just $ Db.imagePk i2)
+
+    m1 <-
+        runS pool $
+            newMovie
+                "The Confessions Tour"
+                Db.Concert
+                (Db.packagePk p1)
+                (Db.artistPk a1)
+                (Db.filePk f1)
+                Nothing
     p2 <-
         runS pool $
             newPackage
@@ -79,6 +98,16 @@ defaultRepo pool = do
                 (Db.artistPk a2)
                 (Just $ Db.imagePk i3)
                 Nothing
-    return $ DefaultRepo $ Repo [a1, a2] [i, i1, i2, i3] [f1] [p1, p2]
+
+    m2 <-
+        runS pool $
+            newMovie
+                "Live in Europe"
+                Db.Concert
+                (Db.packagePk p1)
+                (Db.artistPk a2)
+                (Db.filePk f2)
+                Nothing
+    return $ DefaultRepo $ Repo [a1, a2] [i, i1, i2, i3] [f1] [p1, p2] [m1, m2]
   where
     mkDate = parseTimeOrError False defaultTimeLocale "%Y-%m-%d"

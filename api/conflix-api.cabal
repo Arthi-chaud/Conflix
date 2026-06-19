@@ -40,6 +40,7 @@ library
       Conflix.Api.Endpoints.Image
       Conflix.Api.Endpoints.Index
       Conflix.Api.Endpoints.Internal.Utils
+      Conflix.Api.Endpoints.Movie
       Conflix.Api.Endpoints.Package
       Conflix.Api.Error
       Conflix.Api.Internal.TH
@@ -174,6 +175,7 @@ test-suite api-test
       Endpoints.ArtistSpec
       Endpoints.FileSpec
       Endpoints.ImageSpec
+      Endpoints.MovieSpec
       Endpoints.PackageSpec
       Models
       Seed.Db
