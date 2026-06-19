@@ -38,13 +38,15 @@ getPackages_ ::
         , MaybeTable Expr (Artist Expr)
         )
 getPackages_ pfilter msort mpage include = do
-    package <- paginate mpage $ sortWith msort $ each packageSchema
+    package <- paginate mpage $ sortWith msort $ do
+        package <- each packageSchema
+        ifFilter Model.artist pfilter $ \artistId' -> do
+            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.packageArtistPk package)
+            where_ (lit artistId' ==. artistId)
+        return package
     poster <- includeImage package Model.PackagePoster Db.packagePosterPk
     banner <- includeImage package Model.PackageBanner Db.packageBannerPk
     artist <- includeArtist package
-    ifFilter Model.artist pfilter $ \artistId' -> do
-        artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.packageArtistPk package)
-        where_ (lit artistId' ==. artistId)
     return (package, poster, banner, artist)
   where
     includeImage package flag getter = joinIncludeM flag include imageSchema Db.imagePk (getter package)

@@ -39,21 +39,23 @@ getMovies_ ::
         , MaybeTable Expr (File Expr)
         )
 getMovies_ pfilter msort mpage include = do
-    movie <- paginate mpage $ sortWith msort $ each movieSchema
+    movie <- paginate mpage $ sortWith msort $ do
+        movie <- each movieSchema
+        ifFilter Model.package pfilter $ \packageId' -> do
+            packageId <- Db.packageId <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
+            where_ (lit packageId' ==. packageId)
+        ifFilter Model.artist pfilter $ \artistId' -> do
+            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.movieArtistPk movie)
+            where_ (lit artistId' ==. artistId)
+        ifFilter Model.movie_type pfilter $ \type_ -> do
+            where_ (lit (Enum type_) ==. Db.movieType movie)
+        return movie
     package <- joinInclude MoviePackage include packageSchema Db.packagePk (Db.moviePackagePk movie)
     thumbnail <- joinIncludeM MovieThumbnail include imageSchema Db.imagePk (Db.movieThumbnailPk movie)
     artist <- ifWith MovieArtist include $ do
         artistPk <- Db.packageArtistPk <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
         join_ artistSchema Db.artistPk artistPk
     file <- joinInclude MovieFile include fileSchema Db.filePk (Db.movieFilePk movie)
-    ifFilter Model.package pfilter $ \packageId' -> do
-        packageId <- Db.packageId <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
-        where_ (lit packageId' ==. packageId)
-    ifFilter Model.artist pfilter $ \artistId' -> do
-        artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.movieArtistPk movie)
-        where_ (lit artistId' ==. artistId)
-    ifFilter Model.movie_type pfilter $ \type_ -> do
-        where_ (lit (Enum type_) ==. Db.movieType movie)
     return (movie, thumbnail, package, artist, file)
 
 movieToModel :: (Db.Movie Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Movie
