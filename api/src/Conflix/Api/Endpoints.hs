@@ -3,6 +3,7 @@ module Conflix.Api.Endpoints (Endpoints, endpoints) where
 import Conflix.Api.App
 import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Chapter as Chapter
+import qualified Conflix.Api.Endpoints.Extra as Extra
 import qualified Conflix.Api.Endpoints.File as File
 import qualified Conflix.Api.Endpoints.Image as Image
 import qualified Conflix.Api.Endpoints.Index as Index
@@ -18,6 +19,7 @@ type Endpoints =
         :<|> Package.API
         :<|> Movie.API
         :<|> Chapter.API
+        :<|> Extra.API
 
 endpoints :: Servant.ServerT Endpoints AppM
 endpoints =
@@ -28,3 +30,4 @@ endpoints =
         :<|> Package.endpoints
         :<|> Movie.endpoints
         :<|> Chapter.endpoints
+        :<|> Extra.endpoints

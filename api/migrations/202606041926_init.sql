@@ -209,6 +209,7 @@ CREATE TABLE "extras" (
     "id" uuid DEFAULT uuidv4() NOT NULL,
     "name" text NOT NULL,
     "type" "extra_type" NOT NULL,
+    "index" smallint,
     "registered_at" timestamp WITH time zone DEFAULT NOW() NOT NULL,
     "thumbnail_pk" integer,
     "package_pk" integer NOT NULL,
@@ -225,6 +226,8 @@ CREATE INDEX IF NOT EXISTS "extras_pk_index" ON "extras"("pk");
 CREATE INDEX IF NOT EXISTS "extras_name_index" ON "extras"("name");
 
 CREATE INDEX IF NOT EXISTS "extras_ts_index" ON "extras"("registered_at");
+
+CREATE INDEX IF NOT EXISTS "extras_index_index" ON "extras"("index");
 
 ALTER TABLE
     "extras"

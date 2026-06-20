@@ -6,6 +6,7 @@ module Seed.Repo (
     images,
     files,
     movies,
+    extras,
     packages,
     chapters,
     runS,
@@ -15,10 +16,12 @@ module Seed.Repo (
     newPackage,
     newMovie,
     newChapter,
+    newExtra,
 ) where
 
 import Conflix.Api.Db.Models (VideoQuality)
 import qualified Conflix.Api.Db.Models as Db
+import qualified Conflix.Api.Models.Extra as Model
 import qualified Conflix.Api.Models.Movie as Model
 import Data.Int
 import qualified Data.Text as T
@@ -34,6 +37,7 @@ data Repo = Repo
     , _packages :: [Db.Package Result]
     , _movies :: [Db.Movie Result]
     , _chapters :: [Db.Chapter Result]
+    , _extras :: [Db.Extra Result]
     }
 
 makeLenses ''Repo
@@ -132,6 +136,30 @@ newMovie movieName movieType packageId artistId fileId thumbnailId = do
                             unsafeDefault
                             (lit movieName)
                             (lit $ Enum movieType)
+                            unsafeDefault
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) thumbnailId)
+                            (lit packageId)
+                            (lit artistId)
+                            (lit fileId)
+                        ]
+                , onConflict = Abort
+                , returning = Returning id
+                }
+
+newExtra :: T.Text -> Model.ExtraType -> Int16 -> Int64 -> Int64 -> Int64 -> Maybe Int64 -> S (Db.Extra Result)
+newExtra movieName movieType index packageId artistId fileId thumbnailId = do
+    run1 $
+        insert $
+            Insert
+                { into = Db.extraSchema
+                , rows =
+                    values
+                        [ Db.Extra
+                            unsafeDefault
+                            unsafeDefault
+                            (lit movieName)
+                            (lit $ Enum movieType)
+                            (lit index)
                             unsafeDefault
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) thumbnailId)
                             (lit packageId)

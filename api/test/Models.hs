@@ -6,10 +6,12 @@ module Models (
     shouldBeFileModel,
     shouldBePackageModel,
     shouldBeMovieModel,
+    shouldBeExtraModel,
     shouldBeChapterModel,
 ) where
 
 import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Models.Extra ()
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.Movie ()
 import Conflix.Api.Models.VideoQuality ()
@@ -55,6 +57,14 @@ shouldBeMovieModel obj movie = do
     obj .: "id" `shouldParse` Db.movieId movie
     obj .: "type" `shouldParse` (let Enum ty_ = Db.movieType movie in toJSON ty_)
     obj .: "registered_at" `shouldParse` Db.movieRegisteredAt movie
+
+shouldBeExtraModel :: (HasCallStack) => Object -> Db.Extra Rel8.Result -> WaiExpectation a
+shouldBeExtraModel obj extra = do
+    obj .: "name" `shouldParse` Db.extraName extra
+    obj .: "id" `shouldParse` Db.extraId extra
+    obj .: "index" `shouldParse` Db.extraIndex extra
+    obj .: "type" `shouldParse` (let Enum ty_ = Db.extraType extra in toJSON ty_)
+    obj .: "registered_at" `shouldParse` Db.extraRegisteredAt extra
 
 shouldBeChapterModel :: (HasCallStack) => Object -> Db.Chapter Rel8.Result -> WaiExpectation a
 shouldBeChapterModel obj chapter = do

@@ -39,6 +39,7 @@ data Extra f = Extra
     , extraId :: Column f UUID
     , extraName :: Column f Text
     , extraType :: Column f (Rel8.Enum ExtraType)
+    , extraIndex :: Column f Int16
     , extraRegisteredAt :: Column f UTCTime
     , extraThumbnailPk :: Column f (Maybe Int64)
     , extraPackagePk :: Column f Int64
@@ -58,6 +59,7 @@ extraSchema =
                 , extraId = "id"
                 , extraName = "name"
                 , extraType = "type"
+                , extraIndex = "index"
                 , extraRegisteredAt = "registered_at"
                 , extraThumbnailPk = "thumbnail_pk"
                 , extraPackagePk = "package_pk"
