@@ -6,6 +6,7 @@ module Main (main) where
 import Conflix.Api.App
 import Conflix.Api.Db.Setup
 import Conflix.Api.Endpoints as Conflix
+import Conflix.Api.ImageProcessor
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad (void)
@@ -42,15 +43,16 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "API" logLevel $ \runLog -> do
-        withDbPool runLog $ \pool -> do
-            let settings =
-                    setInstallShutdownHandler (setupShutdownHandler runLog) $
-                        setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
-                            setLogger (\req st _ -> runLog $ logRequest req st) $
-                                setPort port defaultSettings
+        withDbPool runLog $ \pool ->
+            withImageProcessor pool (const $ pure ()) $ \imgProc -> do
+                let settings =
+                        setInstallShutdownHandler (setupShutdownHandler runLog) $
+                            setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
+                                setLogger (\req st _ -> runLog $ logRequest req st) $
+                                    setPort port defaultSettings
 
-            applyMigrations runLog pool
-            runSettings settings (app $ MkState runLog pool)
+                applyMigrations runLog pool
+                runSettings settings (app $ MkState runLog pool imgProc)
   where
     setupShutdownHandler runLog closeSocket =
         void $

@@ -78,6 +78,7 @@ library:
     - hasql-migration
     - hasql-transaction
     - rel8
+    - servant-multipart
     - servant-queryparam-core
     - servant-queryparam-openapi3
     - servant-queryparam-server

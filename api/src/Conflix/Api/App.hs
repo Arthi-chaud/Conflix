@@ -8,6 +8,7 @@ module Conflix.Api.App (
     MonadDb (..),
 ) where
 
+import Conflix.Api.ImageProcessor
 import Conflix.Common.Logger
 import Control.Monad.IO.Class
 import Control.Monad.Reader
@@ -20,6 +21,7 @@ import Servant
 data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
+    , imageProcessor :: ImageProcessor
     }
 
 type AppM = ReaderT State Handler

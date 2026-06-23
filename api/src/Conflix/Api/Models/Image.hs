@@ -78,6 +78,7 @@ data Image = Image
     deriving (Show, Generic)
 
 $(deriveToJSONAndSchemaForEnum ''ImageType)
+$(deriveFromHttpApiDataAndParamSchemaForEnum ''ImageType ["poster", "banner", "avatar", "thumbnail"])
 $(deriveToJSONAndSchemaForRecord ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
