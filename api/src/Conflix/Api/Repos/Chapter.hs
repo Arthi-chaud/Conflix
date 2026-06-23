@@ -11,7 +11,6 @@ import Conflix.Api.Models.Sort
 import Conflix.Api.Repos.Internal.Utils
 import Data.Functor.Contravariant
 import Data.UUID
-import Debug.Trace
 import Rel8
 
 getChapterById :: (MonadDb m) => UUID -> With ChapterInclude -> m (Maybe Model.Chapter)
@@ -24,7 +23,7 @@ getChapterById cid include = do
 
 getChapters :: (MonadDb m) => ChapterFilter -> Sort ChapterSortingKey -> Pagination -> With ChapterInclude -> m [Model.Chapter]
 getChapters cfilter srt page include = do
-    chapters <- withDb $ run $ select $ traceWith showQuery $ getChapters_ (Just cfilter) (Just srt) (Just page) include
+    chapters <- withDb $ run $ select $ getChapters_ (Just cfilter) (Just srt) (Just page) include
     return $ chapterToModel <$> chapters
 
 getChapters_ ::
