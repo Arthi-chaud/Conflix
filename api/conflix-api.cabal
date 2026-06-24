@@ -63,10 +63,12 @@ library
       Conflix.Api.Models.VideoQuality
       Conflix.Api.Repos.Artist
       Conflix.Api.Repos.Chapter
+      Conflix.Api.Repos.Common
       Conflix.Api.Repos.Extra
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
       Conflix.Api.Repos.Internal.Utils
+      Conflix.Api.Repos.MonadDb
       Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
       Servant.Swagger.Record

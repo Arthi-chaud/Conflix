@@ -47,7 +47,7 @@ main = do
     checkImgDir imgDir True
     withStdoutLogger "API" logLevel $ \runLog -> do
         withDbPool runLog $ \pool ->
-            withImageProcessor pool (const $ pure ()) $ \imgProc -> do
+            withImageProcessor pool imgDir (const $ pure ()) $ \imgProc -> do
                 let settings =
                         setInstallShutdownHandler (setupShutdownHandler runLog) $
                             setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
@@ -55,7 +55,7 @@ main = do
                                     setPort port defaultSettings
 
                 applyMigrations runLog pool
-                runSettings settings (app $ MkState runLog pool imgProc imgDir)
+                runSettings settings (app $ MkState runLog pool imgProc)
   where
     setupShutdownHandler runLog closeSocket =
         void $

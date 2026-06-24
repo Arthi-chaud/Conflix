@@ -3,7 +3,8 @@
 
 module Conflix.Api.Models.ImageUpload (ImageUpload (..), ImageUploadTarget (..)) where
 
-import Conflix.Api.Models.Image (ImageType)
+import Conflix.Api.Db.Models (ImageType (..))
+import Conflix.Api.Models.Image ()
 import Conflix.Api.Models.Internal.Utils (deriveFromHttpApiDataAndParamSchemaForEnum)
 import Data.Bifunctor
 import Data.ByteString.Lazy (ByteString)
@@ -37,12 +38,14 @@ showMaxImageSize :: String
 showMaxImageSize = printf "%dMb" (maxImageSize `div` 1000000)
 
 instance FromMultipart Mem ImageUpload where
-    fromMultipart form =
-        ImageUpload
-            <$> (lookupInput "resource_type" form >>= targetFromText)
-            <*> (lookupInput "resource_id" form >>= uuidFromText)
-            <*> (lookupInput "image_type" form >>= imageTypeFromText)
-            <*> (lookupFile "image" form >>= imageFromFd)
+    fromMultipart form = do
+        img <-
+            ImageUpload
+                <$> (lookupInput "resource_type" form >>= targetFromText)
+                <*> (lookupInput "resource_id" form >>= uuidFromText)
+                <*> (lookupInput "image_type" form >>= imageTypeFromText)
+                <*> (lookupFile "image" form >>= imageFromFd)
+        maybe (pure img) Left $ curry validateImageType (imageType img) (resourceType img)
       where
         imageFromFd FileData{..}
             | "image/jpeg" == fdFileCType = Left "Expected a JPEG image"
@@ -53,6 +56,16 @@ instance FromMultipart Mem ImageUpload where
         uuidFromText t = case fromText t of
             Nothing -> Left ""
             Just u -> Right u
+        validateImageType = \case
+            (Banner, Package) -> Nothing
+            (Poster, Package) -> Nothing
+            (Avatar, Artist) -> Nothing
+            (Thumbnail, Movie) -> Nothing
+            (Thumbnail, Extra) -> Nothing
+            (Banner, _) -> Just "Banner images can only be linked to packages"
+            (Poster, _) -> Just "Poster images can only be linked to packages"
+            (Avatar, _) -> Just "Avatar images can only be linked to artists"
+            (Thumbnail, _) -> Just "Thumbnail images can only be linked to movies or extras"
 
 -- Copied from https://github.com/ds-wizard/engine-backend/blob/c34df0cfc269cddc5894bf3c807179d0453df8f9/wizard-server/src/Wizard/Api/Resource/File/FileCreateSM.hs
 instance

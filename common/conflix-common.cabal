@@ -57,4 +57,5 @@ library
     , mtl
     , text
     , time
+    , uuid
   default-language: Haskell2010

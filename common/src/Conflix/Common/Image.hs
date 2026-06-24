@@ -1,6 +1,7 @@
-module Conflix.Common.Image (readEnvImgDir, checkImgDir) where
+module Conflix.Common.Image (readEnvImgDir, checkImgDir, imagePath, ImageQuality (..)) where
 
 import Control.Monad
+import Data.UUID
 import System.Directory
 import System.Environment (getEnv)
 
@@ -21,3 +22,11 @@ checkImgDir dir canWrite = do
             p <- getPermissions dir
             when (canWrite && not (writable p)) $ fail "IMG_DIR is not writeable"
             unless (readable p) $ fail "IMG_DIR is not readable"
+
+data ImageQuality = Original deriving (Eq, Show)
+
+imagePath :: FilePath -> UUID -> ImageQuality -> FilePath
+imagePath fp uuid q = fp <> "/" <> toString uuid <> fileName <> ".jpg"
+  where
+    fileName = case q of
+        Original -> "original"
