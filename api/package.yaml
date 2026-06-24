@@ -78,6 +78,8 @@ library:
     - hasql-migration
     - hasql-transaction
     - JuicyPixels
+    - JuicyPixels-extra
+    - JuicyPixels-blurhash
     - rel8
     - servant-multipart
     - servant-queryparam-core
@@ -87,6 +89,7 @@ library:
     - template-haskell
     - th-abstraction
     - time
+    - vector
 
 tests:
   api-test:

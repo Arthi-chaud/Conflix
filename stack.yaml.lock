@@ -32,6 +32,17 @@ packages:
       size: 155
   original:
     hackage: servant-queryparam-server-2.0.0
+- completed:
+    commit: a58d0067e0a646b5c56f9def643c10df4309c530
+    git: git@github.com:phdavis1027/JuicyPixels-blurhash.git
+    name: JuicyPixels-blurhash
+    pantry-tree:
+      sha256: adf1fe810b030196c928e0c4956ffe0dc3088d2567ccc253a093c4a262701f92
+      size: 1427
+    version: 0.1.0.3
+  original:
+    commit: a58d0067e0a646b5c56f9def643c10df4309c530
+    git: git@github.com:phdavis1027/JuicyPixels-blurhash.git
 snapshots:
 - completed:
     sha256: 7e724f347d5969cb5e8dde9f9aae30996e3231c29d1dafd45f21f1700d4c4fcb

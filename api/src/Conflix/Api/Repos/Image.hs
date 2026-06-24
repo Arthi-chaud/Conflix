@@ -1,8 +1,9 @@
-module Conflix.Api.Repos.Image (getImageById, newImage, deleteImage) where
+module Conflix.Api.Repos.Image (getImageById, newImage, deleteImage, updateImage) where
 
 import Conflix.Api.Db.Models.Image (imageId, imageSchema)
 import qualified Conflix.Api.Db.Models.Image as Db
 import Conflix.Api.Models.Image (Image, ImageType)
+import qualified Conflix.Api.Models.Image as Model
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Repos.MonadDb
 import Data.UUID
@@ -35,6 +36,25 @@ newImage imageType =
                                     Rel8.null
                                 ]
                         , onConflict = Abort
+                        , returning = Returning id
+                        }
+
+updateImage :: (MonadDb m) => Image -> m Image
+updateImage image =
+    fmap toModel $
+        withDb $
+            run1 $
+                update $
+                    Update
+                        { target = Db.imageSchema
+                        , from = pure ()
+                        , set = \_ row ->
+                            row
+                                { Db.imageBlurhash = maybe Rel8.null (Rel8.nullify . lit . Model.toText) $ Model.imageBlurhash image
+                                , Db.imageColors = maybe Rel8.null (Rel8.nullify . lit . fmap (fromIntegral . Model.toWord32)) $ Model.imageColors image
+                                , Db.imageAspectRatio = maybe Rel8.null (Rel8.nullify . lit) $ Model.imageAspectRatio image
+                                }
+                        , updateWhere = \_ img -> imageId img ==. lit (Model.imageId image)
                         , returning = Returning id
                         }
 
