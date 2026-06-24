@@ -15,10 +15,10 @@ type API =
     SwaggerTag "Image"
         :> "images"
         :> ( ( Capture "id" UUID
-                :> Summary "Get info about an image "
+                :> Summary "Get info about an image"
                 :> Get '[JSON] Image
              )
-                :<|> ( MultipartForm Mem ImageUpload
+                :<|> ( MultipartForm Mem ImageUpload -- NOTE: Summary does not work
                         :> Post '[JSON] Image
                      )
            )

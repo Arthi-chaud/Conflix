@@ -7,6 +7,8 @@ import Conflix.Api.Models.Image (ImageType)
 import Conflix.Api.Models.Internal.Utils (deriveFromHttpApiDataAndParamSchemaForEnum)
 import Data.Bifunctor
 import Data.ByteString.Lazy (ByteString)
+import qualified Data.ByteString.Lazy as BS
+import Data.Int (Int64)
 import Data.Swagger
 import qualified Data.Text as T
 import Data.UUID
@@ -14,6 +16,7 @@ import Servant
 import Servant.Multipart
 import Servant.Swagger
 import Servant.Swagger.Internal (addParam)
+import Text.Printf
 
 data ImageUpload = ImageUpload
     { resourceType :: ImageUploadTarget
@@ -27,6 +30,12 @@ data ImageUploadTarget = Artist | Extra | Package | Movie deriving (Eq, Show)
 
 deriveFromHttpApiDataAndParamSchemaForEnum ''ImageUploadTarget ["artist", "extra", "package", "movie"]
 
+maxImageSize :: Int64
+maxImageSize = 10 * 1000000
+
+showMaxImageSize :: String
+showMaxImageSize = printf "%dMb" (maxImageSize `div` 1000000)
+
 instance FromMultipart Mem ImageUpload where
     fromMultipart form =
         ImageUpload
@@ -35,7 +44,10 @@ instance FromMultipart Mem ImageUpload where
             <*> (lookupInput "image_type" form >>= imageTypeFromText)
             <*> (lookupFile "image" form >>= imageFromFd)
       where
-        imageFromFd FileData{..} = if "image/jpeg" == fdFileCType then Right fdPayload else Left "Expected a JPEG image"
+        imageFromFd FileData{..}
+            | "image/jpeg" == fdFileCType = Left "Expected a JPEG image"
+            | BS.length fdPayload > maxImageSize = Left $ printf "Image size is over the limit (%s)" showMaxImageSize
+            | otherwise = Right fdPayload
         targetFromText = first T.unpack . parseQueryParam
         imageTypeFromText = first T.unpack . parseQueryParam
         uuidFromText t = case fromText t of
@@ -68,7 +80,7 @@ instance
         image =
             mkParam
                 "image"
-                "Image to upload"
+                (T.pack $ printf "Image to upload (Max size: %s)" showMaxImageSize)
                 (mempty{_paramSchemaType = Just SwaggerFile})
 
         mkParam paramname desc paramschema =
