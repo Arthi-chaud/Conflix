@@ -97,7 +97,8 @@ library
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
   build-depends:
-      aeson
+      JuicyPixels
+    , aeson
     , base >=4.7 && <5
     , bytestring
     , conflix-common
@@ -223,6 +224,7 @@ test-suite api-test
     , conflix-api
     , conflix-common
     , containers
+    , directory
     , hasql
     , hasql-pool
     , hasql-transaction

@@ -7,6 +7,7 @@ import Conflix.Api.App
 import Conflix.Api.Db.Setup
 import Conflix.Api.Endpoints as Conflix
 import Conflix.Api.ImageProcessor
+import Conflix.Common.Image (checkImgDir, readEnvImgDir)
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Control.Monad (void)
@@ -42,6 +43,8 @@ main :: IO ()
 main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
+    imgDir <- readEnvImgDir
+    checkImgDir imgDir True
     withStdoutLogger "API" logLevel $ \runLog -> do
         withDbPool runLog $ \pool ->
             withImageProcessor pool (const $ pure ()) $ \imgProc -> do
@@ -52,7 +55,7 @@ main = do
                                     setPort port defaultSettings
 
                 applyMigrations runLog pool
-                runSettings settings (app $ MkState runLog pool imgProc)
+                runSettings settings (app $ MkState runLog pool imgProc imgDir)
   where
     setupShutdownHandler runLog closeSocket =
         void $

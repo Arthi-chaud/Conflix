@@ -14,10 +14,12 @@ services:
       PORT: 4000
       LOG_LEVEL: 0
       POSTGRES_HOST: db
+      IMG_DIR: /app/data/img
     ports:
       - 4000:4000
     volumes:
       - ./:/app
+      - ./data/img:/app/data/img
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
 

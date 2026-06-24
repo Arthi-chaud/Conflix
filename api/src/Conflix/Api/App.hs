@@ -22,6 +22,7 @@ data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
     , imageProcessor :: ImageProcessor
+    , imgDir :: FilePath
     }
 
 type AppM = ReaderT State Handler

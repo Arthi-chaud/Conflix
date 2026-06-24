@@ -6,6 +6,7 @@ import Conflix.Api.App
 import Conflix.Api.Db.Setup
 import qualified Conflix.Api.Endpoints as Endpoints
 import Conflix.Api.ImageProcessor (killImageProcessor, newImageProcessor)
+import Conflix.Common.Image
 import Conflix.Common.Logger (LogLevel (LogAttention), RunLogger)
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
@@ -13,6 +14,7 @@ import Log.Logger
 import Log.Monad (runLogT)
 import Seed.Db
 import Servant
+import System.Directory
 import Test.Hspec
 
 withApp :: Seed a -> SpecWith (a, Application) -> Spec
@@ -26,17 +28,20 @@ withApp seed tests = do
             pool <- createDbPool
             applyMigrations runLog pool
             repo <- seedDb pool seed
+            imgDir <- readEnvImgDir
+            checkImgDir imgDir True
             imgProc <- newImageProcessor pool (const $ pure ())
-            writeIORef stateRef (Just (pool, logger', imgProc))
+            writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState runLog pool imgProc
+                st = MkState runLog pool imgProc imgDir
             return (repo, serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_
             ( readIORef stateRef >>= \case
                 Nothing -> pure ()
-                Just (pool, logger, imgProc) -> do
+                Just (pool, logger, imgProc, imgDir) -> do
                     killImageProcessor imgProc
+                    removePathForcibly imgDir
                     wipeDb pool
                     closeDbPool pool
                     shutdownLogger logger

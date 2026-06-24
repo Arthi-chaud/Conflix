@@ -35,5 +35,6 @@ killImageProcessor (MkImageProcessor tId _ _) = do
 
 processImage :: Pool -> Chan ImageUpload -> Chan Image -> (Image -> IO ()) -> IO ()
 processImage pool inChan outChan onSuccess = do
-    img <- readChan inChan
+    _ <- readChan inChan
+
     processImage pool inChan outChan onSuccess

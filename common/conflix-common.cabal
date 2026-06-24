@@ -23,6 +23,7 @@ source-repository head
 library
   exposed-modules:
       Conflix.Common.BuildInfo
+      Conflix.Common.Image
       Conflix.Common.Logger
       Conflix.Common.Port
   other-modules:
@@ -51,6 +52,7 @@ library
       aeson
     , base >=4.7 && <5
     , containers
+    , directory
     , log-base
     , mtl
     , text
