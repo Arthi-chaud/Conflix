@@ -48,7 +48,7 @@ instance FromMultipart Mem ImageUpload where
         maybe (pure img) Left $ curry validateImageType (imageType img) (resourceType img)
       where
         imageFromFd FileData{..}
-            | "image/jpeg" == fdFileCType = Left "Expected a JPEG image"
+            | "image/jpeg" /= fdFileCType = Left "Expected a JPEG image"
             | BS.length fdPayload > maxImageSize = Left $ printf "Image size is over the limit (%s)" showMaxImageSize
             | otherwise = Right fdPayload
         targetFromText = first T.unpack . parseQueryParam

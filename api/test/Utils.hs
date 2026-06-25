@@ -9,7 +9,7 @@ import Data.Aeson.KeyMap
 import qualified Data.Aeson.KeyMap as Aeson
 import Data.Aeson.Types
 import Data.ByteString.Lazy
-import Network.HTTP.Types (Status, badRequest400, notFound404, ok200)
+import Network.HTTP.Types (Status, badRequest400, created201, notFound404, ok200)
 import Network.Wai.Test (SResponse (simpleBody, simpleStatus))
 import Test.Hspec
 import Test.Hspec.Wai (WaiExpectation, WaiSession)
@@ -29,6 +29,11 @@ decodeJSONResArray = decodeJSON . simpleBody
 shouldParse :: (HasCallStack, Eq a, Show a) => Parser a -> a -> WaiExpectation s
 shouldParse parser expected = shouldParseSpec parser (liftSpec . (`shouldBe` expected))
 
+parse_ :: (HasCallStack, Eq a, Show a) => Parser a -> WaiSession s a
+parse_ parser = case parse (const parser) () of
+    Error err -> fail err
+    Success a -> pure a
+
 shouldParseSpec :: (HasCallStack) => Parser a -> (a -> WaiExpectation s) -> WaiExpectation s
 shouldParseSpec parser spec = case parse (const parser) () of
     Error err -> liftSpec $ expectationFailure err
@@ -42,6 +47,9 @@ shouldHaveKey obj k = liftSpec $ member k obj `shouldBe` True
 
 statusShouldBe200 :: (HasCallStack) => SResponse -> WaiExpectation s
 statusShouldBe200 res = statusShouldBe res ok200
+
+statusShouldBe201 :: (HasCallStack) => SResponse -> WaiExpectation s
+statusShouldBe201 res = statusShouldBe res created201
 
 statusShouldBe400 :: (HasCallStack) => SResponse -> WaiExpectation s
 statusShouldBe400 res = statusShouldBe res badRequest400

@@ -30,7 +30,7 @@ withApp seed tests = do
             repo <- seedDb pool seed
             imgDir <- readEnvImgDir
             checkImgDir imgDir True
-            imgProc <- newImageProcessor pool imgDir (const $ pure ())
+            imgProc <- newImageProcessor pool imgDir
             writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
             let api = Proxy :: Proxy Endpoints.Endpoints
                 st = MkState runLog pool imgProc

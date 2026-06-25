@@ -17,27 +17,26 @@ getImageById uuid = do
         return image
     return $ toModel <$> mimage
 
-newImage :: (MonadDb m) => ImageType -> m Image
+newImage :: (MonadDb m) => ImageType -> m (Db.Image Result)
 newImage imageType =
-    fmap toModel $
-        withDb $
-            run1 $
-                insert $
-                    Insert
-                        { into = Db.imageSchema
-                        , rows =
-                            values
-                                [ Db.Image
-                                    unsafeDefault
-                                    unsafeDefault
-                                    (lit $ Enum imageType)
-                                    Rel8.null
-                                    Rel8.null
-                                    Rel8.null
-                                ]
-                        , onConflict = Abort
-                        , returning = Returning id
-                        }
+    withDb $
+        run1 $
+            insert $
+                Insert
+                    { into = Db.imageSchema
+                    , rows =
+                        values
+                            [ Db.Image
+                                unsafeDefault
+                                unsafeDefault
+                                (lit $ Enum imageType)
+                                Rel8.null
+                                Rel8.null
+                                Rel8.null
+                            ]
+                    , onConflict = Abort
+                    , returning = Returning id
+                    }
 
 updateImage :: (MonadDb m) => Image -> m Image
 updateImage image =

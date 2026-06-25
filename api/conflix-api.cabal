@@ -248,6 +248,7 @@ test-suite api-test
     , text
     , time
     , uuid
+    , wai
     , wai-extra
     , warp
   default-language: Haskell2010

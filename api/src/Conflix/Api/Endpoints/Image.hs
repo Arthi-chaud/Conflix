@@ -4,7 +4,7 @@ module Conflix.Api.Endpoints.Image (API, endpoints) where
 
 import Conflix.Api.App
 import Conflix.Api.Error
-import Conflix.Api.ImageProcessor (ImageProcessor (outputChan, processChan), ImageProcessorError (..))
+import Conflix.Api.ImageProcessor
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.ImageUpload (ImageUpload)
 import qualified Conflix.Api.Repos.Image as Repo
@@ -27,7 +27,7 @@ type API =
                 :> Get '[JSON] Image
              )
                 :<|> ( MultipartForm Mem ImageUpload -- NOTE: Summary does not work
-                        :> Post '[JSON] Image
+                        :> PostCreated '[JSON] Image
                      )
            )
 

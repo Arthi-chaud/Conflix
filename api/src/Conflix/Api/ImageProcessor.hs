@@ -12,10 +12,11 @@ import Codec.Picture (
     DynamicImage,
     PaletteCreationMethod (MedianMeanCut),
     PaletteOptions (PaletteOptions),
+    Pixel (pixelAt),
+    PixelRGB8 (PixelRGB8),
     convertRGB8,
     decodeJpeg,
     dynamicMap,
-    imageData,
     imageHeight,
     imageWidth,
     palettize,
@@ -24,10 +25,26 @@ import Codec.Picture (
 import Codec.Picture.Blurhash (encodeRGB8WithConfig)
 import Codec.Picture.Blurhash.Internal.Encode (EncodeConfig (EncodeConfig))
 import Codec.Picture.Extra (scaleBilinear)
-import Conflix.Api.Db.Models (artistId, artistSchema, extraId, extraSchema, movieId, movieSchema, packageId, packageSchema)
-import Conflix.Api.Models.Image (Blurhash, Image (imageAspectRatio, imageBlurhash, imageColors, imageId), toImageColor, unsafeToBlurhash)
+import Conflix.Api.Db.Models (
+    artistId,
+    artistImagePk,
+    artistSchema,
+    extraId,
+    extraSchema,
+    extraThumbnailPk,
+    movieId,
+    movieSchema,
+    movieThumbnailPk,
+    packageBannerPk,
+    packageId,
+    packagePosterPk,
+    packageSchema,
+ )
+import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Models.Image (Blurhash, Image (imageAspectRatio, imageBlurhash, imageColors), ImageColor, ImageType (..), toImageColor, unsafeToBlurhash)
 import Conflix.Api.Models.ImageUpload
-import Conflix.Api.Repos.Common (isResourceId)
+import Conflix.Api.Models.Internal.FromDbToModel
+import Conflix.Api.Repos.Common (isResourceId, update)
 import Conflix.Api.Repos.Image
 import Conflix.Common.Image
 import Control.Concurrent
@@ -35,10 +52,12 @@ import Control.Exception
 import Control.Monad
 import Control.Monad.IO.Class
 import Control.Monad.Reader
+import Data.Bits
 import Data.ByteString (toStrict)
 import Data.Text.Encoding (decodeUtf8Lenient)
-import qualified Data.Vector.Storable as V
+import Data.Word (Word32)
 import Hasql.Pool (Pool)
+import Rel8 (lit, nullify)
 
 data ImageProcessor = MkImageProcessor
     { threadId :: ThreadId
@@ -46,16 +65,16 @@ data ImageProcessor = MkImageProcessor
     , outputChan :: Chan (Either ImageProcessorError Image)
     }
 
-withImageProcessor :: Pool -> FilePath -> (Image -> IO ()) -> (ImageProcessor -> IO ()) -> IO ()
-withImageProcessor pool imgDir onSuccess action = do
-    imgProc <- newImageProcessor pool imgDir onSuccess
+withImageProcessor :: Pool -> FilePath -> (ImageProcessor -> IO ()) -> IO ()
+withImageProcessor pool imgDir action = do
+    imgProc <- newImageProcessor pool imgDir
     finally (action imgProc) $ killImageProcessor imgProc
 
-newImageProcessor :: Pool -> FilePath -> (Image -> IO ()) -> IO ImageProcessor
-newImageProcessor pool imgDir onSuccess = do
+newImageProcessor :: Pool -> FilePath -> IO ImageProcessor
+newImageProcessor pool imgDir = do
     inChan <- newChan
     outChan <- newChan
-    threadId <- forkIO $ runReaderT processImage (IPEnv pool imgDir inChan outChan onSuccess)
+    threadId <- forkIO $ runReaderT processImage (IPEnv pool imgDir inChan outChan)
     return $ MkImageProcessor threadId inChan outChan
 
 killImageProcessor :: ImageProcessor -> IO ()
@@ -68,7 +87,6 @@ data ImageProcessorEnv = IPEnv
     , imgDir :: FilePath
     , inChan :: Chan ImageUpload
     , outChan :: Chan (Either ImageProcessorError Image)
-    , onStatDone :: Image -> IO ()
     }
 
 processImage :: ReaderT ImageProcessorEnv IO ()
@@ -81,29 +99,40 @@ processImage = do
         Package -> isResourceId packageSchema packageId resourceId
     unless exists $ do
         replyErr (ResourceNotFound resourceType) >> processImage
-
+    -- TODO: Remove image if it exists
     case decodeJpeg (toStrict image) of
         Left err -> replyErr (ImageDecodingError err) >> processImage
         Right dynimg -> do
             img <- withDb_ (newImage imageType)
-            let imgId = imageId img
             destDir <- asks imgDir
-            let out = imagePath destDir imgId Original
-            merr <- liftIO $ try @SomeException $ saveJpgImage 100 out dynimg
-            case merr of
+            let imgId = Db.imageId img
+                imgPk = Db.imagePk img
+                imgModel = toModel img
+                out = imagePath destDir imgId Original
+            eitherImg <- liftIO $ try @SomeException $ do
+                createImageDir destDir imgId
+                saveJpgImage 100 out dynimg
+            case eitherImg of
                 Left err -> do
                     replyErr (OtherError $ show err)
                     withDb_ (deleteImage imgId)
                     processImage
                 Right _ -> do
-                    replySuccess img
-                    let img' = computeStats img dynimg
-                    onSuccess_ <- asks onStatDone
-                    withDb_ (updateImage img') >>= (liftIO . onSuccess_)
+                    let imgPkRel = nullify $ lit imgPk
+                    withDb_ $ case (resourceType, imageType) of
+                        (Artist, _) -> update artistSchema artistId (\a -> a{artistImagePk = imgPkRel}) resourceId
+                        (Extra, _) -> update extraSchema extraId (\e -> e{extraThumbnailPk = imgPkRel}) resourceId
+                        (Movie, _) -> update movieSchema movieId (\e -> e{movieThumbnailPk = imgPkRel}) resourceId
+                        (Package, Banner) -> update packageSchema packageId (\a -> a{packageBannerPk = imgPkRel}) resourceId
+                        (Package, Poster) -> update packageSchema packageId (\a -> a{packagePosterPk = imgPkRel}) resourceId
+                        (Package, _) -> pure () -- dead code
+                    replySuccess imgModel
+                    let img' = computeStats imgModel dynimg
+                    void $ withDb_ (updateImage img')
                     processImage
   where
-    -- TODO: Handle failure
-    withDb_ = withReaderT dbPool
+    withDb_ action = ReaderT $ \env ->
+        runReaderT action (dbPool env) `onException` runReaderT processImage env
     reply e = asks outChan >>= \o -> liftIO $ writeChan o e
     replySuccess e = reply $ Right e
     replyErr e = reply $ Left e
@@ -122,11 +151,11 @@ computeStats img dynimg =
             dynimg
     blurhash = computeBlurhash dynimg aspectRatio
     palette =
-        fmap toImageColor $
-            V.toList $
-                imageData $
-                    snd $
-                        palettize (PaletteOptions MedianMeanCut True 5) (convertRGB8 dynimg)
+        let paltt = snd $ palettize (PaletteOptions MedianMeanCut True 5) (convertRGB8 dynimg)
+         in [rgb8ToImageColor (pixelAt paltt x 0) | x <- [0 .. imageWidth paltt - 1]]
+
+rgb8ToImageColor :: PixelRGB8 -> ImageColor
+rgb8ToImageColor (PixelRGB8 r g b) = toImageColor ((fromIntegral r `shiftL` 16 .|. fromIntegral g `shiftL` 8 .|. fromIntegral b) :: Word32)
 
 computeBlurhash :: DynamicImage -> Double -> Maybe Blurhash
 computeBlurhash dImg ratio = case encodeRGB8WithConfig config scaledDown of

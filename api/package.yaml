@@ -112,5 +112,6 @@ tests:
       - microlens-th
       - rel8
       - time
+      - wai
       - wai-extra
       - warp

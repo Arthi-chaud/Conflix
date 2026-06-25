@@ -34,7 +34,7 @@ type ImageColors = [ImageColor]
 newtype ImageColor = ImageColor {toWord32 :: Word32}
 
 instance Show ImageColor where
-    show (ImageColor w) = printf "%x" (w .&. 0xffffff)
+    show (ImageColor w) = printf "#%x" (w .&. 0xffffff)
 
 toImageColor :: (Integral a) => a -> ImageColor
 toImageColor w = ImageColor (fromIntegral w .&. 0xffffff)

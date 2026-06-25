@@ -4,6 +4,9 @@ test_setup:
 test:
 	POSTGRES_HOST=localhost IMG_DIR=./test/data/img/ env `cat ../.env | xargs` stack test
 
+test_watch:
+	POSTGRES_HOST=localhost IMG_DIR=./test/data/img/ env `cat ../.env | xargs` stack test --file-watch
+
 test_teardown:
 	docker container stop conflix-test-db
 

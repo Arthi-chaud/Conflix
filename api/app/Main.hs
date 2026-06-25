@@ -47,7 +47,7 @@ main = do
     checkImgDir imgDir True
     withStdoutLogger "API" logLevel $ \runLog -> do
         withDbPool runLog $ \pool ->
-            withImageProcessor pool imgDir (const $ pure ()) $ \imgProc -> do
+            withImageProcessor pool imgDir $ \imgProc -> do
                 let settings =
                         setInstallShutdownHandler (setupShutdownHandler runLog) $
                             setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
