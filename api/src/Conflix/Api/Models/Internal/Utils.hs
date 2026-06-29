@@ -14,6 +14,7 @@ import Data.Aeson.Key
 import Data.Aeson.TH as Aeson
 import Data.Function
 import Data.Functor
+import Data.List (isPrefixOf)
 import Data.Swagger
 import qualified Data.Swagger.Schema as Schema
 import Language.Haskell.TH
@@ -24,15 +25,22 @@ import qualified Servant
 toSnakeCase :: String -> String
 toSnakeCase = camelTo2 '_'
 
+uuidToId :: String -> String
+uuidToId "uuid" = "id"
+uuidToId s = s
+
 dropPrefix :: String -> String -> String
-dropPrefix = drop . length
+dropPrefix pfix s = if pfix `isPrefixOf` s then drop (length pfix) s else s
 
 deriveToJSONAndSchemaForRecord :: Name -> String -> DecsQ
 deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
-    DatatypeInfo{datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]} <- reifyDatatype tyName
+    DatatypeInfo
+        { datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]
+        } <-
+        reifyDatatype tyName
     let fields =
             zip fsTypes fsNames <&> \(fTy, fName) ->
-                ( toSnakeCase $ dropPrefix fieldPrefix $ nameBase fName
+                ( toSnakeCase $ uuidToId $ dropPrefix fieldPrefix $ nameBase fName
                 , case fTy of
                     AppT (ConT n) _ | n == ''Includeable -> False
                     _ -> True
@@ -78,7 +86,7 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
                     ( normalB
                         [|
                             Schema.genericDeclareNamedSchema
-                                Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . dropPrefix $(litE $ stringL fieldPrefix)}
+                                Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
                                 $(varE proxy)
                             |]
                     )

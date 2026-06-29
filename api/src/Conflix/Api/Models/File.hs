@@ -12,11 +12,11 @@ import GHC.Generics
 import qualified Rel8
 
 data File = File
-    { fileId :: UUID
-    , filePath :: T.Text
-    , fileQuality :: VideoQuality
-    , fileDuration :: Int64
-    , fileRegisteredAt :: UTCTime
+    { uuid :: UUID
+    , path :: T.Text
+    , quality :: VideoQuality
+    , duration :: Int64
+    , registeredAt :: UTCTime
     }
     deriving (Generic)
 
@@ -25,5 +25,5 @@ $(deriveToJSONAndSchemaForRecord ''File "file")
 instance FromDbToModel (Db.File Db.Result) File where
     toModel file = File{..}
       where
-        Db.File{fileId, filePath, fileDuration, fileRegisteredAt} = file
-        Rel8.Enum fileQuality = Db.fileQuality file
+        Db.File{uuid, path, duration, registeredAt} = file
+        Rel8.Enum quality = file.quality

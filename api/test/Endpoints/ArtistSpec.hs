@@ -2,7 +2,7 @@
 
 module Endpoints.ArtistSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
 import qualified Data.UUID as UUID
 import Lens.Micro
@@ -21,7 +21,7 @@ spec = withApp defaultRepo $ do
             it "Should return artist with image" $ do
                 artist <- artist1 <$> getState
                 image <- artist1Image <$> getState
-                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist) <> "?with=image")
+                res <- get ("/artists/" <> UUID.toASCIIBytes artist.uuid <> "?with=image")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeArtistModel` artist
@@ -29,7 +29,7 @@ spec = withApp defaultRepo $ do
 
             it "Should return artist without image" $ do
                 artist <- artist1 <$> getState
-                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist))
+                res <- get ("/artists/" <> UUID.toASCIIBytes artist.uuid)
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeArtistModel` artist
@@ -37,7 +37,7 @@ spec = withApp defaultRepo $ do
 
             it "Should return artist will null image" $ do
                 artist <- artist2 <$> getState
-                res <- get ("/artists/" <> UUID.toASCIIBytes (Db.artistId artist) <> "?with=image")
+                res <- get ("/artists/" <> UUID.toASCIIBytes artist.uuid <> "?with=image")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeArtistModel` artist

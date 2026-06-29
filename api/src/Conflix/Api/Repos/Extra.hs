@@ -16,8 +16,8 @@ import Rel8
 getExtraById :: (MonadDb m) => UUID -> With ExtraInclude -> m (Maybe Model.Extra)
 getExtraById mid include = do
     mextra <- withDb $ runMaybe $ select $ do
-        extra@(m, _, _, _, _) <- getExtras_ Nothing Nothing Nothing include
-        where_ (Db.extraId m ==. lit mid)
+        extra@(e, _, _, _, _) <- getExtras_ Nothing Nothing Nothing include
+        where_ (e.uuid ==. lit mid)
         return extra
     return $ extraToModel <$> mextra
 
@@ -41,21 +41,21 @@ getExtras_ ::
 getExtras_ efilter msort mpage include = do
     extra <- paginate mpage $ sortWith msort $ do
         extra <- each extraSchema
-        ifFilter Model.package efilter $ \packageId' -> do
-            packageId <- Db.packageId <$> join_ packageSchema Db.packagePk (Db.extraPackagePk extra)
+        ifFilter (.package) efilter $ \packageId' -> do
+            packageId <- (.uuid) <$> join_ packageSchema (.pk) extra.packagePk
             where_ (lit packageId' ==. packageId)
-        ifFilter Model.artist efilter $ \artistId' -> do
-            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.extraArtistPk extra)
+        ifFilter (.artist) efilter $ \artistId' -> do
+            artistId <- (.uuid) <$> join_ artistSchema (.pk) extra.artistPk
             where_ (lit artistId' ==. artistId)
-        ifFilter Model.extra_type efilter $ \type_ -> do
+        ifFilter (.extra_type) efilter $ \type_ -> do
             where_ (lit (Enum type_) ==. Db.extraType extra)
         return extra
-    package <- joinInclude ExtraPackage include packageSchema Db.packagePk (Db.extraPackagePk extra)
-    thumbnail <- joinIncludeM ExtraThumbnail include imageSchema Db.imagePk (Db.extraThumbnailPk extra)
+    package <- joinInclude ExtraPackage include packageSchema (.pk) extra.packagePk
+    thumbnail <- joinIncludeM ExtraThumbnail include imageSchema (.pk) extra.thumbnailPk
     artist <- ifWith ExtraArtist include $ do
-        artistPk <- Db.packageArtistPk <$> join_ packageSchema Db.packagePk (Db.extraPackagePk extra)
-        join_ artistSchema Db.artistPk artistPk
-    file <- joinInclude ExtraFile include fileSchema Db.filePk (Db.extraFilePk extra)
+        artistPk <- (.artistPk) <$> join_ packageSchema (.pk) extra.packagePk
+        join_ artistSchema (.pk) artistPk
+    file <- joinInclude ExtraFile include fileSchema (.pk) extra.filePk
     return (extra, thumbnail, package, artist, file)
 
 extraToModel :: (Db.Extra Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Extra
@@ -71,7 +71,7 @@ extraToModel (p, mthumbnail, mpackage, martist, mfile) =
 instance SortKey ExtraSortingKey where
     type Table ExtraSortingKey = Db.Extra
     sort = \case
-        Sort ExtraName o -> Db.extraName >$< toOrder o
-        Sort ExtraAddDate o -> Db.extraRegisteredAt >$< toOrder o
-        Sort ExtraIndex o -> Db.extraIndex >$< toOrder o
-    defaultSort = Db.extraPk >$< asc
+        Sort ExtraName o -> (.name) >$< toOrder o
+        Sort ExtraAddDate o -> (.registeredAt) >$< toOrder o
+        Sort ExtraIndex o -> (.index) >$< toOrder o
+    defaultSort = (.pk) >$< asc

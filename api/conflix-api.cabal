@@ -84,11 +84,13 @@ library
       DeriveAnyClass
       DeriveGeneric
       DerivingStrategies
+      DuplicateRecordFields
       FlexibleInstances
       FlexibleContexts
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      OverloadedRecordDot
       RankNTypes
       RecordWildCards
       StandaloneDeriving
@@ -144,11 +146,13 @@ executable api
       DeriveAnyClass
       DeriveGeneric
       DerivingStrategies
+      DuplicateRecordFields
       FlexibleInstances
       FlexibleContexts
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      OverloadedRecordDot
       RankNTypes
       RecordWildCards
       StandaloneDeriving
@@ -208,11 +212,13 @@ test-suite api-test
       DeriveAnyClass
       DeriveGeneric
       DerivingStrategies
+      DuplicateRecordFields
       FlexibleInstances
       FlexibleContexts
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      OverloadedRecordDot
       RankNTypes
       RecordWildCards
       StandaloneDeriving

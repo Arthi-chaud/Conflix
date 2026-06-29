@@ -26,15 +26,15 @@ import GHC.Generics
 import qualified Rel8
 
 data Extra = Extra
-    { extraId :: UUID
-    , extraName :: T.Text
+    { uuid :: UUID
+    , name :: T.Text
     , extraType :: ExtraType
-    , extraIndex :: Int16
-    , extraRegisteredAt :: UTCTime
-    , extraThumbnail :: Includeable (Maybe Image)
-    , extraPackage :: Includeable Package
-    , extraArtist :: Includeable Artist
-    , extraFile :: Includeable File
+    , index :: Int16
+    , registeredAt :: UTCTime
+    , thumbnail :: Includeable (Maybe Image)
+    , package :: Includeable Package
+    , artist :: Includeable Artist
+    , file :: Includeable File
     }
     deriving (Generic)
 
@@ -62,7 +62,7 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''ExtraSortingKey ["name", "add_dat
 data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType} deriving (Eq, Show, Generic, ToSchema)
 
 instance FromDbToModel (Db.Extra Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Extra where
-    toModel (extra, extraThumbnail, extraPackage, extraArtist, extraFile) = Extra{..}
+    toModel (extra, thumbnail, package, artist, file) = Extra{..}
       where
-        Db.Extra{extraId, extraName, extraRegisteredAt, extraIndex} = extra
-        Rel8.Enum extraType = Db.extraType extra
+        Db.Extra{uuid, name, registeredAt, index} = extra
+        Rel8.Enum extraType = extra.extraType

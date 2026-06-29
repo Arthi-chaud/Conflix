@@ -17,7 +17,7 @@ getMovieById :: (MonadDb m) => UUID -> With MovieInclude -> m (Maybe Model.Movie
 getMovieById mid include = do
     mmovie <- withDb $ runMaybe $ select $ do
         movie@(m, _, _, _, _) <- getMovies_ Nothing Nothing Nothing include
-        where_ (Db.movieId m ==. lit mid)
+        where_ (m.uuid ==. lit mid)
         return movie
     return $ movieToModel <$> mmovie
 
@@ -38,24 +38,24 @@ getMovies_ ::
         , MaybeTable Expr (Artist Expr)
         , MaybeTable Expr (File Expr)
         )
-getMovies_ pfilter msort mpage include = do
+getMovies_ mfilter msort mpage include = do
     movie <- paginate mpage $ sortWith msort $ do
         movie <- each movieSchema
-        ifFilter Model.package pfilter $ \packageId' -> do
-            packageId <- Db.packageId <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
+        ifFilter (.package) mfilter $ \packageId' -> do
+            packageId <- (.uuid) <$> join_ packageSchema (.pk) movie.packagePk
             where_ (lit packageId' ==. packageId)
-        ifFilter Model.artist pfilter $ \artistId' -> do
-            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.movieArtistPk movie)
+        ifFilter (.artist) mfilter $ \artistId' -> do
+            artistId <- (.uuid) <$> join_ artistSchema (.pk) movie.artistPk
             where_ (lit artistId' ==. artistId)
-        ifFilter Model.movie_type pfilter $ \type_ -> do
+        ifFilter (.movie_type) mfilter $ \type_ -> do
             where_ (lit (Enum type_) ==. Db.movieType movie)
         return movie
-    package <- joinInclude MoviePackage include packageSchema Db.packagePk (Db.moviePackagePk movie)
-    thumbnail <- joinIncludeM MovieThumbnail include imageSchema Db.imagePk (Db.movieThumbnailPk movie)
+    package <- joinInclude MoviePackage include packageSchema (.pk) movie.packagePk
+    thumbnail <- joinIncludeM MovieThumbnail include imageSchema (.pk) movie.thumbnailPk
     artist <- ifWith MovieArtist include $ do
-        artistPk <- Db.packageArtistPk <$> join_ packageSchema Db.packagePk (Db.moviePackagePk movie)
-        join_ artistSchema Db.artistPk artistPk
-    file <- joinInclude MovieFile include fileSchema Db.filePk (Db.movieFilePk movie)
+        artistPk <- (.artistPk) <$> join_ packageSchema (.pk) movie.packagePk
+        join_ artistSchema (.pk) artistPk
+    file <- joinInclude MovieFile include fileSchema (.pk) movie.filePk
     return (movie, thumbnail, package, artist, file)
 
 movieToModel :: (Db.Movie Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Movie
@@ -71,6 +71,6 @@ movieToModel (p, mthumbnail, mpackage, martist, mfile) =
 instance SortKey MovieSortingKey where
     type Table MovieSortingKey = Db.Movie
     sort = \case
-        Sort MovieName o -> Db.movieName >$< toOrder o
-        Sort MovieAddDate o -> Db.movieRegisteredAt >$< toOrder o
-    defaultSort = Db.moviePk >$< asc
+        Sort MovieName o -> (.name) >$< toOrder o
+        Sort MovieAddDate o -> (.registeredAt) >$< toOrder o
+    defaultSort = (.pk) >$< asc

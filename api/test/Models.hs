@@ -10,9 +10,9 @@ module Models (
     shouldBeChapterModel,
 ) where
 
-import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Db.Models
 import Conflix.Api.Models.Extra ()
-import Conflix.Api.Models.Image
+import Conflix.Api.Models.Image (toImageColor)
 import Conflix.Api.Models.Movie ()
 import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
@@ -21,54 +21,54 @@ import Rel8
 import Test.Hspec.Wai (WaiExpectation)
 import Utils
 
-shouldBeImageModel :: (HasCallStack) => Object -> Db.Image Rel8.Result -> WaiExpectation a
+shouldBeImageModel :: (HasCallStack) => Object -> Image Rel8.Result -> WaiExpectation a
 shouldBeImageModel obj image = do
-    obj .: "id" `shouldParse` Db.imageId image
-    obj .: "colors" `shouldParse` (fmap (show . toImageColor) <$> Db.imageColors image)
-    obj .: "blurhash" `shouldParse` Db.imageBlurhash image
-    obj .: "aspect_ratio" `shouldParse` Db.imageAspectRatio image
-    obj .: "type" `shouldParse` (let Enum ty_ = Db.imageType image in toJSON ty_)
+    obj .: "id" `shouldParse` image.uuid
+    obj .: "colors" `shouldParse` (fmap (show . toImageColor) <$> image.colors)
+    obj .: "blurhash" `shouldParse` image.blurhash
+    obj .: "aspect_ratio" `shouldParse` image.aspectRatio
+    obj .: "type" `shouldParse` (let Enum ty_ = image.imageType in toJSON ty_)
 
 -- | Warning: does not check the 'image' field
-shouldBeArtistModel :: (HasCallStack) => Object -> Db.Artist Rel8.Result -> WaiExpectation a
+shouldBeArtistModel :: (HasCallStack) => Object -> Artist Rel8.Result -> WaiExpectation a
 shouldBeArtistModel obj artist = do
-    obj .: "name" `shouldParse` Db.artistName artist
-    obj .: "id" `shouldParse` Db.artistId artist
-    obj .: "registered_at" `shouldParse` Db.artistRegisteredAt artist
+    obj .: "name" `shouldParse` artist.name
+    obj .: "id" `shouldParse` artist.uuid
+    obj .: "registered_at" `shouldParse` artist.registeredAt
 
-shouldBeFileModel :: (HasCallStack) => Object -> Db.File Rel8.Result -> WaiExpectation a
+shouldBeFileModel :: (HasCallStack) => Object -> File Rel8.Result -> WaiExpectation a
 shouldBeFileModel obj file = do
-    obj .: "path" `shouldParse` Db.filePath file
-    obj .: "id" `shouldParse` Db.fileId file
-    obj .: "quality" `shouldParse` (let Enum ty_ = Db.fileQuality file in toJSON ty_)
-    obj .: "duration" `shouldParse` Db.fileDuration file
-    obj .: "registered_at" `shouldParse` Db.fileRegisteredAt file
+    obj .: "path" `shouldParse` file.path
+    obj .: "id" `shouldParse` file.uuid
+    obj .: "quality" `shouldParse` (let Enum ty_ = file.quality in toJSON ty_)
+    obj .: "duration" `shouldParse` file.duration
+    obj .: "registered_at" `shouldParse` file.registeredAt
 
-shouldBePackageModel :: (HasCallStack) => Object -> Db.Package Rel8.Result -> WaiExpectation a
+shouldBePackageModel :: (HasCallStack) => Object -> Package Rel8.Result -> WaiExpectation a
 shouldBePackageModel obj package = do
-    obj .: "name" `shouldParse` Db.packageName package
-    obj .: "id" `shouldParse` Db.packageId package
-    obj .: "registered_at" `shouldParse` Db.packageRegisteredAt package
-    obj .: "release_date" `shouldParse` Db.packageReleaseDate package
+    obj .: "name" `shouldParse` package.name
+    obj .: "id" `shouldParse` package.uuid
+    obj .: "registered_at" `shouldParse` package.registeredAt
+    obj .: "release_date" `shouldParse` package.releaseDate
 
-shouldBeMovieModel :: (HasCallStack) => Object -> Db.Movie Rel8.Result -> WaiExpectation a
+shouldBeMovieModel :: (HasCallStack) => Object -> Movie Rel8.Result -> WaiExpectation a
 shouldBeMovieModel obj movie = do
-    obj .: "name" `shouldParse` Db.movieName movie
-    obj .: "id" `shouldParse` Db.movieId movie
-    obj .: "type" `shouldParse` (let Enum ty_ = Db.movieType movie in toJSON ty_)
-    obj .: "registered_at" `shouldParse` Db.movieRegisteredAt movie
+    obj .: "name" `shouldParse` movie.name
+    obj .: "id" `shouldParse` movie.uuid
+    obj .: "type" `shouldParse` (let Enum ty_ = movie.movieType in toJSON ty_)
+    obj .: "registered_at" `shouldParse` movie.registeredAt
 
-shouldBeExtraModel :: (HasCallStack) => Object -> Db.Extra Rel8.Result -> WaiExpectation a
+shouldBeExtraModel :: (HasCallStack) => Object -> Extra Rel8.Result -> WaiExpectation a
 shouldBeExtraModel obj extra = do
-    obj .: "name" `shouldParse` Db.extraName extra
-    obj .: "id" `shouldParse` Db.extraId extra
-    obj .: "index" `shouldParse` Db.extraIndex extra
-    obj .: "type" `shouldParse` (let Enum ty_ = Db.extraType extra in toJSON ty_)
-    obj .: "registered_at" `shouldParse` Db.extraRegisteredAt extra
+    obj .: "name" `shouldParse` extra.name
+    obj .: "id" `shouldParse` extra.uuid
+    obj .: "index" `shouldParse` extra.index
+    obj .: "type" `shouldParse` (let Enum ty_ = extra.extraType in toJSON ty_)
+    obj .: "registered_at" `shouldParse` extra.registeredAt
 
-shouldBeChapterModel :: (HasCallStack) => Object -> Db.Chapter Rel8.Result -> WaiExpectation a
+shouldBeChapterModel :: (HasCallStack) => Object -> Chapter Rel8.Result -> WaiExpectation a
 shouldBeChapterModel obj chapter = do
-    obj .: "name" `shouldParse` Db.chapterName chapter
-    obj .: "id" `shouldParse` Db.chapterId chapter
-    obj .: "start_time" `shouldParse` Db.chapterStartTime chapter
-    obj .: "end_time" `shouldParse` Db.chapterEndTime chapter
+    obj .: "name" `shouldParse` chapter.name
+    obj .: "id" `shouldParse` chapter.uuid
+    obj .: "start_time" `shouldParse` chapter.startTime
+    obj .: "end_time" `shouldParse` chapter.endTime

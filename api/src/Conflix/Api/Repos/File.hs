@@ -11,6 +11,6 @@ getFileById :: (MonadDb m) => UUID -> m (Maybe File)
 getFileById uuid = do
     mfile <- withDb $ runMaybe $ select $ do
         file <- each Db.fileSchema
-        where_ (Db.fileId file ==. lit uuid)
+        where_ (file.uuid ==. lit uuid)
         return file
     return $ toModel <$> mfile

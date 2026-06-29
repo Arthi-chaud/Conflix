@@ -69,11 +69,11 @@ instance ToSchema Blurhash where
                     & externalDocs ?~ ExternalDocs Nothing (URL "https://blurha.sh")
 
 data Image = Image
-    { imageId :: UUID
+    { uuid :: UUID
     , imageType :: ImageType
-    , imageBlurhash :: Maybe Blurhash
-    , imageAspectRatio :: Maybe Double
-    , imageColors :: Maybe ImageColors
+    , blurhash :: Maybe Blurhash
+    , aspectRatio :: Maybe Double
+    , colors :: Maybe ImageColors
     }
     deriving (Show, Generic)
 
@@ -82,8 +82,8 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''ImageType ["poster", "banner", "a
 $(deriveToJSONAndSchemaForRecord ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
-    toModel image@Db.Image{imageId, imageAspectRatio} = Image{..}
+    toModel image@Db.Image{uuid = uuid, aspectRatio = aspectRatio} = Image{..}
       where
         Rel8.Enum imageType = Db.imageType image
-        imageColors = fmap toImageColor <$> Db.imageColors image
-        imageBlurhash = unsafeToBlurhash <$> Db.imageBlurhash image
+        colors = fmap toImageColor <$> image.colors
+        blurhash = unsafeToBlurhash <$> image.blurhash

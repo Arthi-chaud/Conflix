@@ -94,14 +94,14 @@ artist2ExtraThumbnail = image_ 6
 
 defaultRepo :: Seed DefaultRepo
 defaultRepo pool = do
-    i <- runS pool $ newImage Db.Avatar
+    i0 <- runS pool $ newImage Db.Avatar
     i1 <- runS pool $ newImage Db.Poster
     i2 <- runS pool $ newImage Db.Banner
     i3 <- runS pool $ newImage Db.Poster
     i4 <- runS pool $ newImage Db.Thumbnail
     i5 <- runS pool $ newImage Db.Thumbnail
     i6 <- runS pool $ newImage Db.Thumbnail
-    a1 <- runS pool $ newArtist "Madonna" (Just $ Db.imagePk i)
+    a1 <- runS pool $ newArtist "Madonna" (Just i0.pk)
     a2 <- runS pool $ newArtist "Pink" Nothing
     f1 <- runS pool $ newFile "/a/b.mkv" Db.P576 300
     f2 <- runS pool $ newFile "/a/c.mkv" Db.P480 300
@@ -110,18 +110,18 @@ defaultRepo pool = do
             newPackage
                 "The Confessions Tour"
                 (Just $ mkDate "2007-01-26")
-                (Db.artistPk a1)
-                (Just $ Db.imagePk i1)
-                (Just $ Db.imagePk i2)
+                a1.pk
+                (Just i1.pk)
+                (Just i2.pk)
 
     m1 <-
         runS pool $
             newMovie
                 "The Confessions Tour"
                 Db.Concert
-                (Db.packagePk p1)
-                (Db.artistPk a1)
-                (Db.filePk f1)
+                p1.pk
+                a1.pk
+                f1.pk
                 Nothing
 
     e1 <-
@@ -130,19 +130,19 @@ defaultRepo pool = do
                 "Interview"
                 Db.Interview
                 2
-                (Db.packagePk p1)
-                (Db.artistPk a1)
-                (Db.filePk f2)
+                p1.pk
+                a1.pk
+                f2.pk
                 Nothing
-    ch1 <- runS pool $ newChapter "Future Lovers" (Db.moviePk m1) 0 (Just $ Db.imagePk i4)
-    ch2 <- runS pool $ newChapter "Get Together" (Db.moviePk m1) 2 Nothing
+    ch1 <- runS pool $ newChapter "Future Lovers" m1.pk 0 (Just i4.pk)
+    ch2 <- runS pool $ newChapter "Get Together" m1.pk 2 Nothing
     p2 <-
         runS pool $
             newPackage
                 "Live in Europe"
                 (Just $ mkDate "2007-01-01")
-                (Db.artistPk a2)
-                (Just $ Db.imagePk i3)
+                a2.pk
+                (Just i3.pk)
                 Nothing
 
     m2 <-
@@ -150,9 +150,9 @@ defaultRepo pool = do
             newMovie
                 "Live in Europe"
                 Db.Concert
-                (Db.packagePk p1)
-                (Db.artistPk a2)
-                (Db.filePk f2)
+                p1.pk
+                a2.pk
+                f2.pk
                 Nothing
 
     e2 <-
@@ -161,11 +161,11 @@ defaultRepo pool = do
                 "Behind The Scenes"
                 Db.BehindTheScenes
                 1
-                (Db.packagePk p2)
-                (Db.artistPk a2)
-                (Db.filePk f2)
-                (Just $ Db.imagePk i6)
-    ch3 <- runS pool $ newChapter "Can't Take Me Home" (Db.moviePk m2) 0 (Just $ Db.imagePk i5)
-    return $ DefaultRepo $ Repo [a1, a2] [i, i1, i2, i3, i4, i5, i6] [f1] [p1, p2] [m1, m2] [ch1, ch2, ch3] [e1, e2]
+                p2.pk
+                a2.pk
+                f2.pk
+                (Just i6.pk)
+    ch3 <- runS pool $ newChapter "Can't Take Me Home" m2.pk 0 (Just i5.pk)
+    return $ DefaultRepo $ Repo [a1, a2] [i0, i1, i2, i3, i4, i5, i6] [f1] [p1, p2] [m1, m2] [ch1, ch2, ch3] [e1, e2]
   where
     mkDate = parseTimeOrError False defaultTimeLocale "%Y-%m-%d"

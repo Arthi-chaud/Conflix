@@ -25,14 +25,14 @@ import GHC.Generics
 import qualified Rel8
 
 data Movie = Movie
-    { movieId :: UUID
-    , movieName :: T.Text
+    { uuid :: UUID
+    , name :: T.Text
     , movieType :: MovieType
-    , movieRegisteredAt :: UTCTime
-    , movieThumbnail :: Includeable (Maybe Image)
-    , moviePackage :: Includeable Package
-    , movieArtist :: Includeable Artist
-    , movieFile :: Includeable File
+    , registeredAt :: UTCTime
+    , thumbnail :: Includeable (Maybe Image)
+    , package :: Includeable Package
+    , artist :: Includeable Artist
+    , file :: Includeable File
     }
     deriving (Generic)
 
@@ -49,17 +49,17 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieSortingKey ["name", "add_dat
 data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType} deriving (Eq, Show, Generic, ToSchema)
 
 instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Movie where
-    toModel (movie, movieThumbnail, moviePackage, movieArtist, movieFile) = Movie{..}
+    toModel (movie, thumbnail, package, artist, file) = Movie{..}
       where
-        Db.Movie{movieId, movieName, movieRegisteredAt} = movie
-        Rel8.Enum movieType = Db.movieType movie
+        Db.Movie{uuid, name, registeredAt} = movie
+        Rel8.Enum movieType = movie.movieType
 
 instance FromDbToModel (Db.Movie Db.Result) Movie where
     toModel movie = Movie{..}
       where
-        Db.Movie{movieId, movieName, movieRegisteredAt} = movie
+        Db.Movie{uuid, name, registeredAt} = movie
         Rel8.Enum movieType = Db.movieType movie
-        movieThumbnail = NotIncluded
-        moviePackage = NotIncluded
-        movieArtist = NotIncluded
-        movieFile = NotIncluded
+        thumbnail = NotIncluded
+        package = NotIncluded
+        artist = NotIncluded
+        file = NotIncluded

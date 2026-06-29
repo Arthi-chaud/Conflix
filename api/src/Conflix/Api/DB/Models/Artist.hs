@@ -10,11 +10,11 @@ import GHC.Generics
 import Rel8
 
 data Artist f = Artist
-    { artistPk :: Column f Int64
-    , artistId :: Column f UUID
-    , artistName :: Column f Text
-    , artistRegisteredAt :: Column f UTCTime
-    , artistImagePk :: Column f (Maybe Int64)
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , name :: Column f Text
+    , registeredAt :: Column f UTCTime
+    , imagePk :: Column f (Maybe Int64)
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -25,10 +25,10 @@ artistSchema =
         { name = QualifiedName "artists" Nothing
         , columns =
             Artist
-                { artistPk = "pk"
-                , artistId = "id"
-                , artistName = "name"
-                , artistRegisteredAt = "registered_at"
-                , artistImagePk = "image_pk"
+                { pk = "pk"
+                , uuid = "id"
+                , name = "name"
+                , registeredAt = "registered_at"
+                , imagePk = "image_pk"
                 }
         }

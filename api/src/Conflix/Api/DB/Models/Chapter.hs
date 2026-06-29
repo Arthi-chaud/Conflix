@@ -9,13 +9,13 @@ import GHC.Generics
 import Rel8
 
 data Chapter f = Chapter
-    { chapterPk :: Column f Int64
-    , chapterId :: Column f UUID
-    , chapterName :: Column f Text
-    , chapterThumbnailPk :: Column f (Maybe Int64)
-    , chapterStartTime :: Column f Int64
-    , chapterEndTime :: Column f Int64
-    , chapterMoviePk :: Column f Int64
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , name :: Column f Text
+    , thumbnailPk :: Column f (Maybe Int64)
+    , startTime :: Column f Int64
+    , endTime :: Column f Int64
+    , moviePk :: Column f Int64
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -26,12 +26,12 @@ chapterSchema =
         { name = QualifiedName "chapters" Nothing
         , columns =
             Chapter
-                { chapterPk = "pk"
-                , chapterId = "id"
-                , chapterName = "name"
-                , chapterThumbnailPk = "thumbnail_pk"
-                , chapterStartTime = "start_time"
-                , chapterEndTime = "end_time"
-                , chapterMoviePk = "movie_pk"
+                { pk = "pk"
+                , uuid = "id"
+                , name = "name"
+                , thumbnailPk = "thumbnail_pk"
+                , startTime = "start_time"
+                , endTime = "end_time"
+                , moviePk = "movie_pk"
                 }
         }

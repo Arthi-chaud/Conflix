@@ -2,7 +2,7 @@
 
 module Endpoints.ImageSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import qualified Conflix.Api.Db.Models
 import Conflix.Api.Models.Image (ImageType (..))
 import Conflix.Api.Models.ImageUpload (ImageUploadTarget (Artist))
 import Control.Monad.Reader
@@ -32,7 +32,7 @@ spec = withApp defaultRepo $ do
         describe "Get image" $ do
             it "Should return image info" $ do
                 image <- artist1Image <$> getState
-                res <- get ("/images/" <> UUID.toASCIIBytes (Db.imageId image))
+                res <- get ("/images/" <> UUID.toASCIIBytes image.uuid)
                 statusShouldBe200 res
                 decodeJSONResObject res >>= (`shouldBeImageModel` image)
 
@@ -42,7 +42,7 @@ spec = withApp defaultRepo $ do
 
         describe "Post Image" $ do
             it "Should save image and compute stats" $ do
-                aId <- Db.artistId . artist1 <$> getState
+                aId <- (.uuid) . artist1 <$> getState
                 res <- postImage aId Artist Avatar "artwork.jpeg"
                 statusShouldBe201 res
                 img <- decodeJSONResObject res

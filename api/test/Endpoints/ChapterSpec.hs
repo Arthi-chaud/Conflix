@@ -2,7 +2,7 @@
 
 module Endpoints.ChapterSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
 import qualified Data.UUID as UUID
 import Models
@@ -21,7 +21,7 @@ spec = withApp defaultRepo $ do
                 chapter <- artist1Movie1Chapter1 <$> getState
                 thumbnail <- artist1Movie1Chapter1Thumbnail <$> getState
                 artist <- artist1 <$> getState
-                res <- get ("/chapters/" <> UUID.toASCIIBytes (Db.chapterId chapter) <> "?with=artist,movie,thumbnail")
+                res <- get ("/chapters/" <> UUID.toASCIIBytes chapter.uuid <> "?with=artist,movie,thumbnail")
                 statusShouldBe200 res
                 item <- decodeJSONResObject res
                 item `shouldBeChapterModel` chapter
@@ -30,7 +30,7 @@ spec = withApp defaultRepo $ do
                 item .: "thumbnail" `shouldParseSpec` \thumbnailObj -> shouldBeImageModel thumbnailObj thumbnail
             it "With null thumbnail" $ do
                 chapter <- artist1Movie1Chapter2 <$> getState
-                res <- get ("/chapters/" <> UUID.toASCIIBytes (Db.chapterId chapter) <> "?with=thumbnail")
+                res <- get ("/chapters/" <> UUID.toASCIIBytes chapter.uuid <> "?with=thumbnail")
                 statusShouldBe200 res
                 item <- decodeJSONResObject res
                 item `shouldBeChapterModel` chapter
@@ -45,7 +45,7 @@ spec = withApp defaultRepo $ do
                 artist <- artist1 <$> getState
                 expected1 <- artist1Movie1Chapter1 <$> getState
                 expected2 <- artist1Movie1Chapter2 <$> getState
-                res <- get $ "/chapters?sort_by=start_time&artist=" <> UUID.toASCIIBytes (Db.artistId artist)
+                res <- get $ "/chapters?sort_by=start_time&artist=" <> UUID.toASCIIBytes artist.uuid
                 statusShouldBe200 res
                 items <- decodeJSONResArray res
                 liftSpec $ length items `shouldBe` 2
@@ -78,7 +78,7 @@ spec = withApp defaultRepo $ do
             it "First chapter" $ do
                 movie <- artist1Movie1 <$> getState
                 chapter <- artist1Movie1Chapter1 <$> getState
-                res <- get ("/chapters?take=1&movie=" <> UUID.toASCIIBytes (Db.movieId movie))
+                res <- get ("/chapters?take=1&movie=" <> UUID.toASCIIBytes movie.uuid)
                 statusShouldBe200 res
                 items <- decodeJSONResArray res
                 liftSpec $ length items `shouldBe` 1
@@ -88,7 +88,7 @@ spec = withApp defaultRepo $ do
             it "With null thumbnail" $ do
                 movie <- artist1Movie1 <$> getState
                 chapter <- artist1Movie1Chapter2 <$> getState
-                res <- get ("/chapters?skip=1&take=1&movie=" <> UUID.toASCIIBytes (Db.movieId movie))
+                res <- get ("/chapters?skip=1&take=1&movie=" <> UUID.toASCIIBytes movie.uuid)
                 items <- decodeJSONResArray res
                 statusShouldBe200 res
                 liftSpec $ length items `shouldBe` 1

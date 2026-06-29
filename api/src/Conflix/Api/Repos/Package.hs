@@ -17,7 +17,7 @@ getPackageById :: (MonadDb m) => UUID -> With Model.PackageInclude -> m (Maybe M
 getPackageById pid include = do
     mpackage <- withDb $ runMaybe $ select $ do
         package@(p, _, _, _) <- getPackages_ Nothing Nothing Nothing include
-        where_ (packageId p ==. lit pid)
+        where_ (p.uuid ==. lit pid)
         return package
     return $ packageToModel <$> mpackage
 
@@ -40,17 +40,17 @@ getPackages_ ::
 getPackages_ pfilter msort mpage include = do
     package <- paginate mpage $ sortWith msort $ do
         package <- each packageSchema
-        ifFilter Model.artist pfilter $ \artistId' -> do
-            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk (Db.packageArtistPk package)
+        ifFilter (.artist) pfilter $ \artistId' -> do
+            artistId <- (.uuid) <$> join_ artistSchema (.pk) package.artistPk
             where_ (lit artistId' ==. artistId)
         return package
-    poster <- includeImage package Model.PackagePoster Db.packagePosterPk
-    banner <- includeImage package Model.PackageBanner Db.packageBannerPk
+    poster <- includeImage package Model.PackagePoster (.posterPk)
+    banner <- includeImage package Model.PackageBanner (.bannerPk)
     artist <- includeArtist package
     return (package, poster, banner, artist)
   where
-    includeImage package flag getter = joinIncludeM flag include imageSchema Db.imagePk (getter package)
-    includeArtist = joinInclude Model.PackageArtist include artistSchema Db.artistPk . Db.packageArtistPk
+    includeImage package flag getter = joinIncludeM flag include imageSchema (.pk) (getter package)
+    includeArtist = joinInclude Model.PackageArtist include artistSchema (.pk) . (.artistPk)
 
 packageToModel :: (Db.Package Result, Maybe (Maybe (Image Result)), Maybe (Maybe (Image Result)), Maybe (Artist Result)) -> Model.Package
 packageToModel (p, mposter, mbanner, martist) =
@@ -64,7 +64,7 @@ packageToModel (p, mposter, mbanner, martist) =
 instance SortKey PackageSortingKey where
     type Table PackageSortingKey = Db.Package
     sort = \case
-        Sort PackageName o -> Db.packageName >$< toOrder o
-        Sort PackageAddDate o -> Db.packageRegisteredAt >$< toOrder o
-        Sort PackageReleaseDate o -> Db.packageReleaseDate >$< nullsLast (toOrder o)
-    defaultSort = Db.packagePk >$< asc
+        Sort PackageName o -> (.name) >$< toOrder o
+        Sort PackageAddDate o -> (.registeredAt) >$< toOrder o
+        Sort PackageReleaseDate o -> (.releaseDate) >$< nullsLast (toOrder o)
+    defaultSort = (.pk) >$< asc

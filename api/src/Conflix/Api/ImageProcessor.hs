@@ -26,24 +26,12 @@ import Codec.Picture (
 import Codec.Picture.Blurhash (encodeRGB8WithConfig)
 import Codec.Picture.Blurhash.Internal.Encode (EncodeConfig (EncodeConfig))
 import Codec.Picture.Extra (scaleBilinear)
-import Conflix.Api.Db.Models (
-    artistId,
-    artistImagePk,
-    artistSchema,
-    extraId,
-    extraSchema,
-    extraThumbnailPk,
-    movieId,
-    movieSchema,
-    movieThumbnailPk,
-    packageBannerPk,
-    packageId,
-    packagePosterPk,
-    packageSchema,
- )
-import qualified Conflix.Api.Db.Models as Db
-import Conflix.Api.Models.Image (Blurhash, Image (imageAspectRatio, imageBlurhash, imageColors), ImageColor, ImageType (..), toImageColor, unsafeToBlurhash)
+import Conflix.Api.Db.Models
+import qualified Conflix.Api.Db.Models.Extra as DbExtra
+import qualified Conflix.Api.Db.Models.Movie as DbMovie
+import Conflix.Api.Models.Image as Model
 import Conflix.Api.Models.ImageUpload
+import qualified Conflix.Api.Models.ImageUpload as ImageTarget
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Repos.Common (isResourceId, update)
 import Conflix.Api.Repos.Image
@@ -63,7 +51,7 @@ import Rel8 (lit, nullify)
 data ImageProcessor = MkImageProcessor
     { threadId :: ThreadId
     , processChan :: Chan ImageUpload
-    , outputChan :: Chan (Either ImageProcessorError Image)
+    , outputChan :: Chan (Either ImageProcessorError Model.Image)
     }
 
 withImageProcessor :: RunLogger () -> Pool -> FilePath -> (ImageProcessor -> IO ()) -> IO ()
@@ -91,7 +79,7 @@ data ImageProcessorEnv = IPEnv
     { dbPool :: Pool
     , imgDir :: FilePath
     , inChan :: Chan ImageUpload
-    , outChan :: Chan (Either ImageProcessorError Image)
+    , outChan :: Chan (Either ImageProcessorError Model.Image)
     , runLog :: RunLogger ()
     }
 
@@ -100,10 +88,10 @@ processImage IPEnv{..} = do
     runLog $ logTrace_ "Start decoding image"
     ImageUpload{..} <- readChan inChan
     exists <- withDb_ $ case resourceType of
-        Artist -> isResourceId artistSchema artistId resourceId
-        Movie -> isResourceId movieSchema movieId resourceId
-        Extra -> isResourceId extraSchema extraId resourceId
-        Package -> isResourceId packageSchema packageId resourceId
+        ImageTarget.Artist -> isResourceId artistSchema (.uuid) resourceId
+        ImageTarget.Movie -> isResourceId movieSchema (.uuid) resourceId
+        ImageTarget.Extra -> isResourceId extraSchema (.uuid) resourceId
+        ImageTarget.Package -> isResourceId packageSchema (.uuid) resourceId
     if not exists
         then do
             runLog $
@@ -124,28 +112,26 @@ processImage IPEnv{..} = do
                 runLog $ logTrace_ "Image decoded"
                 img <- withDb_ (newImage imageType)
                 let destDir = imgDir
-                let imgId = Db.imageId img
-                    imgPk = Db.imagePk img
-                    imgModel = toModel img
-                    out = imagePath destDir imgId Original
+                let imgModel = toModel img
+                    out = imagePath destDir img.uuid Original
                 eitherImg <- try @SomeException $ do
-                    createImageDir destDir imgId
+                    createImageDir destDir img.uuid
                     saveJpgImage 100 out dynimg
                 case eitherImg of
                     Left err -> do
                         runLog $ logTrace "Failed to persist image" $ object ["error" .= show err]
                         replyErr (OtherError $ show err)
-                        withDb_ (deleteImage imgId)
+                        withDb_ (deleteImage img.uuid)
                     Right _ -> do
                         runLog $ logTrace_ "Image persisted on the disk"
-                        let imgPkRel = nullify $ lit imgPk
+                        let imgPkRel = nullify $ lit img.pk
                         withDb_ $ case (resourceType, imageType) of
-                            (Artist, _) -> update artistSchema artistId (\a -> a{artistImagePk = imgPkRel}) resourceId
-                            (Extra, _) -> update extraSchema extraId (\e -> e{extraThumbnailPk = imgPkRel}) resourceId
-                            (Movie, _) -> update movieSchema movieId (\e -> e{movieThumbnailPk = imgPkRel}) resourceId
-                            (Package, Banner) -> update packageSchema packageId (\a -> a{packageBannerPk = imgPkRel}) resourceId
-                            (Package, Poster) -> update packageSchema packageId (\a -> a{packagePosterPk = imgPkRel}) resourceId
-                            (Package, _) -> pure () -- dead code
+                            (ImageTarget.Artist, _) -> update artistSchema (.uuid) (\a -> a{imagePk = imgPkRel}) resourceId
+                            (ImageTarget.Extra, _) -> update extraSchema (.uuid) (\e -> e{DbExtra.thumbnailPk = imgPkRel}) resourceId
+                            (ImageTarget.Movie, _) -> update movieSchema (.uuid) (\m -> m{DbMovie.thumbnailPk = imgPkRel}) resourceId
+                            (ImageTarget.Package, Banner) -> update packageSchema (.uuid) (\a -> a{bannerPk = imgPkRel}) resourceId
+                            (ImageTarget.Package, Poster) -> update packageSchema (.uuid) (\a -> a{posterPk = imgPkRel}) resourceId
+                            (ImageTarget.Package, _) -> pure () -- dead code
                         replySuccess imgModel
                         let img' = computeStats imgModel dynimg
                         void $ withDb_ (updateImage img')
@@ -157,12 +143,12 @@ processImage IPEnv{..} = do
     replySuccess e = reply $ Right e
     replyErr e = reply $ Left e
 
-computeStats :: Image -> DynamicImage -> Image
+computeStats :: Model.Image -> DynamicImage -> Model.Image
 computeStats img dynimg =
     img
-        { imageBlurhash = blurhash
-        , imageColors = Just palette
-        , imageAspectRatio = Just aspectRatio
+        { Model.blurhash = blurhash
+        , Model.colors = Just palette
+        , Model.aspectRatio = Just aspectRatio
         }
   where
     aspectRatio :: Double =
@@ -175,7 +161,9 @@ computeStats img dynimg =
          in [rgb8ToImageColor (pixelAt paltt x 0) | x <- [0 .. imageWidth paltt - 1]]
 
 rgb8ToImageColor :: PixelRGB8 -> ImageColor
-rgb8ToImageColor (PixelRGB8 r g b) = toImageColor ((fromIntegral r `shiftL` 16 .|. fromIntegral g `shiftL` 8 .|. fromIntegral b) :: Word32)
+rgb8ToImageColor (PixelRGB8 r g b) =
+    toImageColor
+        ((fromIntegral r `shiftL` 16 .|. fromIntegral g `shiftL` 8 .|. fromIntegral b) :: Word32)
 
 computeBlurhash :: DynamicImage -> Double -> Maybe Blurhash
 computeBlurhash dImg ratio = case encodeRGB8WithConfig config scaledDown of

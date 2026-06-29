@@ -18,7 +18,7 @@ getArtistById :: (MonadDb m) => UUID -> With Model.ArtistInclude -> m (Maybe Mod
 getArtistById aid include = do
     martist <- withDb $ runMaybe $ select $ do
         artist@(a, _) <- getArtists_ Nothing Nothing include
-        where_ (artistId a ==. lit aid)
+        where_ (a.uuid ==. lit aid)
         return artist
     return $ toModelF martist $ second (fmap toModelMaybe . I.fromMaybe)
 
@@ -34,12 +34,12 @@ getArtists_ ::
     Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)))
 getArtists_ msort mpage include = do
     artist <- paginate mpage $ sortWith msort $ each artistSchema
-    mimage <- joinIncludeM Model.ArtistImage include imageSchema Db.imagePk (Db.artistImagePk artist)
+    mimage <- joinIncludeM Model.ArtistImage include imageSchema (.pk) artist.imagePk
     return (artist, mimage)
 
 instance SortKey ArtistSortingKey where
     type Table ArtistSortingKey = Db.Artist
     sort = \case
-        Sort ArtistName o -> Db.artistName >$< toOrder o
-        Sort ArtistAddDate o -> Db.artistRegisteredAt >$< toOrder o
-    defaultSort = Db.artistPk >$< asc
+        Sort ArtistName o -> (.name) >$< toOrder o
+        Sort ArtistAddDate o -> (.registeredAt) >$< toOrder o
+    defaultSort = (.pk) >$< asc

@@ -10,14 +10,14 @@ import GHC.Generics
 import Rel8
 
 data Package f = Package
-    { packagePk :: Column f Int64
-    , packageId :: Column f UUID
-    , packageName :: Column f Text
-    , packageRegisteredAt :: Column f UTCTime
-    , packageReleaseDate :: Column f (Maybe UTCTime)
-    , packageArtistPk :: Column f Int64
-    , packagePosterPk :: Column f (Maybe Int64)
-    , packageBannerPk :: Column f (Maybe Int64)
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , name :: Column f Text
+    , registeredAt :: Column f UTCTime
+    , releaseDate :: Column f (Maybe UTCTime)
+    , artistPk :: Column f Int64
+    , posterPk :: Column f (Maybe Int64)
+    , bannerPk :: Column f (Maybe Int64)
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -28,13 +28,13 @@ packageSchema =
         { name = QualifiedName "packages" Nothing
         , columns =
             Package
-                { packagePk = "pk"
-                , packageId = "id"
-                , packageName = "name"
-                , packageRegisteredAt = "registered_at"
-                , packageReleaseDate = "release_date"
-                , packageArtistPk = "artist_pk"
-                , packagePosterPk = "poster_pk"
-                , packageBannerPk = "banner_pk"
+                { pk = "pk"
+                , uuid = "id"
+                , name = "name"
+                , registeredAt = "registered_at"
+                , releaseDate = "release_date"
+                , artistPk = "artist_pk"
+                , posterPk = "poster_pk"
+                , bannerPk = "banner_pk"
                 }
         }

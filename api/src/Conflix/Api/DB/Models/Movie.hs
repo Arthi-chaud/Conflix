@@ -15,15 +15,15 @@ data MovieType = Concert | Documentary | RealMovie | OtherMovieType deriving (Eq
 makeDBEnum ''MovieType "movie_type" ["concert", "documentary", "movie", "other"]
 
 data Movie f = Movie
-    { moviePk :: Column f Int64
-    , movieId :: Column f UUID
-    , movieName :: Column f Text
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , name :: Column f Text
     , movieType :: Column f (Rel8.Enum MovieType)
-    , movieRegisteredAt :: Column f UTCTime
-    , movieThumbnailPk :: Column f (Maybe Int64)
-    , moviePackagePk :: Column f Int64
-    , movieArtistPk :: Column f Int64
-    , movieFilePk :: Column f Int64
+    , registeredAt :: Column f UTCTime
+    , thumbnailPk :: Column f (Maybe Int64)
+    , packagePk :: Column f Int64
+    , artistPk :: Column f Int64
+    , filePk :: Column f Int64
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -34,14 +34,14 @@ movieSchema =
         { name = QualifiedName "movies" Nothing
         , columns =
             Movie
-                { moviePk = "pk"
-                , movieId = "id"
-                , movieName = "name"
+                { pk = "pk"
+                , uuid = "id"
+                , name = "name"
                 , movieType = "type"
-                , movieRegisteredAt = "registered_at"
-                , movieThumbnailPk = "thumbnail_pk"
-                , movieArtistPk = "artist_pk"
-                , moviePackagePk = "package_pk"
-                , movieFilePk = "file_pk"
+                , registeredAt = "registered_at"
+                , thumbnailPk = "thumbnail_pk"
+                , artistPk = "artist_pk"
+                , packagePk = "package_pk"
+                , filePk = "file_pk"
                 }
         }

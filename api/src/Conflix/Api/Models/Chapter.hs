@@ -10,19 +10,19 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Movie
 import Data.Int
-import Data.Swagger
+import Data.Swagger (ToSchema)
 import qualified Data.Text as T
 import Data.UUID
 import GHC.Generics
 
 data Chapter = Chapter
-    { chapterId :: UUID
-    , chapterName :: T.Text
-    , chapterStartTime :: Int64
-    , chapterEndTime :: Int64
-    , chapterMovie :: Includeable Movie
-    , chapterThumbnail :: Includeable (Maybe Image)
-    , chapterArtist :: Includeable Artist
+    { uuid :: UUID
+    , name :: T.Text
+    , startTime :: Int64
+    , endTime :: Int64
+    , movie :: Includeable Movie
+    , thumbnail :: Includeable (Maybe Image)
+    , artist :: Includeable Artist
     }
     deriving stock (Generic)
 
@@ -37,4 +37,4 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''ChapterSortingKey ["name", "start
 data ChapterFilter = Filter {movie :: Maybe UUID, artist :: Maybe UUID} deriving (Eq, Show, Generic, ToSchema)
 
 instance FromDbToModel (Db.Chapter Db.Result, Includeable (Maybe Image), Includeable Movie, Includeable Artist) Chapter where
-    toModel (Db.Chapter{..}, chapterThumbnail, chapterMovie, chapterArtist) = Chapter{..}
+    toModel (Db.Chapter{..}, thumbnail, movie, artist) = Chapter{..}

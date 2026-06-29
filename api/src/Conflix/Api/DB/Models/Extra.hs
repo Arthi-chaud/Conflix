@@ -35,16 +35,16 @@ makeDBEnum
     ]
 
 data Extra f = Extra
-    { extraPk :: Column f Int64
-    , extraId :: Column f UUID
-    , extraName :: Column f Text
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , name :: Column f Text
     , extraType :: Column f (Rel8.Enum ExtraType)
-    , extraIndex :: Column f Int16
-    , extraRegisteredAt :: Column f UTCTime
-    , extraThumbnailPk :: Column f (Maybe Int64)
-    , extraPackagePk :: Column f Int64
-    , extraArtistPk :: Column f Int64
-    , extraFilePk :: Column f Int64
+    , index :: Column f Int16
+    , registeredAt :: Column f UTCTime
+    , thumbnailPk :: Column f (Maybe Int64)
+    , packagePk :: Column f Int64
+    , artistPk :: Column f Int64
+    , filePk :: Column f Int64
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -55,15 +55,15 @@ extraSchema =
         { name = QualifiedName "extras" Nothing
         , columns =
             Extra
-                { extraPk = "pk"
-                , extraId = "id"
-                , extraName = "name"
+                { pk = "pk"
+                , uuid = "id"
+                , name = "name"
                 , extraType = "type"
-                , extraIndex = "index"
-                , extraRegisteredAt = "registered_at"
-                , extraThumbnailPk = "thumbnail_pk"
-                , extraPackagePk = "package_pk"
-                , extraArtistPk = "artist_pk"
-                , extraFilePk = "file_pk"
+                , index = "index"
+                , registeredAt = "registered_at"
+                , thumbnailPk = "thumbnail_pk"
+                , packagePk = "package_pk"
+                , artistPk = "artist_pk"
+                , filePk = "file_pk"
                 }
         }

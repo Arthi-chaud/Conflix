@@ -2,7 +2,7 @@
 
 module Endpoints.FileSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Db.Models
 import qualified Data.UUID as UUID
 import Models
 import Seed.Default
@@ -16,7 +16,7 @@ spec = withApp defaultRepo $ do
     describe "File" $ do
         it "Should return file info" $ do
             file <- file1 <$> getState
-            res <- get ("/files/" <> UUID.toASCIIBytes (Db.fileId file))
+            res <- get ("/files/" <> UUID.toASCIIBytes file.uuid)
             statusShouldBe200 res
             decodeJSONResObject res >>= (`shouldBeFileModel` file)
 

@@ -2,7 +2,7 @@
 
 module Endpoints.ExtraSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
 import qualified Data.UUID as UUID
 import Models
@@ -20,7 +20,7 @@ spec = withApp defaultRepo $ do
                 extra <- artist1Package1Extra <$> getState
                 package <- artist1Package1 <$> getState
                 artist <- artist1 <$> getState
-                res <- get ("/extras/" <> UUID.toASCIIBytes (Db.extraId extra) <> "?with=artist,package,thumbnail")
+                res <- get ("/extras/" <> UUID.toASCIIBytes extra.uuid <> "?with=artist,package,thumbnail")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeExtraModel` extra
@@ -31,7 +31,7 @@ spec = withApp defaultRepo $ do
             it "With thumbnail" $ do
                 extra <- artist2Package1Extra <$> getState
                 thumbnail <- artist2ExtraThumbnail <$> getState
-                res <- get ("/extras/" <> UUID.toASCIIBytes (Db.extraId extra) <> "?with=thumbnail")
+                res <- get ("/extras/" <> UUID.toASCIIBytes extra.uuid <> "?with=thumbnail")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeExtraModel` extra
@@ -48,7 +48,7 @@ spec = withApp defaultRepo $ do
                 it "By Artist" $ do
                     artist <- artist1 <$> getState
                     expected <- artist1Package1Extra <$> getState
-                    res <- get $ "/extras?artist=" <> UUID.toASCIIBytes (Db.artistId artist)
+                    res <- get $ "/extras?artist=" <> UUID.toASCIIBytes artist.uuid
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
                     liftSpec $ length items `shouldBe` 1
@@ -57,7 +57,7 @@ spec = withApp defaultRepo $ do
                 it "By Package" $ do
                     package <- artist2Package1 <$> getState
                     expected <- artist2Package1Extra <$> getState
-                    res <- get $ "/extras?package=" <> UUID.toASCIIBytes (Db.packageId package)
+                    res <- get $ "/extras?package=" <> UUID.toASCIIBytes package.uuid
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
                     liftSpec $ length items `shouldBe` 1

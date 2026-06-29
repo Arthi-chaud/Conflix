@@ -1,6 +1,6 @@
 module Conflix.Api.Repos.Image (getImageById, newImage, deleteImage, updateImage) where
 
-import Conflix.Api.Db.Models.Image (imageId, imageSchema)
+import Conflix.Api.Db.Models.Image (imageSchema)
 import qualified Conflix.Api.Db.Models.Image as Db
 import Conflix.Api.Models.Image (Image, ImageType)
 import qualified Conflix.Api.Models.Image as Model
@@ -13,7 +13,7 @@ getImageById :: (MonadDb m) => UUID -> m (Maybe Image)
 getImageById uuid = do
     mimage <- withDb $ runMaybe $ select $ do
         image <- each Db.imageSchema
-        where_ (Db.imageId image ==. lit uuid)
+        where_ (image.uuid ==. lit uuid)
         return image
     return $ toModel <$> mimage
 
@@ -49,11 +49,11 @@ updateImage image =
                         , from = pure ()
                         , set = \_ row ->
                             row
-                                { Db.imageBlurhash = maybe Rel8.null (Rel8.nullify . lit . Model.toText) $ Model.imageBlurhash image
-                                , Db.imageColors = maybe Rel8.null (Rel8.nullify . lit . fmap (fromIntegral . Model.toWord32)) $ Model.imageColors image
-                                , Db.imageAspectRatio = maybe Rel8.null (Rel8.nullify . lit) $ Model.imageAspectRatio image
+                                { Db.blurhash = maybe Rel8.null (Rel8.nullify . lit . Model.toText) image.blurhash
+                                , Db.colors = maybe Rel8.null (Rel8.nullify . lit . fmap (fromIntegral . Model.toWord32)) image.colors
+                                , Db.aspectRatio = maybe Rel8.null (Rel8.nullify . lit) image.aspectRatio
                                 }
-                        , updateWhere = \_ img -> imageId img ==. lit (Model.imageId image)
+                        , updateWhere = \_ img -> img.uuid ==. lit image.uuid
                         , returning = Returning id
                         }
 
@@ -62,4 +62,4 @@ deleteImage uuid =
     withDb $
         run_ $
             delete $
-                Delete imageSchema (pure ()) (\_ img -> imageId img ==. lit uuid) NoReturning
+                Delete imageSchema (pure ()) (\_ img -> img.uuid ==. lit uuid) NoReturning

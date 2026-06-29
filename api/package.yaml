@@ -39,11 +39,13 @@ default-extensions:
   - DeriveAnyClass
   - DeriveGeneric
   - DerivingStrategies
+  - DuplicateRecordFields
   - FlexibleInstances
   - FlexibleContexts
   - LambdaCase
   - MultiParamTypeClasses
   - NamedFieldPuns
+  - OverloadedRecordDot
   - RankNTypes
   - RecordWildCards
   - StandaloneDeriving

@@ -11,12 +11,12 @@ import GHC.Generics
 import Rel8
 
 data File f = File
-    { filePk :: Column f Int64
-    , fileId :: Column f UUID
-    , filePath :: Column f Text
-    , fileQuality :: Column f (Rel8.Enum VideoQuality)
-    , fileDuration :: Column f Int64
-    , fileRegisteredAt :: Column f UTCTime
+    { pk :: Column f Int64
+    , uuid :: Column f UUID
+    , path :: Column f Text
+    , quality :: Column f (Rel8.Enum VideoQuality)
+    , duration :: Column f Int64
+    , registeredAt :: Column f UTCTime
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -27,11 +27,11 @@ fileSchema =
         { name = QualifiedName "files" Nothing
         , columns =
             File
-                { filePk = "pk"
-                , fileId = "id"
-                , filePath = "path"
-                , fileQuality = "quality"
-                , fileDuration = "duration"
-                , fileRegisteredAt = "registered_at"
+                { pk = "pk"
+                , uuid = "id"
+                , path = "path"
+                , quality = "quality"
+                , duration = "duration"
+                , registeredAt = "registered_at"
                 }
         }

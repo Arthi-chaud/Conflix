@@ -2,7 +2,7 @@
 
 module Endpoints.MovieSpec (spec) where
 
-import qualified Conflix.Api.Db.Models as Db
+import qualified Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
 import qualified Data.UUID as UUID
 import Models
@@ -20,7 +20,7 @@ spec = withApp defaultRepo $ do
                 movie <- artist1Movie1 <$> getState
                 package <- artist1Package1 <$> getState
                 artist <- artist1 <$> getState
-                res <- get ("/movies/" <> UUID.toASCIIBytes (Db.movieId movie) <> "?with=artist,package,thumbnail")
+                res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid <> "?with=artist,package,thumbnail")
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeMovieModel` movie
@@ -30,7 +30,7 @@ spec = withApp defaultRepo $ do
 
             it "Without relations" $ do
                 movie <- artist2Movie1 <$> getState
-                res <- get ("/movies/" <> UUID.toASCIIBytes (Db.movieId movie))
+                res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid)
                 statusShouldBe200 res
                 body <- decodeJSONResObject res
                 body `shouldBeMovieModel` movie
@@ -47,7 +47,7 @@ spec = withApp defaultRepo $ do
                 it "By Artist" $ do
                     artist <- artist1 <$> getState
                     expected <- artist1Movie1 <$> getState
-                    res <- get $ "/movies?artist=" <> UUID.toASCIIBytes (Db.artistId artist)
+                    res <- get $ "/movies?artist=" <> UUID.toASCIIBytes artist.uuid
                     statusShouldBe200 res
                     items <- decodeJSONResArray res
                     liftSpec $ length items `shouldBe` 1

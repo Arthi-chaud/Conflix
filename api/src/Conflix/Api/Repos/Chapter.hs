@@ -16,8 +16,8 @@ import Rel8
 getChapterById :: (MonadDb m) => UUID -> With ChapterInclude -> m (Maybe Model.Chapter)
 getChapterById cid include = do
     mchapter <- withDb $ runMaybe $ select $ do
-        chapter@(m, _, _, _) <- getChapters_ Nothing Nothing Nothing include
-        where_ (Db.chapterId m ==. lit cid)
+        chapter@(c, _, _, _) <- getChapters_ Nothing Nothing Nothing include
+        where_ (c.uuid ==. lit cid)
         return chapter
     return $ chapterToModel <$> mchapter
 
@@ -40,22 +40,22 @@ getChapters_ ::
 getChapters_ cfilter msort mpage include = do
     chapter <- paginate mpage $ sortWith msort $ do
         chapter <- each chapterSchema
-        ifFilter Model.movie cfilter $ \movieId' -> do
-            movieId <- Db.movieId <$> joinMovie chapter
+        ifFilter (.movie) cfilter $ \movieId' -> do
+            movieId <- (.uuid) <$> joinMovie chapter
             where_ (lit movieId' ==. movieId)
-        ifFilter Model.artist cfilter $ \artistId' -> do
-            artistPk <- Db.movieArtistPk <$> joinMovie chapter
-            artistId <- Db.artistId <$> join_ artistSchema Db.artistPk artistPk
+        ifFilter (.artist) cfilter $ \artistId' -> do
+            artistPk <- (.artistPk) <$> joinMovie chapter
+            artistId <- (.uuid) <$> join_ artistSchema (.pk) artistPk
             where_ (lit artistId' ==. artistId)
         return chapter
-    thumbnail <- joinIncludeM ChapterThumbnail include imageSchema Db.imagePk (Db.chapterThumbnailPk chapter)
-    movie <- joinInclude ChapterMovie include movieSchema Db.moviePk (Db.chapterMoviePk chapter)
+    thumbnail <- joinIncludeM ChapterThumbnail include imageSchema (.pk) chapter.thumbnailPk
+    movie <- joinInclude ChapterMovie include movieSchema (.pk) chapter.moviePk
     artist <- ifWith ChapterArtist include $ do
-        artistPk <- Db.movieArtistPk <$> joinMovie chapter
-        join_ artistSchema Db.artistPk artistPk
+        artistPk <- (.artistPk) <$> joinMovie chapter
+        join_ artistSchema (.pk) artistPk
     return (chapter, thumbnail, movie, artist)
   where
-    joinMovie chapter = join_ movieSchema Db.moviePk (Db.chapterMoviePk chapter)
+    joinMovie chapter = join_ movieSchema (.pk) chapter.moviePk
 
 chapterToModel :: (Db.Chapter Result, Maybe (Maybe (Image Result)), Maybe (Movie Result), Maybe (Artist Result)) -> Model.Chapter
 chapterToModel (p, mthumbnail, mmovie, martist) =
@@ -68,7 +68,7 @@ chapterToModel (p, mthumbnail, mmovie, martist) =
 
 instance SortKey ChapterSortingKey where
     type Table ChapterSortingKey = Db.Chapter
-    defaultSort = Db.chapterPk >$< asc
+    defaultSort = (.pk) >$< asc
     sort = \case
-        Sort ChapterName o -> Db.chapterName >$< toOrder o
-        Sort ChapterStartTime o -> Db.chapterStartTime >$< toOrder o
+        Sort ChapterName o -> (.name) >$< toOrder o
+        Sort ChapterStartTime o -> (.startTime) >$< toOrder o
