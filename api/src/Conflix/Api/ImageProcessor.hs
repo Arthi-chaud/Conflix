@@ -1,3 +1,4 @@
+{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module Conflix.Api.ImageProcessor (
@@ -47,10 +48,10 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Repos.Common (isResourceId, update)
 import Conflix.Api.Repos.Image
 import Conflix.Common.Image
+import Conflix.Common.Logger
 import Control.Concurrent
 import Control.Exception
 import Control.Monad
-import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Data.Bits
 import Data.ByteString (toStrict)
@@ -65,75 +66,94 @@ data ImageProcessor = MkImageProcessor
     , outputChan :: Chan (Either ImageProcessorError Image)
     }
 
-withImageProcessor :: Pool -> FilePath -> (ImageProcessor -> IO ()) -> IO ()
-withImageProcessor pool imgDir action = do
-    imgProc <- newImageProcessor pool imgDir
+withImageProcessor :: RunLogger () -> Pool -> FilePath -> (ImageProcessor -> IO ()) -> IO ()
+withImageProcessor runLog pool imgDir action = do
+    imgProc <- newImageProcessor runLog pool imgDir
     finally (action imgProc) $ killImageProcessor imgProc
 
-newImageProcessor :: Pool -> FilePath -> IO ImageProcessor
-newImageProcessor pool imgDir = do
+newImageProcessor :: RunLogger () -> Pool -> FilePath -> IO ImageProcessor
+newImageProcessor runLog pool imgDir = do
     inChan <- newChan
     outChan <- newChan
-    threadId <- forkIO $ runReaderT processImage (IPEnv pool imgDir inChan outChan)
+    let go = processImage (IPEnv pool imgDir inChan outChan runLog) `finally` go
+    threadId <- forkIO go
     return $ MkImageProcessor threadId inChan outChan
 
 killImageProcessor :: ImageProcessor -> IO ()
 killImageProcessor (MkImageProcessor tId _ _) = killThread tId
 
-data ImageProcessorError = ResourceNotFound ImageUploadTarget | ImageDecodingError String | OtherError String
+data ImageProcessorError
+    = ResourceNotFound ImageUploadTarget
+    | ImageDecodingError String
+    | OtherError String
 
 data ImageProcessorEnv = IPEnv
     { dbPool :: Pool
     , imgDir :: FilePath
     , inChan :: Chan ImageUpload
     , outChan :: Chan (Either ImageProcessorError Image)
+    , runLog :: RunLogger ()
     }
 
-processImage :: ReaderT ImageProcessorEnv IO ()
-processImage = do
-    ImageUpload{..} <- (liftIO . readChan) =<< asks inChan
+processImage :: ImageProcessorEnv -> IO ()
+processImage IPEnv{..} = do
+    runLog $ logTrace_ "Start decoding image"
+    ImageUpload{..} <- readChan inChan
     exists <- withDb_ $ case resourceType of
         Artist -> isResourceId artistSchema artistId resourceId
         Movie -> isResourceId movieSchema movieId resourceId
         Extra -> isResourceId extraSchema extraId resourceId
         Package -> isResourceId packageSchema packageId resourceId
-    unless exists $ do
-        replyErr (ResourceNotFound resourceType) >> processImage
-    -- TODO: Remove image if it exists
-    case decodeJpeg (toStrict image) of
-        Left err -> replyErr (ImageDecodingError err) >> processImage
-        Right dynimg -> do
-            img <- withDb_ (newImage imageType)
-            destDir <- asks imgDir
-            let imgId = Db.imageId img
-                imgPk = Db.imagePk img
-                imgModel = toModel img
-                out = imagePath destDir imgId Original
-            eitherImg <- liftIO $ try @SomeException $ do
-                createImageDir destDir imgId
-                saveJpgImage 100 out dynimg
-            case eitherImg of
-                Left err -> do
-                    replyErr (OtherError $ show err)
-                    withDb_ (deleteImage imgId)
-                    processImage
-                Right _ -> do
-                    let imgPkRel = nullify $ lit imgPk
-                    withDb_ $ case (resourceType, imageType) of
-                        (Artist, _) -> update artistSchema artistId (\a -> a{artistImagePk = imgPkRel}) resourceId
-                        (Extra, _) -> update extraSchema extraId (\e -> e{extraThumbnailPk = imgPkRel}) resourceId
-                        (Movie, _) -> update movieSchema movieId (\e -> e{movieThumbnailPk = imgPkRel}) resourceId
-                        (Package, Banner) -> update packageSchema packageId (\a -> a{packageBannerPk = imgPkRel}) resourceId
-                        (Package, Poster) -> update packageSchema packageId (\a -> a{packagePosterPk = imgPkRel}) resourceId
-                        (Package, _) -> pure () -- dead code
-                    replySuccess imgModel
-                    let img' = computeStats imgModel dynimg
-                    void $ withDb_ (updateImage img')
-                    processImage
+    if not exists
+        then do
+            runLog $
+                logAttention
+                    "Could not find resource to link image to"
+                    ( object
+                        [ "resource_id" .= resourceId
+                        , "resource_type" .= show resourceType
+                        ]
+                    )
+            replyErr (ResourceNotFound resourceType)
+        else case decodeJpeg (toStrict image) of
+            -- TODO: Remove previous image if any
+            Left err -> do
+                runLog $ logAttention "Failed to decode image" $ object ["error" .= err]
+                replyErr (ImageDecodingError err)
+            Right dynimg -> do
+                runLog $ logTrace_ "Image decoded"
+                img <- withDb_ (newImage imageType)
+                let destDir = imgDir
+                let imgId = Db.imageId img
+                    imgPk = Db.imagePk img
+                    imgModel = toModel img
+                    out = imagePath destDir imgId Original
+                eitherImg <- try @SomeException $ do
+                    createImageDir destDir imgId
+                    saveJpgImage 100 out dynimg
+                case eitherImg of
+                    Left err -> do
+                        runLog $ logTrace "Failed to persist image" $ object ["error" .= show err]
+                        replyErr (OtherError $ show err)
+                        withDb_ (deleteImage imgId)
+                    Right _ -> do
+                        runLog $ logTrace_ "Image persisted on the disk"
+                        let imgPkRel = nullify $ lit imgPk
+                        withDb_ $ case (resourceType, imageType) of
+                            (Artist, _) -> update artistSchema artistId (\a -> a{artistImagePk = imgPkRel}) resourceId
+                            (Extra, _) -> update extraSchema extraId (\e -> e{extraThumbnailPk = imgPkRel}) resourceId
+                            (Movie, _) -> update movieSchema movieId (\e -> e{movieThumbnailPk = imgPkRel}) resourceId
+                            (Package, Banner) -> update packageSchema packageId (\a -> a{packageBannerPk = imgPkRel}) resourceId
+                            (Package, Poster) -> update packageSchema packageId (\a -> a{packagePosterPk = imgPkRel}) resourceId
+                            (Package, _) -> pure () -- dead code
+                        replySuccess imgModel
+                        let img' = computeStats imgModel dynimg
+                        void $ withDb_ (updateImage img')
+                        runLog $ logTrace_ "Image attached to resource"
   where
-    withDb_ action = ReaderT $ \env ->
-        runReaderT action (dbPool env) `onException` runReaderT processImage env
-    reply e = asks outChan >>= \o -> liftIO $ writeChan o e
+    withDb_ :: ReaderT Pool m a -> m a
+    withDb_ action = runReaderT action dbPool
+    reply = writeChan outChan
     replySuccess e = reply $ Right e
     replyErr e = reply $ Left e
 
