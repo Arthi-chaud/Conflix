@@ -40,3 +40,33 @@ jobs:
         with:
           path: '["api/app", "api/src", "common/src"]'
           fail-on: warning
+
+  Test:
+    runs-on: ubuntu-latest
+    needs: ["Build"]
+    env:
+      POSTGRES_USER: conflix
+      POSTGRES_PASSWORD: conflix_secret
+      POSTGRES_DB: conflix_dev
+      POSTGRES_HOST: localhost
+      IMG_DIR: ./test/data/img/
+    services:
+      postgres:
+        image: postgres:alpine3.22
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: ${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ env.POSTGRES_DB }}
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup GHC
+        uses: ./.github/actions/cache
+      - name: Run tests
+        run: stack test
