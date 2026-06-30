@@ -12,43 +12,43 @@ runs:
     - name: Install libs
       shell: sh
       run: sudo apt install --update liblzma-dev libpq-dev
-    - name: Cache Stack
-      uses: actions/cache@v4
-      with:
-        path: ~/.stack
-        key: ${{ runner.os }}-stack-${{ inputs.ghc-version }}
-        restore-keys: ${{ runner.os }}-stack-${{ inputs.ghc-version }}
-    #TODO: Cache GHC
-    - name: Set up GHC ${{ inputs.ghc-version }}
-      uses: haskell-actions/setup@v2
-      id: setup
-      with:
-        ghc-version: "${{ inputs.ghc-version }}"
-        cabal-version: "3.16.0.0"
-        stack-version: "latest"
-        enable-stack: true
-        stack-setup-ghc: true
-    - shell: sh
+    - name: Update Stack index
+      shell: sh
       run: stack update
+
+    - name: Cache GHC
+      uses: actions/cache@v4
+      id: ghc
+      env:
+        key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}
+      with:
+        path: ~/.stack/programs/*/ghc-*
+        key: ${{ env.key }}
+        restore-keys: ${{ env.key }}
+    - name: Install GHC using Stack
+      shell: sh
+      if: steps.ghc.outputs.cache-hit != 'true'
+      run: stack setup --install-ghc
+
     - name: Get list of dependencies
       shell: sh
       run: stack ls dependencies > deps.txt
+
     - name: Restore cached dependencies
-      uses: actions/cache/restore@v4
-      id: cache
+      uses: actions/cache@v4
+      id: deps
       env:
-        key: ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-cabal-${{ steps.setup.outputs.cabal-version }}-stack-${{ steps.setup.output.stack-version }}
+        key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}
       with:
-        path: ${{ steps.setup.outputs.stack-root }}
-        key: ${{ env.key }}-plan-${{ hashFiles('./deps.txt') }}
-        restore-keys: ${{ env.key }}-
+        path: |
+          ~/.stack/stack.sqlite3
+          ~/.stack/snapshots
+        key: ${{ env.key }}-deps-${{ hashFiles('stack.yaml.lock') }}-${{ hashFiles('./deps.txt') }}
+        restore-keys: |
+          ${{ env.key }}-deps-${{ hashFiles('stack.yaml.lock') }}
+          ${{ env.key }}-deps-
+
     - name: Install dependencies
       shell: sh
-      if: steps.cache.outputs.cache-hit != 'true'
+      if: steps.deps.outputs.cache-hit != 'true'
       run: stack build --dependencies-only
-    - name: Save cached dependencies
-      uses: actions/cache/save@v6
-      if: steps.cache.outputs.cache-hit != 'true'
-      with:
-        path: ${{ steps.setup.outputs.stack-root }}
-        key: ${{ steps.cache.outputs.cache-primary-key }}
