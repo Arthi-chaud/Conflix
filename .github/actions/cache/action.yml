@@ -1,0 +1,35 @@
+name: "Setup GHC + Cache"
+description: "Install GHC and restore dependencies"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up GHC ${{ matrix.ghc-version }}
+      uses: haskell-actions/setup@v2
+      id: setup
+      with:
+        ghc-version: 9.8.4
+        cabal-version: "3.16.0.0"
+        stack-version: "latest"
+        enable-stack: true
+    - name: Get list of dependencies
+      shell: sh
+      run: stack ls dependencies > deps.txt
+    - name: Restore cached dependencies
+      uses: actions/cache/restore@v4
+      id: cache
+      env:
+        key: ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-cabal-${{ steps.setup.outputs.cabal-version }}-stack-${{ steps.setup.output.stack-version }}
+      with:
+        path: ${{ steps.setup.outputs.stack-root }}
+        key: ${{ env.key }}-plan-${{ hashFiles('./deps.txt') }}
+        restore-keys: ${{ env.key }}-
+    - name: Install dependencies
+      shell: sh
+      if: steps.cache.outputs.cache-hit != 'true'
+      run: stack build --dependencies-only
+    - name: Save cached dependencies
+      uses: actions/cache/save@v6
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        path: ${{ steps.setup.outputs.stack-root }}
+        key: ${{ steps.cache.outputs.cache-primary-key }}
