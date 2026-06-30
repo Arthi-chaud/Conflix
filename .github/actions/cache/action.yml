@@ -14,6 +14,7 @@ runs:
         cabal-version: "3.16.0.0"
         stack-version: "latest"
         enable-stack: true
+    # TODO: Cache ghc
     - shell: sh
       run: stack update
     - name: Get list of dependencies
