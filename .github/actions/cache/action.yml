@@ -3,6 +3,9 @@ description: "Install GHC and restore dependencies"
 runs:
   using: "composite"
   steps:
+    - name: Install libs
+      shell: sh
+      run: sudo apt install --update liblzma-dev libpq-dev
     - name: Set up GHC ${{ matrix.ghc-version }}
       uses: haskell-actions/setup@v2
       id: setup
@@ -11,6 +14,8 @@ runs:
         cabal-version: "3.16.0.0"
         stack-version: "latest"
         enable-stack: true
+    - shell: sh
+      run: stack update
     - name: Get list of dependencies
       shell: sh
       run: stack ls dependencies > deps.txt
