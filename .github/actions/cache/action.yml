@@ -1,20 +1,33 @@
 name: "Setup GHC + Cache"
 description: "Install GHC and restore dependencies"
+inputs:
+  ghc-version:
+    description: "Version of GHC to use"
+    required: false
+    default: 9.8.4
+
 runs:
   using: "composite"
   steps:
     - name: Install libs
       shell: sh
       run: sudo apt install --update liblzma-dev libpq-dev
-    - name: Set up GHC ${{ matrix.ghc-version }}
+    - name: Cache Stack
+      uses: actions/cache@v4
+      with:
+        path: ~/.stack
+        key: ${{ runner.os }}-stack-${{ inputs.ghc-version }}
+        restore-keys: ${{ runner.os }}-stack-${{ inputs.ghc-version }}
+    #TODO: Cache GHC
+    - name: Set up GHC ${{ inputs.ghc-version }}
       uses: haskell-actions/setup@v2
       id: setup
       with:
-        ghc-version: 9.8.4
+        ghc-version: "${{ inputs.ghc-version }}"
         cabal-version: "3.16.0.0"
         stack-version: "latest"
         enable-stack: true
-    # TODO: Cache ghc
+        stack-setup-ghc: true
     - shell: sh
       run: stack update
     - name: Get list of dependencies
