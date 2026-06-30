@@ -17,6 +17,7 @@ jobs:
         uses: ./.github/actions/cache
       - name: Build
         run: stack build
+
   Format:
     runs-on: ubuntu-latest
     needs: ["Build"]

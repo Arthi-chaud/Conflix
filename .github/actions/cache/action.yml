@@ -12,9 +12,6 @@ runs:
     - name: Install libs
       shell: sh
       run: sudo apt install --update liblzma-dev libpq-dev
-    - name: Update Stack index
-      shell: sh
-      run: stack update
 
     - name: Cache GHC
       uses: actions/cache@v4
