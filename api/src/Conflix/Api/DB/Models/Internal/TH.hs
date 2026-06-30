@@ -1,3 +1,5 @@
+{-# LANGUAGE TemplateHaskell #-}
+
 module Conflix.Api.Db.Models.Internal.TH (makeDBEnum) where
 
 import Conflix.Api.Internal.TH
