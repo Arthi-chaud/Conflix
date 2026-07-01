@@ -81,8 +81,8 @@ newArtist artistName imagePk = do
                 , returning = Returning id
                 }
 
-newFile :: T.Text -> VideoQuality -> Int64 -> S (Db.File Result)
-newFile path quality duration = do
+newFile :: T.Text -> Maybe VideoQuality -> Maybe Int64 -> S (Db.File Result)
+newFile path mquality mduration = do
     run1 $
         insert $
             Insert
@@ -93,8 +93,8 @@ newFile path quality duration = do
                             unsafeDefault
                             unsafeDefault
                             (lit path)
-                            (lit $ Enum quality)
-                            (lit duration)
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit . Enum) mquality)
+                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) mduration)
                             unsafeDefault
                         ]
                 , onConflict = Abort

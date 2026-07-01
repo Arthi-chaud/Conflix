@@ -14,8 +14,8 @@ import qualified Rel8
 data File = File
     { uuid :: UUID
     , path :: T.Text
-    , quality :: VideoQuality
-    , duration :: Int64
+    , quality :: Maybe VideoQuality
+    , duration :: Maybe Int64
     , registeredAt :: UTCTime
     }
     deriving (Generic)
@@ -26,4 +26,6 @@ instance FromDbToModel (Db.File Db.Result) File where
     toModel file = File{..}
       where
         Db.File{uuid, path, duration, registeredAt} = file
-        Rel8.Enum quality = file.quality
+        quality = case file.quality of
+            Nothing -> Nothing
+            Just (Rel8.Enum q) -> Just q

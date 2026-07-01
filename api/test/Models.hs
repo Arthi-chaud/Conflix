@@ -16,6 +16,7 @@ import Conflix.Api.Models.Image (toImageColor)
 import Conflix.Api.Models.Movie ()
 import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
+import Data.Functor ((<&>))
 import GHC.Stack
 import Rel8
 import Test.Hspec.Wai (WaiExpectation)
@@ -40,7 +41,7 @@ shouldBeFileModel :: (HasCallStack) => Object -> File Rel8.Result -> WaiExpectat
 shouldBeFileModel obj file = do
     obj .: "path" `shouldParse` file.path
     obj .: "id" `shouldParse` file.uuid
-    obj .: "quality" `shouldParse` (let Enum ty_ = file.quality in toJSON ty_)
+    obj .: "quality" `shouldParse` (file.quality <&> (\(Enum ty_) -> toJSON ty_))
     obj .: "duration" `shouldParse` file.duration
     obj .: "registered_at" `shouldParse` file.registeredAt
 

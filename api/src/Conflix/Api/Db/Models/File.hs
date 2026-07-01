@@ -14,8 +14,8 @@ data File f = File
     { pk :: Column f Int64
     , uuid :: Column f UUID
     , path :: Column f Text
-    , quality :: Column f (Rel8.Enum VideoQuality)
-    , duration :: Column f Int64
+    , quality :: Column f (Maybe (Rel8.Enum VideoQuality))
+    , duration :: Column f (Maybe Int64)
     , registeredAt :: Column f UTCTime
     }
     deriving stock (Generic)

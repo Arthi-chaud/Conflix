@@ -35,8 +35,8 @@ CREATE TABLE IF NOT EXISTS "files" (
     "pk" serial PRIMARY KEY,
     "id" uuid DEFAULT uuidv4() NOT NULL,
     "path" text NOT NULL,
-    "quality" "video_quality" NOT NULL,
-    "duration" integer NOT NULL,
+    "quality" "video_quality",
+    "duration" integer,
     "registered_at" timestamp WITH time zone DEFAULT NOW() NOT NULL,
     CONSTRAINT "file_id_unique" UNIQUE("id"),
     CONSTRAINT "file_path_unique" UNIQUE("path")
