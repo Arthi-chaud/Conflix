@@ -1,9 +1,10 @@
-module Conflix.Api.Models.File (File (..)) where
+module Conflix.Api.Models.File (File (..), UpdateFile (..)) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.VideoQuality (VideoQuality)
+import Data.Aeson (FromJSON)
 import Data.Int
 import qualified Data.Text as T
 import Data.Time
@@ -20,7 +21,16 @@ data File = File
     }
     deriving (Generic)
 
-$(deriveToJSONAndSchemaForRecord ''File "file")
+$(deriveToJSONAndSchemaForRecord ''File "")
+
+data UpdateFile = UpdateFile
+    { quality :: Maybe VideoQuality
+    , duration :: Maybe Int64
+    }
+    deriving stock (Generic)
+    deriving (FromJSON)
+
+$(deriveToJSONAndSchemaForRecord ''UpdateFile "")
 
 instance FromDbToModel (Db.File Db.Result) File where
     toModel file = File{..}

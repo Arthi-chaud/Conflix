@@ -19,6 +19,21 @@ _encodeVideoQuality s@(c : cs)
 instance ToJSON VideoQuality where
     toJSON = String . T.pack . _encodeVideoQuality . show
 
+instance FromJSON VideoQuality where
+    parseJSON (String s) = case s of
+        "8k" -> pure K8
+        "4k" -> pure K4
+        "2k" -> pure K2
+        "1080p" -> pure P1080
+        "720p" -> pure P720
+        "576p" -> pure P576
+        "480p" -> pure P480
+        "360p" -> pure P360
+        "240p" -> pure P240
+        "other" -> pure OtherVideoQuality
+        _ -> fail "Invalid value for video quality"
+    parseJSON v = fail $ "Expected a string, got: " ++ show v
+
 instance ToSchema VideoQuality where
     declareNamedSchema =
         Schema.genericDeclareNamedSchema $
