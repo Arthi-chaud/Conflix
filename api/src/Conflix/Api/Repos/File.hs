@@ -1,9 +1,11 @@
-module Conflix.Api.Repos.File (getFileById, updateFile) where
+module Conflix.Api.Repos.File (getFileById, updateFile, filterUnknownPaths) where
 
 import Conflix.Api.App
+import Conflix.Api.Db.Models (fileSchema)
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Internal.FromDbToModel
+import Data.Text
 import Data.UUID
 import Rel8
 
@@ -33,3 +35,12 @@ updateFile uuid (UpdateFile mquality mduration) = do
                         , from = pure ()
                         }
     return $ toModel <$> mfile
+
+filterUnknownPaths :: (MonadDb m) => [Text] -> m [Text]
+filterUnknownPaths [] = pure []
+filterUnknownPaths paths = withDb $ run $ select $ do
+    path <- values (lit <$> paths)
+    absent $ do
+        file <- each fileSchema
+        where_ (file.path ==. path)
+    return path

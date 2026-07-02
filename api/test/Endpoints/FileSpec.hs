@@ -4,6 +4,7 @@ module Endpoints.FileSpec (spec) where
 
 import Conflix.Api.Db.Models
 import Conflix.Api.Models.File (UpdateFile (UpdateFile))
+import Control.Monad
 import Data.Aeson (encode)
 import qualified Data.UUID as UUID
 import Models
@@ -43,3 +44,19 @@ spec = withApp defaultRepo $ do
             it "Should return 404" $ do
                 let dto = UpdateFile (Just P240) (Just 10)
                 putFileInfo UUID.nil dto `shouldRespondWith` 404
+    describe "Filter Paths" $ do
+        it "Should filter out known paths" $ do
+            file <- file1 <$> getState
+            let unknownPaths = ["/path", "/paths"]
+            res <-
+                request
+                    methodGet
+                    "/files/filter-known"
+                    [("Content-Type", "application/json")]
+                    (encode $ file.path : unknownPaths)
+            statusShouldBe200 res
+            list <- decodeJSONResArray res
+            liftSpec $ do
+                length list `shouldBe` length unknownPaths
+                forM_ unknownPaths $ \unknownPath ->
+                    (unknownPath `elem` list) `shouldBe` True
