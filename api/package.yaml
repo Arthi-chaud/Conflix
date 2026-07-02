@@ -75,6 +75,7 @@ executables:
 library:
   source-dirs: src
   dependencies:
+    - base64
     - hasql
     - hasql-pool
     - hasql-migration
@@ -102,8 +103,10 @@ tests:
       - -rtsopts
       - -with-rtsopts=-N
     dependencies:
+      - base64
       - conflix-api
       - directory
+      - filepath
       - hasql
       - hasql-pool
       - hasql-transaction

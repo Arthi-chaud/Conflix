@@ -6,12 +6,18 @@ import Conflix.Api.Db.Models
 import Conflix.Api.Models.File (UpdateFile (UpdateFile))
 import Control.Monad
 import Data.Aeson (encode)
+import Data.Aeson.Types (Object)
+import Data.Base64.Types
+import qualified Data.Text as T
+import Data.Text.Encoding (encodeUtf8)
+import Data.Text.Encoding.Base64
 import qualified Data.UUID as UUID
 import Models
 import Network.HTTP.Types
 import qualified Rel8
 import Seed.Default
 import SetupApp
+import System.FilePath
 import Test.Hspec
 import Test.Hspec.Wai
 import Utils
@@ -44,6 +50,7 @@ spec = withApp defaultRepo $ do
             it "Should return 404" $ do
                 let dto = UpdateFile (Just P240) (Just 10)
                 putFileInfo UUID.nil dto `shouldRespondWith` 404
+
     describe "Filter Paths" $ do
         it "Should filter out known paths" $ do
             file <- file1 <$> getState
@@ -60,3 +67,19 @@ spec = withApp defaultRepo $ do
                 length list `shouldBe` length unknownPaths
                 forM_ unknownPaths $ \unknownPath ->
                     (unknownPath `elem` list) `shouldBe` True
+
+    describe "Get many" $ do
+        describe "Filter by path" $ do
+            let testCases =
+                    [ ("exact path", id, 1)
+                    , ("parent dir", takeDirectory, 2)
+                    , ("parent dir x2", takeDirectory . takeDirectory, 2)
+                    , ("other dir", const "/dir", 0)
+                    ]
+            forM_ testCases $ \(testName, f, expectedReturnedCount) ->
+                it ("should return file (" <> testName <> ")") $ do
+                    file <- file1 <$> getState
+                    res <- get ("/files?directory=" <> encodeUtf8 (extractBase64 $ encodeBase64 $ T.pack $ f $ T.unpack file.path))
+                    statusShouldBe200 res
+                    items <- decodeJSONResArray @Object res
+                    liftSpec $ length items `shouldBe` expectedReturnedCount

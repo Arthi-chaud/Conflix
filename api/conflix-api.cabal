@@ -109,6 +109,7 @@ library
     , JuicyPixels-extra
     , aeson
     , base >=4.7 && <5
+    , base64
     , bytestring
     , conflix-common
     , containers
@@ -235,11 +236,13 @@ test-suite api-test
   build-depends:
       aeson
     , base >=4.7 && <5
+    , base64
     , bytestring
     , conflix-api
     , conflix-common
     , containers
     , directory
+    , filepath
     , hasql
     , hasql-pool
     , hasql-transaction

@@ -1,10 +1,15 @@
-module Conflix.Api.Repos.File (getFileById, updateFile, filterUnknownPaths) where
+{-# LANGUAGE OverloadedStrings #-}
+
+module Conflix.Api.Repos.File (getFileById, getFiles, updateFile, filterUnknownPaths) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Models (fileSchema)
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.File
+import qualified Conflix.Api.Models.File as Model
 import Conflix.Api.Models.Internal.FromDbToModel
+import Conflix.Api.Models.Pagination
+import Conflix.Api.Repos.Internal.Utils
 import Data.Text
 import Data.UUID
 import Rel8
@@ -16,6 +21,22 @@ getFileById uuid = do
         where_ (file.uuid ==. lit uuid)
         return file
     return $ toModel <$> mfile
+
+getFiles :: (MonadDb m) => FileFilter -> Pagination -> m [Model.File]
+getFiles ffilter page = do
+    files <- withDb $ run $ select $ getFiles_ ffilter page
+    return $ toModel <$> files
+
+getFiles_ ::
+    FileFilter ->
+    Pagination ->
+    Query
+        (Db.File Expr)
+getFiles_ ffilter page = paginate (Just page) $ do
+    file <- each fileSchema
+    ifFilter (.directory) (Just ffilter) $ \directory -> do
+        where_ (like (lit $ directory <> "%") file.path)
+    return file
 
 updateFile :: (MonadDb m) => UUID -> UpdateFile -> m (Maybe File)
 updateFile uuid (UpdateFile mquality mduration) = do

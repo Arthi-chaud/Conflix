@@ -3,11 +3,13 @@
 module Conflix.Api.Endpoints.File (API, endpoints) where
 
 import Conflix.Api.App
+import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Error
-import Conflix.Api.Models.File (File, UpdateFile)
+import Conflix.Api.Models.File (File, FileFilter (..), UpdateFile)
 import qualified Conflix.Api.Repos.File as Repo
 import Control.Monad
 import Data.Text (Text)
+import Data.Text.Encoding.Base64.URL (decodeBase64Untyped)
 import Data.UUID
 import Servant
 import Servant.Swagger.Tag
@@ -24,6 +26,10 @@ type API =
                         :> Summary "Get info about a file"
                         :> Get '[JSON] File
                      )
+                :<|> ( FilterQueryParam FileFilter
+                        :> PaginationQueryParam
+                        :> Get '[JSON] [File]
+                     )
                 :<|> ( Capture "id" UUID
                         :> ReqBody '[JSON] UpdateFile
                         :> Summary "Update info about a file"
@@ -32,13 +38,20 @@ type API =
            )
 
 endpoints :: ServerT API AppM
-endpoints = filterPaths :<|> getFile :<|> updateFile
+endpoints = filterPaths :<|> getFile :<|> getFiles :<|> updateFile
 
 getFile :: UUID -> AppM File
 getFile =
     Repo.getFileById >=> \case
         Just file -> pure file
         _ -> throwError $ mkError NotFound "File not found"
+
+getFiles :: FileFilter -> PaginationParam -> AppM [File]
+getFiles ffilter page = case ffilter.directory of
+    Nothing -> Repo.getFiles ffilter (toPagination page)
+    Just base64Dir -> case decodeBase64Untyped base64Dir of
+        Left err -> throwError $ mkError BadRequest err
+        Right dir -> Repo.getFiles ffilter{directory = Just dir} (toPagination page)
 
 updateFile :: UUID -> UpdateFile -> AppM File
 updateFile fuuid dto =
