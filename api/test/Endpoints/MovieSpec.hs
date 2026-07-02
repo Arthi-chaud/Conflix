@@ -14,44 +14,44 @@ import Utils
 
 spec :: Spec
 spec = withApp defaultRepo $ do
-    describe "Movie" $ do
-        describe "Get one" $ do
-            it "With artist and package" $ do
-                movie <- artist1Movie1 <$> getState
-                package <- artist1Package1 <$> getState
-                artist <- artist1 <$> getState
-                res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid <> "?with=artist,package,thumbnail")
-                statusShouldBe200 res
-                body <- decodeJSONResObject res
-                body `shouldBeMovieModel` movie
-                body .: "artist" `shouldParseSpec` \artistObj -> shouldBeArtistModel artistObj artist
-                body .: "package" `shouldParseSpec` \packageObj -> shouldBePackageModel packageObj package
-                body .: "thumbnail" `shouldParse` Null
+    describe "Get one" $ do
+        it "With artist and package" $ do
+            movie <- artist1Movie1 <$> getState
+            package <- artist1Package1 <$> getState
+            artist <- artist1 <$> getState
+            res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid <> "?with=artist,package,thumbnail")
+            statusShouldBe200 res
+            body <- decodeJSONResObject res
+            body `shouldBeMovieModel` movie
+            body .: "artist" `shouldParseSpec` \artistObj -> shouldBeArtistModel artistObj artist
+            body .: "package" `shouldParseSpec` \packageObj -> shouldBePackageModel packageObj package
+            body .: "thumbnail" `shouldParse` Null
 
-            it "Without relations" $ do
-                movie <- artist2Movie1 <$> getState
-                res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid)
-                statusShouldBe200 res
-                body <- decodeJSONResObject res
-                body `shouldBeMovieModel` movie
-                body `shouldNotHaveKey` "thumbnail"
-                body `shouldNotHaveKey` "package"
-                body `shouldNotHaveKey` "artist"
+        it "Without relations" $ do
+            movie <- artist2Movie1 <$> getState
+            res <- get ("/movies/" <> UUID.toASCIIBytes movie.uuid)
+            statusShouldBe200 res
+            body <- decodeJSONResObject res
+            body `shouldBeMovieModel` movie
+            body `shouldNotHaveKey` "thumbnail"
+            body `shouldNotHaveKey` "package"
+            body `shouldNotHaveKey` "artist"
 
         describe "Errors" $ do
             it "Nil UUID: should return 404" $ do
                 get ("/movies/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
 
-        describe "Get many" $ do
-            describe "Filter" $ do
-                it "By Artist" $ do
-                    artist <- artist1 <$> getState
-                    expected <- artist1Movie1 <$> getState
-                    res <- get $ "/movies?artist=" <> UUID.toASCIIBytes artist.uuid
-                    statusShouldBe200 res
-                    items <- decodeJSONResArray res
-                    liftSpec $ length items `shouldBe` 1
-                    items !! 0 `shouldBeMovieModel` expected
+    describe "Get many" $ do
+        describe "Filter" $ do
+            it "By Artist" $ do
+                artist <- artist1 <$> getState
+                expected <- artist1Movie1 <$> getState
+                res <- get $ "/movies?artist=" <> UUID.toASCIIBytes artist.uuid
+                statusShouldBe200 res
+                items <- decodeJSONResArray res
+                liftSpec $ length items `shouldBe` 1
+                items !! 0 `shouldBeMovieModel` expected
+
         describe "Pagination" $ do
             it "Take 1" $ do
                 res <- get "/movies?sort_by=add_date&take=1"

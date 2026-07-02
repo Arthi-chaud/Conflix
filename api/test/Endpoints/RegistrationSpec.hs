@@ -103,7 +103,7 @@ spec = withApp defaultRepo $ do
     describe "Errors" $ do
         it "path already taken" $ do
             existingFile <- file1 <$> getState
-            let dto = RegistrationDTO defaultPackage defaultFile{DTO.path = existingFile.path} (Reg.Movie defaultMovie)
+            let dto = RegistrationDTO defaultPackage defaultFile{DTO.path = existingFile.path} (Reg.Movie defaultMovie{DTO.name = "AA"})
             res <- runRegister dto
             obj <- decodeJSONResObject res
             obj .: "error" `shouldParse` fmtRegistrationError FileAlreadyExists

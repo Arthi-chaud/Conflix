@@ -17,7 +17,7 @@ import Utils
 
 spec :: Spec
 spec = withApp defaultRepo $ do
-    describe "Get file" $ do
+    describe "Get one" $ do
         it "Should return file info" $ do
             file <- file1 <$> getState
             res <- get ("/files/" <> UUID.toASCIIBytes file.uuid)
@@ -28,7 +28,7 @@ spec = withApp defaultRepo $ do
             it "Should return 404" $ do
                 get ("/files/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
 
-    describe "Update file" $ do
+    describe "Update" $ do
         let putFileInfo uuid dto = request methodPut ("/files/" <> UUID.toASCIIBytes uuid) [("Content-Type", "application/json")] (encode dto)
         it "Should update file info" $ do
             file <- file1 <$> getState

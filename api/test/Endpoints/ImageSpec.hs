@@ -28,40 +28,39 @@ import Utils
 
 spec :: Spec
 spec = withApp defaultRepo $ do
-    describe "Image" $ do
-        describe "Get image" $ do
-            it "Should return image info" $ do
-                image <- artist1Image <$> getState
-                res <- get ("/images/" <> UUID.toASCIIBytes image.uuid)
-                statusShouldBe200 res
-                decodeJSONResObject res >>= (`shouldBeImageModel` image)
+    describe "Get image" $ do
+        it "Should return image info" $ do
+            image <- artist1Image <$> getState
+            res <- get ("/images/" <> UUID.toASCIIBytes image.uuid)
+            statusShouldBe200 res
+            decodeJSONResObject res >>= (`shouldBeImageModel` image)
 
-            describe "Errors" $ do
-                it "Should return 404" $ do
-                    get ("/images/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
+        describe "Errors" $ do
+            it "Should return 404" $ do
+                get ("/images/" <> UUID.toASCIIBytes UUID.nil) `shouldRespondWith` 404
 
-        describe "Post Image" $ do
-            it "Should save image and compute stats" $ do
-                aId <- (.uuid) . artist1 <$> getState
-                res <- postImage aId Artist Avatar "artwork.jpeg"
-                statusShouldBe201 res
-                img <- decodeJSONResObject res
-                imgId <- parse_ $ img .: "id"
-                img .: "colors" `shouldParse` Null
-                img .: "blurhash" `shouldParse` Null
-                img .: "aspect_ratio" `shouldParse` Null
-                img .: "type" `shouldParse` String "avatar"
+    describe "Post Image" $ do
+        it "Should save image and compute stats" $ do
+            aId <- (.uuid) . artist1 <$> getState
+            res <- postImage aId Artist Avatar "artwork.jpeg"
+            statusShouldBe201 res
+            img <- decodeJSONResObject res
+            imgId <- parse_ $ img .: "id"
+            img .: "colors" `shouldParse` Null
+            img .: "blurhash" `shouldParse` Null
+            img .: "aspect_ratio" `shouldParse` Null
+            img .: "type" `shouldParse` String "avatar"
 
-                ares <- get ("/artists/" <> UUID.toASCIIBytes aId <> "?with=image")
-                artist <- decodeJSONResObject ares
-                ((artist .: "image") >>= flip (.:) "id") `shouldParse` String imgId
+            ares <- get ("/artists/" <> UUID.toASCIIBytes aId <> "?with=image")
+            artist <- decodeJSONResObject ares
+            ((artist .: "image") >>= flip (.:) "id") `shouldParse` String imgId
 
-                img2 <- get ("/images/" <> encodeUtf8 imgId) >>= decodeJSONResObject
-                img2 .: "aspect_ratio" `shouldParse` Number 1
-                img2 .: "blurhash" `shouldParse` String "UBE{ah-:8w%04V%K.R%e4oRk-pWE_2RRIBR*"
-                img2 .: "colors" `shouldParse` (String <$> ["#887733", "#534221", "#becbaa", "#f0e0c", "#aca65d"])
+            img2 <- get ("/images/" <> encodeUtf8 imgId) >>= decodeJSONResObject
+            img2 .: "aspect_ratio" `shouldParse` Number 1
+            img2 .: "blurhash" `shouldParse` String "UBE{ah-:8w%04V%K.R%e4oRk-pWE_2RRIBR*"
+            img2 .: "colors" `shouldParse` (String <$> ["#887733", "#534221", "#becbaa", "#f0e0c", "#aca65d"])
 
-                liftSpec $ doesPathExist ("./test/data/img/" <> T.unpack imgId <> "/original.jpg") `shouldReturn` True
+            liftSpec $ doesPathExist ("./test/data/img/" <> T.unpack imgId <> "/original.jpg") `shouldReturn` True
 
 postImage :: UUID -> ImageUploadTarget -> ImageType -> FilePath -> WaiSession st SResponse
 postImage rId rType imageType imagePath = WaiSession $ do
