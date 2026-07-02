@@ -29,7 +29,7 @@ data Extra = Extra
     { uuid :: UUID
     , name :: T.Text
     , extraType :: ExtraType
-    , index :: Int16
+    , index :: Maybe Int16
     , registeredAt :: UTCTime
     , thumbnail :: Includeable (Maybe Image)
     , package :: Includeable Package

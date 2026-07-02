@@ -2,7 +2,7 @@ module Conflix.Api.Repos.File (getFileById, updateFile) where
 
 import Conflix.Api.App
 import qualified Conflix.Api.Db.Models as Db
-import Conflix.Api.Models.File (File (quality), UpdateFile (UpdateFile))
+import Conflix.Api.Models.File
 import Conflix.Api.Models.Internal.FromDbToModel
 import Data.UUID
 import Rel8

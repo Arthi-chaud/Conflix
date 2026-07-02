@@ -25,12 +25,12 @@ seedDb pool runSeed = runSeed pool
 wipeDb :: Pool -> IO ()
 wipeDb pool = runS pool $ run_ $ do
     delete_ Db.imageSchema
-    delete_ Db.artistSchema
     delete_ Db.chapterSchema
     delete_ Db.extraSchema
     delete_ Db.movieSchema
     delete_ Db.fileSchema
     delete_ Db.packageSchema
+    delete_ Db.artistSchema
   where
     delete_ schema =
         Rel8.delete $

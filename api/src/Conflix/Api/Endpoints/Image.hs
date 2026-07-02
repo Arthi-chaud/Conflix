@@ -47,12 +47,12 @@ saveImage imgUpload = do
     res <- liftIO $ readChan (outputChan proc)
     case res of
         Right img -> return img
-        Left (ResourceNotFound rType) -> throwError $ mkError NotFound $ printf "%s not found" $ show rType
+        Left (ResourceNotFound rType) -> throwError $ mkError NotFound $ T.pack $ printf "%s not found" $ show rType
         Left (ImageDecodingError err) -> do
             logAttention_ "Failed to process image"
-            logTrace_ (T.pack err)
+            logTrace_ err
             throwError $ mkError BadRequest err
         Left (OtherError err) -> do
             logAttention_ "An error occured when processing image"
-            logTrace_ (T.pack err)
+            logTrace_ err
             throwError $ mkError InternalError err

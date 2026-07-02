@@ -73,5 +73,5 @@ instance SortKey ExtraSortingKey where
     sort = \case
         Sort ExtraName o -> (.name) >$< toOrder o
         Sort ExtraAddDate o -> (.registeredAt) >$< toOrder o
-        Sort ExtraIndex o -> (.index) >$< toOrder o
+        Sort ExtraIndex o -> (.index) >$< nullsLast (toOrder o)
     defaultSort = (.pk) >$< asc

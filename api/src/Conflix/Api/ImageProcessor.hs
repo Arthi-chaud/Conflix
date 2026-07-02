@@ -43,6 +43,7 @@ import Control.Monad
 import Control.Monad.Reader
 import Data.Bits
 import Data.ByteString (toStrict)
+import Data.Text as T
 import Data.Text.Encoding (decodeUtf8Lenient)
 import Data.Word (Word32)
 import Hasql.Pool (Pool)
@@ -72,8 +73,8 @@ killImageProcessor (MkImageProcessor tId _ _) = killThread tId
 
 data ImageProcessorError
     = ResourceNotFound ImageUploadTarget
-    | ImageDecodingError String
-    | OtherError String
+    | ImageDecodingError Text
+    | OtherError Text
 
 data ImageProcessorEnv = IPEnv
     { dbPool :: Pool
@@ -107,7 +108,7 @@ processImage IPEnv{..} = do
             -- TODO: Remove previous image if any
             Left err -> do
                 runLog $ logAttention "Failed to decode image" $ object ["error" .= err]
-                replyErr (ImageDecodingError err)
+                replyErr (ImageDecodingError $ T.pack err)
             Right dynimg -> do
                 runLog $ logTrace_ "Image decoded"
                 img <- withDb_ (newImage imageType)
@@ -120,7 +121,7 @@ processImage IPEnv{..} = do
                 case eitherImg of
                     Left err -> do
                         runLog $ logTrace "Failed to persist image" $ object ["error" .= show err]
-                        replyErr (OtherError $ show err)
+                        replyErr (OtherError $ T.pack $ show err)
                         withDb_ (deleteImage img.uuid)
                     Right _ -> do
                         runLog $ logTrace_ "Image persisted on the disk"

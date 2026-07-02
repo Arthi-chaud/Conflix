@@ -9,6 +9,7 @@ import qualified Conflix.Api.Endpoints.Image as Image
 import qualified Conflix.Api.Endpoints.Index as Index
 import qualified Conflix.Api.Endpoints.Movie as Movie
 import qualified Conflix.Api.Endpoints.Package as Package
+import qualified Conflix.Api.Endpoints.Registration as Registration
 import Servant hiding (Endpoints)
 
 type Endpoints =
@@ -20,6 +21,7 @@ type Endpoints =
         :<|> Movie.API
         :<|> Chapter.API
         :<|> Extra.API
+        :<|> Registration.API
 
 endpoints :: Servant.ServerT Endpoints AppM
 endpoints =
@@ -31,3 +33,4 @@ endpoints =
         :<|> Movie.endpoints
         :<|> Chapter.endpoints
         :<|> Extra.endpoints
+        :<|> Registration.endpoints

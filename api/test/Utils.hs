@@ -9,7 +9,7 @@ import Data.Aeson.KeyMap
 import qualified Data.Aeson.KeyMap as Aeson
 import Data.Aeson.Types
 import Data.ByteString.Lazy
-import Network.HTTP.Types (Status, badRequest400, created201, notFound404, ok200)
+import Network.HTTP.Types (Status, badRequest400, conflict409, created201, notFound404, ok200)
 import Network.Wai.Test (SResponse (simpleBody, simpleStatus))
 import Test.Hspec
 import Test.Hspec.Wai (WaiExpectation, WaiSession)
@@ -56,6 +56,9 @@ statusShouldBe400 res = statusShouldBe res badRequest400
 
 statusShouldBe404 :: (HasCallStack) => SResponse -> WaiExpectation s
 statusShouldBe404 res = statusShouldBe res notFound404
+
+statusShouldBe409 :: (HasCallStack) => SResponse -> WaiExpectation s
+statusShouldBe409 res = statusShouldBe res conflict409
 
 statusShouldBe :: (HasCallStack) => SResponse -> Status -> WaiExpectation s
 statusShouldBe res status = liftSpec $ simpleStatus res `shouldBe` status

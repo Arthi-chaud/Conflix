@@ -44,6 +44,7 @@ library
       Conflix.Api.Endpoints.Internal.Utils
       Conflix.Api.Endpoints.Movie
       Conflix.Api.Endpoints.Package
+      Conflix.Api.Endpoints.Registration
       Conflix.Api.Error
       Conflix.Api.ImageProcessor
       Conflix.Api.Internal.TH
@@ -59,8 +60,10 @@ library
       Conflix.Api.Models.Movie
       Conflix.Api.Models.Package
       Conflix.Api.Models.Pagination
+      Conflix.Api.Models.Registration
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
+      Conflix.Api.Registration
       Conflix.Api.Repos.Artist
       Conflix.Api.Repos.Chapter
       Conflix.Api.Repos.Common
@@ -196,6 +199,7 @@ test-suite api-test
       Endpoints.ImageSpec
       Endpoints.MovieSpec
       Endpoints.PackageSpec
+      Endpoints.RegistrationSpec
       Models
       Seed.Db
       Seed.Default

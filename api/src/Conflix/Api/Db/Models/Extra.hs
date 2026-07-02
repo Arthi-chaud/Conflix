@@ -39,7 +39,7 @@ data Extra f = Extra
     , uuid :: Column f UUID
     , name :: Column f Text
     , extraType :: Column f (Rel8.Enum ExtraType)
-    , index :: Column f Int16
+    , index :: Column f (Maybe Int16)
     , registeredAt :: Column f UTCTime
     , thumbnailPk :: Column f (Maybe Int64)
     , packagePk :: Column f Int64

@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module Conflix.Api.Endpoints.File (API, endpoints) where
 
 import Conflix.Api.App

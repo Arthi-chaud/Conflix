@@ -159,7 +159,7 @@ newExtra movieName movieType index packageId artistId fileId thumbnailId = do
                             unsafeDefault
                             (lit movieName)
                             (lit $ Enum movieType)
-                            (lit index)
+                            (Rel8.nullify $ lit index)
                             unsafeDefault
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) thumbnailId)
                             (lit packageId)

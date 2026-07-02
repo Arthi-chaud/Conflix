@@ -2,6 +2,7 @@ module Conflix.Api.Models.Internal.Utils (
     toSnakeCase,
     dropPrefix,
     deriveToJSONAndSchemaForRecord,
+    deriveFromJSONAndSchemaForRecord,
     deriveToJSONAndSchemaForEnum,
     deriveFromHttpApiDataAndParamSchemaForEnum,
 ) where
@@ -132,27 +133,70 @@ deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
                           )
             |]
     cons <- getConNames tyName
+    let parser n e =
+            caseE
+                (varE n)
+                ( ( (cons `zip` enumStr) <&> \(con, str) ->
+                        match
+                            (litP $ stringL str)
+                            (normalB [|pure $(conE con)|])
+                            []
+                  )
+                    ++ [match wildP (normalB [|$e "Unknown value"|]) []]
+                )
+
+    fromJson <-
+        instanceD
+            (pure [])
+            [t|FromJSON $(conT tyName)|]
+            [ funD
+                'parseJSON
+                [ clause
+                    []
+                    ( normalB $
+                        lamCaseE
+                            [ let varName = mkName "a" in match (conP 'String [varP varName]) (normalB $ parser varName [|fail|]) []
+                            , match wildP (normalB [|fail "Expected a string"|]) []
+                            ]
+                    )
+                    []
+                ]
+            ]
     httpDataParser <-
         instanceD
             (pure [])
             [t|Servant.FromHttpApiData $(conT tyName)|]
             [ funD
                 'Servant.parseQueryParam
+                [ let argName = mkName "a"
+                   in clause
+                        [varP argName]
+                        (normalB $ parser argName [|Left|])
+                        []
+                ]
+            ]
+    return $ httpDataParser : fromJson : pSchema
+
+deriveFromJSONAndSchemaForRecord :: Name -> String -> DecsQ
+deriveFromJSONAndSchemaForRecord tyName fieldPrefix = do
+    fromJson <- deriveFromJSON defaultOptions{Aeson.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix fieldPrefix} tyName
+    schemaInstance <- do
+        proxy <- newName "proxy"
+        instanceD
+            (pure [])
+            [t|Schema.ToSchema $(conT tyName)|]
+            [ funD
+                'Schema.declareNamedSchema
                 [ clause
-                    []
+                    [varP proxy]
                     ( normalB
-                        ( lamCaseE
-                            ( ( (cons `zip` enumStr) <&> \(con, str) ->
-                                    match
-                                        (litP $ stringL str)
-                                        (normalB [|Right $(conE con)|])
-                                        []
-                              )
-                                ++ [let p = mkName "other" in match (varP p) (normalB [|Left ("Unknown value: " <> $(varE p))|]) []]
-                            )
-                        )
+                        [|
+                            Schema.genericDeclareNamedSchema
+                                Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
+                                $(varE proxy)
+                            |]
                     )
                     []
                 ]
             ]
-    return $ httpDataParser : pSchema
+    return $ schemaInstance : fromJson
