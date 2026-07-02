@@ -103,7 +103,7 @@ SET
 ALTER TABLE
     "packages"
 ADD
-    CONSTRAINT "packages_fk_artist_pk" FOREIGN KEY ("artist_pk") REFERENCES "packages"("pk");
+    CONSTRAINT "packages_fk_artist_pk" FOREIGN KEY ("artist_pk") REFERENCES "artists"("pk");
 
 CREATE INDEX IF NOT EXISTS "packages_id_index" ON "packages"("id");
 
