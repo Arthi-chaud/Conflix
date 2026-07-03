@@ -35,7 +35,7 @@ withApp seed tests = do
             imgProc <- newImageProcessor runLog pool dbLock imgDir
             writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState runLog pool imgProc dbLock
+                st = MkState runLog pool imgProc imgDir dbLock
             return (repo, serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_

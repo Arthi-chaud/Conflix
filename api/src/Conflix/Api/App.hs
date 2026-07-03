@@ -25,6 +25,7 @@ data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
     , imageProcessor :: ImageProcessorHandle
+    , imageDir :: FilePath
     , dbLock :: DbLock
     }
 

@@ -57,7 +57,7 @@ main = do
                                     setPort port defaultSettings
 
                 applyMigrations runLog pool
-                runSettings settings (app $ MkState runLog pool imgProc dbLock)
+                runSettings settings (app $ MkState runLog pool imgProc imgDir dbLock)
   where
     setupShutdownHandler runLog closeSocket =
         void $
