@@ -28,6 +28,7 @@ import Codec.Picture.Blurhash (encodeRGB8WithConfig)
 import Codec.Picture.Blurhash.Internal.Encode (EncodeConfig (EncodeConfig))
 import Codec.Picture.Extra (scaleBilinear)
 import Conflix.Api.Db.Class
+import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models
 import qualified Conflix.Api.Db.Models.Extra as DbExtra
 import qualified Conflix.Api.Db.Models.Movie as DbMovie
@@ -57,16 +58,16 @@ data ImageProcessorHandle = MkImageProcessorHandle
     , outputChan :: Chan (Either ImageProcessorError Model.Image)
     }
 
-withImageProcessor :: RunLogger () -> Pool -> FilePath -> (ImageProcessorHandle -> IO ()) -> IO ()
-withImageProcessor runLog pool imgDir action = do
-    imgProc <- newImageProcessor runLog pool imgDir
+withImageProcessor :: RunLogger () -> Pool -> DbLock -> FilePath -> (ImageProcessorHandle -> IO ()) -> IO ()
+withImageProcessor runLog pool lock imgDir action = do
+    imgProc <- newImageProcessor runLog pool lock imgDir
     finally (action imgProc) $ killImageProcessor imgProc
 
-newImageProcessor :: RunLogger () -> Pool -> FilePath -> IO ImageProcessorHandle
-newImageProcessor runLog pool imgDir = do
+newImageProcessor :: RunLogger () -> Pool -> DbLock -> FilePath -> IO ImageProcessorHandle
+newImageProcessor runLog pool lock imgDir = do
     inChan <- newChan
     outChan <- newChan
-    let go = runReaderT (runProcessor processImage) (MkImageProcessorState pool imgDir inChan outChan runLog) `finally` go
+    let go = runReaderT (runProcessor processImage) (MkImageProcessorState pool lock imgDir inChan outChan runLog) `finally` go
     threadId <- forkIO go
     return $ MkImageProcessorHandle threadId inChan outChan
 
@@ -80,6 +81,7 @@ data ImageProcessorError
 
 data ImageProcessorState = MkImageProcessorState
     { dbPool :: Pool
+    , dbLock :: DbLock
     , imgDir :: FilePath
     , inChan :: Chan ImageUpload
     , outChan :: Chan (Either ImageProcessorError Model.Image)
@@ -102,6 +104,15 @@ instance MonadDb ImageProcessor where
             Left err -> do
                 liftIO $ runLog $ logAttention "An error occured with the DB when processing image" $ object ["error" .= show err]
                 throw $ MkDbError $ show err
+
+instance MonadLockDb ImageProcessor where
+    withLockedDb (MkImageProcessor m) = do
+        s@MkImageProcessorState{..} <- ask
+        liftIO $
+            bracket_
+                (closeDbLock dbLock)
+                (openDbLock dbLock)
+                (runReaderT m s)
 
 processImage :: ImageProcessor ()
 processImage = do
@@ -129,7 +140,7 @@ processImage = do
             Left err -> do
                 runLog_ $ logAttention "Failed to decode image" $ object ["error" .= err]
                 replyErr (ImageDecodingError $ T.pack err)
-            Right dynimg -> do
+            Right dynimg -> withLockedDb $ do
                 runLog_ $ logTrace_ "Image decoded"
                 img <- newImage imageType
                 let destDir = imgDir

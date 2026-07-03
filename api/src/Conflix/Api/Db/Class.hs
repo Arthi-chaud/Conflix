@@ -2,7 +2,6 @@
 
 module Conflix.Api.Db.Class (
     MonadDb (..),
-    MonadLockDb (..),
     runStatement,
     DbError (..),
 ) where
@@ -19,9 +18,6 @@ class (MonadIO m) => MonadDb m where
 
 runStatement :: Pool -> Statement () a -> IO (Either UsageError a)
 runStatement dbPool stmt = use dbPool $ transaction Serializable Write $ statement () stmt
-
-class MonadLockDb m where
-    withLockedDb :: m a -> m a
 
 newtype DbError = MkDbError String deriving (Show)
 

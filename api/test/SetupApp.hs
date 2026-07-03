@@ -3,12 +3,12 @@
 module SetupApp (withApp) where
 
 import Conflix.Api.App
+import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Setup
 import qualified Conflix.Api.Endpoints as Endpoints
 import Conflix.Api.ImageProcessor (killImageProcessor, newImageProcessor)
 import Conflix.Common.Image
 import Conflix.Common.Logger (LogLevel (LogAttention), RunLogger)
-import Control.Concurrent.MVar
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
 import Log.Logger
@@ -31,11 +31,11 @@ withApp seed tests = do
             repo <- seedDb pool seed
             imgDir <- readEnvImgDir
             checkImgDir imgDir True
-            imgProc <- newImageProcessor runLog pool imgDir
+            dbLock <- newDbLock
+            imgProc <- newImageProcessor runLog pool dbLock imgDir
             writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
-            mVar <- newEmptyMVar
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState runLog pool imgProc mVar
+                st = MkState runLog pool imgProc dbLock
             return (repo, serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_

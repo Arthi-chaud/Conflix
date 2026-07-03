@@ -4,13 +4,13 @@
 module Main (main) where
 
 import Conflix.Api.App
+import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Setup
 import Conflix.Api.Endpoints as Conflix
 import Conflix.Api.ImageProcessor
 import Conflix.Common.Image (checkImgDir, readEnvImgDir)
 import Conflix.Common.Logger
 import Conflix.Common.Port
-import Control.Concurrent.MVar
 import Control.Monad (void)
 import Control.Monad.Reader (runReaderT)
 import Data.Aeson
@@ -46,9 +46,10 @@ main = do
     logLevel <- readEnvMinLogLevel
     imgDir <- readEnvImgDir
     checkImgDir imgDir True
+    dbLock <- newDbLock
     withStdoutLogger "API" logLevel $ \runLog -> do
         withDbPool runLog $ \pool ->
-            withImageProcessor runLog pool imgDir $ \imgProc -> do
+            withImageProcessor runLog pool dbLock imgDir $ \imgProc -> do
                 let settings =
                         setInstallShutdownHandler (setupShutdownHandler runLog) $
                             setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
@@ -56,8 +57,7 @@ main = do
                                     setPort port defaultSettings
 
                 applyMigrations runLog pool
-                mVar <- newEmptyMVar
-                runSettings settings (app $ MkState runLog pool imgProc mVar)
+                runSettings settings (app $ MkState runLog pool imgProc dbLock)
   where
     setupShutdownHandler runLog closeSocket =
         void $

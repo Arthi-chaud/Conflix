@@ -9,11 +9,11 @@ module Conflix.Api.App (
     MonadDb (..),
 ) where
 
-import Conflix.Api.Db.Class (MonadDb (..), MonadLockDb (..), runStatement)
+import Conflix.Api.Db.Class (MonadDb (..), runStatement)
+import Conflix.Api.Db.Lock
 import Conflix.Api.Error (Error (InternalError), mkError)
 import Conflix.Api.ImageProcessor
 import Conflix.Common.Logger
-import Control.Concurrent (MVar, putMVar, takeMVar)
 import Control.Exception.Base
 import Control.Monad.Except (ExceptT (ExceptT))
 import Control.Monad.IO.Class
@@ -25,7 +25,7 @@ data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
     , imageProcessor :: ImageProcessorHandle
-    , dbLock :: MVar ()
+    , dbLock :: DbLock
     }
 
 type AppM = ReaderT State Handler
@@ -63,8 +63,8 @@ instance MonadLockDb AppM where
         s@MkState{dbLock} <- ask
         res <-
             liftIO $
-                bracket
-                    (putMVar dbLock ())
-                    (const $ takeMVar dbLock)
-                    (const $ let MkHandler a = runReaderT action s in a)
+                bracket_
+                    (closeDbLock dbLock)
+                    (openDbLock dbLock)
+                    (let MkHandler a = runReaderT action s in a)
         lift $ Handler $ ExceptT $ pure res

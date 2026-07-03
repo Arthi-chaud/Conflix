@@ -3,6 +3,7 @@
 module Conflix.Api.Registration (register) where
 
 import Conflix.Api.Db.Class
+import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Registration as Reg
 import Control.Monad
