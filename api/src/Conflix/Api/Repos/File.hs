@@ -10,6 +10,7 @@ import qualified Conflix.Api.Models.File as Model
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Repos.Internal.Utils
+import Data.Maybe (fromMaybe)
 import Data.Text
 import Data.UUID
 import Rel8
@@ -35,7 +36,13 @@ getFiles_ ::
 getFiles_ ffilter page = paginate (Just page) $ do
     file <- each fileSchema
     ifFilter (.directory) (Just ffilter) $ \directory -> do
-        where_ (like (lit $ directory <> "%") file.path)
+        where_ $
+            or_
+                [ lit directory ==. file.path -- exact match
+                , like
+                    (lit (fromMaybe directory $ stripSuffix "/" directory) <> "/%") -- is parent dir
+                    file.path
+                ]
     return file
 
 updateFile :: (MonadDb m) => UUID -> UpdateFile -> m (Maybe File)
