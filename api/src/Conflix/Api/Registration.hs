@@ -1,17 +1,36 @@
+{-# LANGUAGE GeneralizedNewtypeDeriving #-}
+
 module Conflix.Api.Registration (register) where
 
+import Conflix.Api.Db.Class
 import Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Registration as Reg
-import Conflix.Api.Repos.MonadDb
 import Control.Monad
 import Control.Monad.Except
+import Control.Monad.IO.Class
 import Data.Maybe
 import Data.Text
 import Data.UUID
 import Rel8
 
+newtype Registration m a = MkRegistration (ExceptT RegistrationError m a) deriving newtype (Functor, Applicative, Monad, MonadIO)
+
+instance (Monad m) => MonadError RegistrationError (Registration m) where
+    throwError e = MkRegistration $ ExceptT $ pure $ Left e
+    catchError (MkRegistration (ExceptT r)) f = MkRegistration $ ExceptT $ do
+        eRes <- r
+        case eRes of
+            Left err -> let MkRegistration (ExceptT x) = f err in x
+            Right res -> pure $ Right res
+
+instance (MonadIO m, MonadDb m) => MonadDb (Registration m) where
+    withDb stmt = MkRegistration $ ExceptT (Right <$> withDb stmt)
+
+runRegistration :: Registration m a -> m (Either RegistrationError a)
+runRegistration (MkRegistration action) = runExceptT action
+
 register :: (MonadLockDb m, MonadDb m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
-register dto = withLockedDb $ runExceptT $ do
+register dto = withLockedDb $ runRegistration $ do
     guardUniqueMovieName dto
     guardUniqueExtraName dto
     file <- do
@@ -37,6 +56,17 @@ register dto = withLockedDb $ runExceptT $ do
             , videoArtist = RegisteredItem videoArtist.uuid videoArtistIsNew
             , fileId = file.uuid
             }
+
+toRowValue :: FileDTO -> File Expr
+toRowValue file =
+    File
+        { quality = Rel8.null
+        , path = lit file.path
+        , duration = Rel8.null
+        , registeredAt = unsafeDefault
+        , uuid = unsafeDefault
+        , pk = unsafeDefault
+        }
 
 createMovie :: (MonadDb m) => MovieDTO -> Package Result -> Artist Result -> File Result -> m UUID
 createMovie dto package artist file =
@@ -137,7 +167,7 @@ resolvePackage dto artist = withDb $ run1 $ do
         return (p, lit False)
     pure $ limit 1 $ union newPackage existingPackage
 
-guardUniqueMovieName :: (MonadDb m) => RegistrationDTO -> ExceptT RegistrationError m ()
+guardUniqueMovieName :: (MonadDb m) => RegistrationDTO -> Registration m ()
 guardUniqueMovieName (RegistrationDTO _ _ (Reg.Movie (MovieDTO mName _ aName))) = do
     movieExists <- fmap isJust $ withDb $ runMaybe $ select $ do
         a <- each artistSchema
@@ -151,7 +181,7 @@ guardUniqueMovieName (RegistrationDTO _ _ (Reg.Movie (MovieDTO mName _ aName))) 
     when movieExists $ throwError MovieAlreadyExists
 guardUniqueMovieName _ = pure ()
 
-guardUniqueExtraName :: (MonadDb m) => RegistrationDTO -> ExceptT RegistrationError m ()
+guardUniqueExtraName :: (MonadDb m) => RegistrationDTO -> Registration m ()
 guardUniqueExtraName (RegistrationDTO (PackageDTO _ pName _) _ (Reg.Extra (ExtraDTO eName _ _ _))) = do
     extraExists <- fmap isJust $ withDb $ runMaybe $ select $ do
         p <- each packageSchema
@@ -164,14 +194,3 @@ guardUniqueExtraName (RegistrationDTO (PackageDTO _ pName _) _ (Reg.Extra (Extra
         return e.uuid
     when extraExists $ throwError ExtraAlreadyExists
 guardUniqueExtraName _ = pure ()
-
-toRowValue :: FileDTO -> File Expr
-toRowValue file =
-    File
-        { quality = Rel8.null
-        , path = lit file.path
-        , duration = Rel8.null
-        , registeredAt = unsafeDefault
-        , uuid = unsafeDefault
-        , pk = unsafeDefault
-        }

@@ -1,5 +1,6 @@
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE NamedFieldPuns #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 module Conflix.Api.App (
     AppM,
@@ -8,21 +9,22 @@ module Conflix.Api.App (
     MonadDb (..),
 ) where
 
+import Conflix.Api.Db.Class (MonadDb (..), MonadLockDb (..), runStatement)
+import Conflix.Api.Error (Error (InternalError), mkError)
 import Conflix.Api.ImageProcessor
-import Conflix.Api.Repos.MonadDb
 import Conflix.Common.Logger
 import Control.Concurrent (MVar, putMVar, takeMVar)
 import Control.Exception.Base
 import Control.Monad.Except (ExceptT (ExceptT))
 import Control.Monad.IO.Class
 import Control.Monad.Reader
-import Hasql.Pool (Pool)
+import Hasql.Pool (Pool, UsageError (..))
 import Servant
 
 data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
-    , imageProcessor :: ImageProcessor
+    , imageProcessor :: ImageProcessorHandle
     , dbLock :: MVar ()
     }
 
@@ -40,8 +42,21 @@ instance MonadLog AppM where
     localDomain p = withReaderT (\st -> st{logger = logger st . localDomain p})
     localMaxLogLevel p = withReaderT (\st -> st{logger = logger st . localMaxLogLevel p})
 
-instance {-# OVERLAPPING #-} MonadDb AppM where
-    withDb stmt = withReaderT dbPool $ withDb stmt
+instance MonadDb AppM where
+    withDb stmt = do
+        MkState{dbPool} <- ask
+        res <- liftIO $ runStatement dbPool stmt
+        case res of
+            Right output -> return output
+            Left err -> do
+                case err of
+                    (SessionUsageError execErr) ->
+                        logAttention "Error running SQL statement." $ object ["error" .= show execErr]
+                    (ConnectionUsageError conErr) -> do
+                        logAttention "Failed to connect to DB." $ object ["error" .= show conErr]
+                    AcquisitionTimeoutUsageError -> do
+                        logAttention_ "Timeout acquiring a DB connection."
+                throwError $ mkError InternalError "Internal server error"
 
 instance MonadLockDb AppM where
     withLockedDb action = do

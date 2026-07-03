@@ -1,11 +1,11 @@
 module Conflix.Api.Repos.Image (getImageById, newImage, deleteImage, updateImage) where
 
+import Conflix.Api.Db.Class
 import Conflix.Api.Db.Models.Image (imageSchema)
 import qualified Conflix.Api.Db.Models.Image as Db
 import Conflix.Api.Models.Image (Image, ImageType)
 import qualified Conflix.Api.Models.Image as Model
 import Conflix.Api.Models.Internal.FromDbToModel
-import Conflix.Api.Repos.MonadDb
 import Data.UUID
 import Rel8
 

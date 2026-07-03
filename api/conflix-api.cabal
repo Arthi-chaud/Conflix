@@ -23,6 +23,7 @@ source-repository head
 library
   exposed-modules:
       Conflix.Api.App
+      Conflix.Api.Db.Class
       Conflix.Api.Db.Models
       Conflix.Api.Db.Models.Artist
       Conflix.Api.Db.Models.Chapter
@@ -71,7 +72,6 @@ library
       Conflix.Api.Repos.File
       Conflix.Api.Repos.Image
       Conflix.Api.Repos.Internal.Utils
-      Conflix.Api.Repos.MonadDb
       Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
       Servant.Swagger.Record

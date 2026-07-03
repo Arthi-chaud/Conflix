@@ -1,6 +1,6 @@
 module Conflix.Api.Repos.Common (isResourceId, update) where
 
-import Conflix.Api.Repos.MonadDb
+import Conflix.Api.Db.Class
 import Data.Maybe
 import Data.UUID
 import Rel8 hiding (update)
