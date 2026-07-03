@@ -1,4 +1,11 @@
-module Conflix.Common.Image (readEnvImgDir, checkImgDir, createImageDir, imagePath, ImageQuality (..)) where
+module Conflix.Common.Image (
+    readEnvImgDir,
+    checkImgDir,
+    createImageDir,
+    deleteImageDir,
+    imagePath,
+    ImageQuality (..),
+) where
 
 import Control.Monad
 import Data.UUID
@@ -30,6 +37,9 @@ imageDir fp uuid = fp <> "/" <> toString uuid
 
 createImageDir :: FilePath -> UUID -> IO ()
 createImageDir fp uuid = createDirectoryIfMissing True $ imageDir fp uuid
+
+deleteImageDir :: FilePath -> UUID -> IO ()
+deleteImageDir fp uuid = removeDirectory $ imageDir fp uuid
 
 imagePath :: FilePath -> UUID -> ImageQuality -> FilePath
 imagePath fp uuid q = imageDir fp uuid <> "/" <> fileName <> ".jpg"
