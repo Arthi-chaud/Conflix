@@ -152,12 +152,14 @@ ADD
 ALTER TABLE
     "movies"
 ADD
-    CONSTRAINT "movies_fk_thumbnail_pk" FOREIGN KEY ("thumbnail_pk") REFERENCES "images"("pk");
+    CONSTRAINT "movies_fk_thumbnail_pk" FOREIGN KEY ("thumbnail_pk") REFERENCES "images"("pk") ON DELETE
+SET
+    NULL;
 
 ALTER TABLE
     "movies"
 ADD
-    CONSTRAINT "movies_fk_file_pk" FOREIGN KEY ("file_pk") REFERENCES "files"("pk");
+    CONSTRAINT "movies_fk_file_pk" FOREIGN KEY ("file_pk") REFERENCES "files"("pk") ON DELETE CASCADE;
 
 CREATE TABLE "chapters" (
     "pk" serial PRIMARY KEY,
@@ -242,9 +244,11 @@ ADD
 ALTER TABLE
     "extras"
 ADD
-    CONSTRAINT "extras_fk_thumbnail_pk" FOREIGN KEY ("thumbnail_pk") REFERENCES "images"("pk");
+    CONSTRAINT "extras_fk_thumbnail_pk" FOREIGN KEY ("thumbnail_pk") REFERENCES "images"("pk") ON DELETE
+SET
+    NULL;
 
 ALTER TABLE
     "extras"
 ADD
-    CONSTRAINT "extras_fk_file_pk" FOREIGN KEY ("file_pk") REFERENCES "files"("pk");
+    CONSTRAINT "extras_fk_file_pk" FOREIGN KEY ("file_pk") REFERENCES "files"("pk") ON DELETE CASCADE;
