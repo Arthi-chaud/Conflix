@@ -5,6 +5,7 @@ import qualified Conflix.Api.Endpoints.Artist as Artist
 import qualified Conflix.Api.Endpoints.Chapter as Chapter
 import qualified Conflix.Api.Endpoints.Extra as Extra
 import qualified Conflix.Api.Endpoints.File as File
+import qualified Conflix.Api.Endpoints.Housekeeping as Housekeeping
 import qualified Conflix.Api.Endpoints.Image as Image
 import qualified Conflix.Api.Endpoints.Index as Index
 import qualified Conflix.Api.Endpoints.Movie as Movie
@@ -22,6 +23,7 @@ type Endpoints =
         :<|> Chapter.API
         :<|> Extra.API
         :<|> Registration.API
+        :<|> Housekeeping.API
 
 endpoints :: Servant.ServerT Endpoints AppM
 endpoints =
@@ -34,3 +36,4 @@ endpoints =
         :<|> Chapter.endpoints
         :<|> Extra.endpoints
         :<|> Registration.endpoints
+        :<|> Housekeeping.endpoints

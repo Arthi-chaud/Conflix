@@ -41,6 +41,7 @@ library
       Conflix.Api.Endpoints.Chapter
       Conflix.Api.Endpoints.Extra
       Conflix.Api.Endpoints.File
+      Conflix.Api.Endpoints.Housekeeping
       Conflix.Api.Endpoints.Image
       Conflix.Api.Endpoints.Index
       Conflix.Api.Endpoints.Internal.Utils
@@ -48,6 +49,7 @@ library
       Conflix.Api.Endpoints.Package
       Conflix.Api.Endpoints.Registration
       Conflix.Api.Error
+      Conflix.Api.Housekeeping
       Conflix.Api.ImageProcessor
       Conflix.Api.Internal.TH
       Conflix.Api.Models.Artist
