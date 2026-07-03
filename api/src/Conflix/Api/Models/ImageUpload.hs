@@ -27,7 +27,7 @@ data ImageUpload = ImageUpload
     }
     deriving (Eq, Show)
 
-data ImageUploadTarget = Artist | Extra | Package | Movie deriving (Eq, Show)
+data ImageUploadTarget = Artist | Extra | Package | Movie | Chapter deriving (Eq, Show)
 
 deriveFromHttpApiDataAndParamSchemaForEnum ''ImageUploadTarget ["artist", "extra", "package", "movie"]
 
@@ -62,10 +62,11 @@ instance FromMultipart Mem ImageUpload where
             (Avatar, Artist) -> Nothing
             (Thumbnail, Movie) -> Nothing
             (Thumbnail, Extra) -> Nothing
+            (Thumbnail, Chapter) -> Nothing
             (Banner, _) -> Just "Banner images can only be linked to packages"
             (Poster, _) -> Just "Poster images can only be linked to packages"
             (Avatar, _) -> Just "Avatar images can only be linked to artists"
-            (Thumbnail, _) -> Just "Thumbnail images can only be linked to movies or extras"
+            (Thumbnail, _) -> Just "Thumbnail images can only be linked to movies,extras, or chapters"
 
 -- Copied from https://github.com/ds-wizard/engine-backend/blob/c34df0cfc269cddc5894bf3c807179d0453df8f9/wizard-server/src/Wizard/Api/Resource/File/FileCreateSM.hs
 instance

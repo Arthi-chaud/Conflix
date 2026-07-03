@@ -30,6 +30,7 @@ import Codec.Picture.Extra (scaleBilinear)
 import Conflix.Api.Db.Class
 import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models
+import qualified Conflix.Api.Db.Models.Chapter as DbChapter
 import qualified Conflix.Api.Db.Models.Extra as DbExtra
 import qualified Conflix.Api.Db.Models.Movie as DbMovie
 import Conflix.Api.Models.Image as Model
@@ -124,6 +125,7 @@ processImage = do
         ImageTarget.Movie -> isResourceId movieSchema (.uuid) resourceId
         ImageTarget.Extra -> isResourceId extraSchema (.uuid) resourceId
         ImageTarget.Package -> isResourceId packageSchema (.uuid) resourceId
+        ImageTarget.Chapter -> isResourceId chapterSchema (.uuid) resourceId
     if not exists
         then do
             runLog_ $
@@ -161,6 +163,7 @@ processImage = do
                             (ImageTarget.Artist, _) -> update artistSchema (.uuid) (\a -> a{imagePk = imgPkRel}) resourceId
                             (ImageTarget.Extra, _) -> update extraSchema (.uuid) (\e -> e{DbExtra.thumbnailPk = imgPkRel}) resourceId
                             (ImageTarget.Movie, _) -> update movieSchema (.uuid) (\m -> m{DbMovie.thumbnailPk = imgPkRel}) resourceId
+                            (ImageTarget.Chapter, _) -> update chapterSchema (.uuid) (\m -> m{DbChapter.thumbnailPk = imgPkRel}) resourceId
                             (ImageTarget.Package, Banner) -> update packageSchema (.uuid) (\a -> a{bannerPk = imgPkRel}) resourceId
                             (ImageTarget.Package, Poster) -> update packageSchema (.uuid) (\a -> a{posterPk = imgPkRel}) resourceId
                             (ImageTarget.Package, _) -> error "The impossible happened"
