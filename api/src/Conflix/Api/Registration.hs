@@ -10,8 +10,8 @@ import Data.Text
 import Data.UUID
 import Rel8
 
-register :: (MonadDb m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
-register dto = runExceptT $ do
+register :: (MonadLockDb m, MonadDb m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
+register dto = withLockedDb $ runExceptT $ do
     guardUniqueMovieName dto
     guardUniqueExtraName dto
     file <- do

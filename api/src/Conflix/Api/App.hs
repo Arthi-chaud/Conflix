@@ -11,6 +11,9 @@ module Conflix.Api.App (
 import Conflix.Api.ImageProcessor
 import Conflix.Api.Repos.MonadDb
 import Conflix.Common.Logger
+import Control.Concurrent (MVar, putMVar, takeMVar)
+import Control.Exception.Base
+import Control.Monad.Except (ExceptT (ExceptT))
 import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Hasql.Pool (Pool)
@@ -20,6 +23,7 @@ data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , dbPool :: Pool
     , imageProcessor :: ImageProcessor
+    , dbLock :: MVar ()
     }
 
 type AppM = ReaderT State Handler
@@ -38,3 +42,14 @@ instance MonadLog AppM where
 
 instance {-# OVERLAPPING #-} MonadDb AppM where
     withDb stmt = withReaderT dbPool $ withDb stmt
+
+instance MonadLockDb AppM where
+    withLockedDb action = do
+        s@MkState{dbLock} <- ask
+        res <-
+            liftIO $
+                bracket
+                    (putMVar dbLock ())
+                    (const $ takeMVar dbLock)
+                    (const $ let MkHandler a = runReaderT action s in a)
+        lift $ Handler $ ExceptT $ pure res

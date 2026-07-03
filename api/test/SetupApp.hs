@@ -8,6 +8,7 @@ import qualified Conflix.Api.Endpoints as Endpoints
 import Conflix.Api.ImageProcessor (killImageProcessor, newImageProcessor)
 import Conflix.Common.Image
 import Conflix.Common.Logger (LogLevel (LogAttention), RunLogger)
+import Control.Concurrent.MVar
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
 import Log.Logger
@@ -32,8 +33,9 @@ withApp seed tests = do
             checkImgDir imgDir True
             imgProc <- newImageProcessor runLog pool imgDir
             writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
+            mVar <- newEmptyMVar
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState runLog pool imgProc
+                st = MkState runLog pool imgProc mVar
             return (repo, serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_

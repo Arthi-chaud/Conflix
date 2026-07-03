@@ -10,6 +10,7 @@ import Conflix.Api.ImageProcessor
 import Conflix.Common.Image (checkImgDir, readEnvImgDir)
 import Conflix.Common.Logger
 import Conflix.Common.Port
+import Control.Concurrent.MVar
 import Control.Monad (void)
 import Control.Monad.Reader (runReaderT)
 import Data.Aeson
@@ -55,7 +56,8 @@ main = do
                                     setPort port defaultSettings
 
                 applyMigrations runLog pool
-                runSettings settings (app $ MkState runLog pool imgProc)
+                mVar <- newEmptyMVar
+                runSettings settings (app $ MkState runLog pool imgProc mVar)
   where
     setupShutdownHandler runLog closeSocket =
         void $

@@ -1,8 +1,6 @@
 {-# LANGUAGE UndecidableInstances #-}
 
-{- HLINT ignore "Use <$>" -}
-
-module Conflix.Api.Repos.MonadDb (MonadDb (..)) where
+module Conflix.Api.Repos.MonadDb (MonadDb (..), MonadLockDb (..)) where
 
 import Control.Monad.Except (ExceptT (ExceptT))
 import Control.Monad.IO.Class
@@ -24,4 +22,7 @@ instance (MonadIO m, MonadReader Pool m) => MonadDb m where
             Left err -> liftIO $ fail (show err)
 
 instance {-# OVERLAPPING #-} (MonadDb m) => MonadDb (ExceptT e m) where
-    withDb stmt = ExceptT $ fmap Right $ withDb stmt
+    withDb stmt = ExceptT (Right <$> withDb stmt)
+
+class MonadLockDb m where
+    withLockedDb :: m a -> m a
