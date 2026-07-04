@@ -90,8 +90,8 @@ deleteOrphanImages = do
                         package <- each packageSchema
                         where_ $
                             or_
-                                [ package.bannerPk ==. nullify package.pk
-                                , package.posterPk ==. nullify package.pk
+                                [ package.bannerPk ==. nullify image.pk
+                                , package.posterPk ==. nullify image.pk
                                 ]
                     isMovieThumbnail <- exists $ do
                         movie <- each movieSchema
