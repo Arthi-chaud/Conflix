@@ -1,3 +1,5 @@
+{-# LANGUAGE TypeApplications #-}
+
 module Conflix.Common.Image (
     readEnvImgDir,
     checkImgDir,
@@ -7,7 +9,9 @@ module Conflix.Common.Image (
     ImageQuality (..),
 ) where
 
+import Control.Exception.Base (SomeException, try)
 import Control.Monad
+import Data.List (isSuffixOf)
 import Data.UUID
 import System.Directory
 import System.Environment (getEnv)
@@ -33,13 +37,13 @@ checkImgDir dir canWrite = do
 data ImageQuality = Original deriving (Eq, Show)
 
 imageDir :: FilePath -> UUID -> FilePath
-imageDir fp uuid = fp <> "/" <> toString uuid
+imageDir fp uuid = (if "/" `isSuffixOf` fp then fp else fp <> "/") <> toString uuid
 
 createImageDir :: FilePath -> UUID -> IO ()
 createImageDir fp uuid = createDirectoryIfMissing True $ imageDir fp uuid
 
 deleteImageDir :: FilePath -> UUID -> IO ()
-deleteImageDir fp uuid = removeDirectory $ imageDir fp uuid
+deleteImageDir fp uuid = void $ try @SomeException $ removeDirectory $ imageDir fp uuid
 
 imagePath :: FilePath -> UUID -> ImageQuality -> FilePath
 imagePath fp uuid q = imageDir fp uuid <> "/" <> fileName <> ".jpg"
