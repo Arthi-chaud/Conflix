@@ -200,6 +200,7 @@ test-suite api-test
       Endpoints.ChapterSpec
       Endpoints.ExtraSpec
       Endpoints.FileSpec
+      Endpoints.HousekeepingSpec
       Endpoints.ImageSpec
       Endpoints.MovieSpec
       Endpoints.PackageSpec
@@ -254,6 +255,7 @@ test-suite api-test
     , http-types
     , log-base
     , microlens
+    , microlens-mtl
     , microlens-th
     , mtl
     , rel8

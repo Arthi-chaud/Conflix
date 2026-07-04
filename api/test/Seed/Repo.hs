@@ -2,6 +2,7 @@
 
 module Seed.Repo (
     Repo (..),
+    emptyRepo,
     artists,
     images,
     files,
@@ -40,6 +41,9 @@ data Repo = Repo
     , _extras :: [Db.Extra Result]
     }
 
+emptyRepo :: Repo
+emptyRepo = Repo [] [] [] [] [] [] []
+
 makeLenses ''Repo
 
 newImage :: Db.ImageType -> S (Db.Image Result)
@@ -71,11 +75,12 @@ newArtist artistName imagePk = do
                 , rows =
                     values
                         [ Db.Artist
-                            unsafeDefault
-                            unsafeDefault
-                            (lit artistName)
-                            unsafeDefault
-                            (maybe Rel8.null (Rel8.nullify . Rel8.lit) imagePk)
+                            { uuid = unsafeDefault
+                            , pk = unsafeDefault
+                            , name = lit artistName
+                            , registeredAt = unsafeDefault
+                            , imagePk = maybe Rel8.null (Rel8.nullify . Rel8.lit) imagePk
+                            }
                         ]
                 , onConflict = Abort
                 , returning = Returning id

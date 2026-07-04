@@ -4,6 +4,7 @@
 module Utils where
 
 import Control.Monad.IO.Class
+import Control.Monad.Reader (MonadReader (..))
 import Data.Aeson
 import Data.Aeson.KeyMap
 import qualified Data.Aeson.KeyMap as Aeson
@@ -12,7 +13,8 @@ import Data.ByteString.Lazy
 import Network.HTTP.Types (Status, badRequest400, conflict409, created201, notFound404, ok200)
 import Network.Wai.Test (SResponse (simpleBody, simpleStatus))
 import Test.Hspec
-import Test.Hspec.Wai (WaiExpectation, WaiSession)
+import Test.Hspec.Wai (WaiExpectation)
+import Test.Hspec.Wai.Internal (WaiSession (..))
 
 liftSpec :: (HasCallStack) => Expectation -> WaiExpectation s
 liftSpec = liftIO
@@ -62,3 +64,7 @@ statusShouldBe409 res = statusShouldBe res conflict409
 
 statusShouldBe :: (HasCallStack) => SResponse -> Status -> WaiExpectation s
 statusShouldBe res status = liftSpec $ simpleStatus res `shouldBe` status
+
+instance MonadReader st (WaiSession st) where
+    ask = WaiSession ask
+    local f (WaiSession action) = WaiSession $ local f action

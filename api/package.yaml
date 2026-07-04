@@ -115,6 +115,7 @@ tests:
       - hspec-wai
       - log-base
       - microlens-th
+      - microlens-mtl
       - rel8
       - time
       - wai
