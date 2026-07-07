@@ -1,9 +1,9 @@
-module Conflix.Api.Repos.Common (isResourceId, update) where
+module Conflix.Api.Repos.Common (isResourceId, update, delete) where
 
 import Conflix.Api.Db.Class
 import Data.Maybe
 import Data.UUID
-import Rel8 hiding (update)
+import Rel8 hiding (delete, update)
 import qualified Rel8 as R
 
 isResourceId :: (MonadDb m, Rel8able a) => TableSchema (a Name) -> (a Expr -> Expr UUID) -> UUID -> m Bool
@@ -29,4 +29,21 @@ update schema getter setter resourceId =
                     , set = const setter
                     , returning = NoReturning
                     , from = pure ()
+                    }
+
+delete ::
+    (MonadDb m, Rel8able a) =>
+    TableSchema (a Name) ->
+    (a Expr -> Expr UUID) ->
+    UUID ->
+    m ()
+delete schema getter resourceId =
+    withDb $
+        run_ $
+            R.delete $
+                Delete
+                    { from = schema
+                    , using = pure ()
+                    , deleteWhere = \_ e -> getter e ==. lit resourceId
+                    , returning = NoReturning
                     }

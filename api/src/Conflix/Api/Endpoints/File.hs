@@ -26,6 +26,10 @@ type API =
                         :> Summary "Get info about a file"
                         :> Get '[JSON] File
                      )
+                :<|> ( Capture "id" UUID
+                        :> Summary "Delete a file"
+                        :> DeleteNoContent
+                     )
                 :<|> ( FilterQueryParam FileFilter
                         :> PaginationQueryParam
                         :> Get '[JSON] [File]
@@ -38,13 +42,16 @@ type API =
            )
 
 endpoints :: ServerT API AppM
-endpoints = filterPaths :<|> getFile :<|> getFiles :<|> updateFile
+endpoints = filterPaths :<|> getFile :<|> deleteFile :<|> getFiles :<|> updateFile
 
 getFile :: UUID -> AppM File
 getFile =
     Repo.getFileById >=> \case
         Just file -> pure file
         _ -> throwError $ mkError NotFound "File not found"
+
+deleteFile :: UUID -> AppM NoContent
+deleteFile fileUuid = NoContent <$ Repo.deleteFile fileUuid
 
 getFiles :: FileFilter -> PaginationParam -> AppM [File]
 getFiles ffilter page = case ffilter.directory of

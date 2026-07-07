@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Repos.File (getFileById, getFiles, updateFile, filterUnknownPaths) where
+module Conflix.Api.Repos.File (getFileById, getFiles, updateFile, deleteFile, filterUnknownPaths) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Models (fileSchema)
@@ -9,6 +9,7 @@ import Conflix.Api.Models.File
 import qualified Conflix.Api.Models.File as Model
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Pagination
+import qualified Conflix.Api.Repos.Common as Repo
 import Conflix.Api.Repos.Internal.Utils
 import Data.Maybe (fromMaybe)
 import Data.Text
@@ -63,6 +64,9 @@ updateFile uuid (UpdateFile mquality mduration) = do
                         , from = pure ()
                         }
     return $ toModel <$> mfile
+
+deleteFile :: (MonadDb m) => UUID -> m ()
+deleteFile = Repo.delete fileSchema (.uuid)
 
 filterUnknownPaths :: (MonadDb m) => [Text] -> m [Text]
 filterUnknownPaths [] = pure []
