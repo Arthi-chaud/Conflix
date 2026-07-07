@@ -5,11 +5,14 @@ module Endpoints.ImageSpec (spec) where
 import qualified Conflix.Api.Db.Models
 import Conflix.Api.Models.Image (ImageType (..))
 import Conflix.Api.Models.ImageUpload (ImageUploadTarget (Artist))
+import Control.Concurrent (threadDelay)
+import Control.Monad
 import Control.Monad.Reader
 import Data.Aeson.Types
 import qualified Data.ByteString.Builder as BB
 import qualified Data.ByteString.Char8 as BS
 import qualified Data.ByteString.Lazy as LBS
+import Data.Maybe (isJust)
 import qualified Data.Text as T
 import Data.Text.Encoding (encodeUtf8)
 import Data.UUID
@@ -21,6 +24,7 @@ import Network.Wai.Test
 import Seed.Default
 import SetupApp
 import System.Directory (doesPathExist)
+import System.Environment (lookupEnv)
 import Test.Hspec
 import Test.Hspec.Wai
 import Test.Hspec.Wai.Internal
@@ -55,6 +59,10 @@ spec = withApp defaultRepo $ do
             artist <- decodeJSONResObject ares
             ((artist .: "image") >>= flip (.:) "id") `shouldParse` String imgId
 
+            liftIO $ do
+                -- NOTE: On CI, image processing takes longer, so let's freeze the main thread just a bit
+                isCI <- isJust <$> lookupEnv "CI"
+                when isCI $ threadDelay 2000000
             img2 <- get ("/images/" <> encodeUtf8 imgId) >>= decodeJSONResObject
             img2 .: "aspect_ratio" `shouldParse` Number 1
             img2 .: "blurhash" `shouldParse` String "UBE{ah-:8w%04V%K.R%e4oRk-pWE_2RRIBR*"
