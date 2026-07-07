@@ -1,6 +1,12 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Models.Chapter (Chapter (..), ChapterInclude (..), ChapterSortingKey (..), ChapterFilter (..)) where
+module Conflix.Api.Models.Chapter (
+    Chapter (..),
+    ChapterInclude (..),
+    ChapterSortingKey (..),
+    ChapterFilter (..),
+    ChapterDTO (..),
+) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist (Artist)
@@ -38,3 +44,13 @@ data ChapterFilter = Filter {movie :: Maybe UUID, artist :: Maybe UUID} deriving
 
 instance FromDbToModel (Db.Chapter Db.Result, Includeable (Maybe Image), Includeable Movie, Includeable Artist) Chapter where
     toModel (Db.Chapter{..}, thumbnail, movie, artist) = Chapter{..}
+
+data ChapterDTO = ChapterDTO
+    { name :: T.Text
+    , startTime :: Int64
+    , endTime :: Int64
+    , movieId :: UUID
+    }
+    deriving stock (Generic)
+
+deriveFromJSONAndSchemaForRecord ''ChapterDTO ""

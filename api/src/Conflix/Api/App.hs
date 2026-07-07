@@ -50,6 +50,7 @@ instance MonadDb AppM where
         case res of
             Right output -> return output
             Left err -> do
+                liftIO $ print err
                 case err of
                     (SessionUsageError execErr) ->
                         logAttention "Error running SQL statement." $ object ["error" .= show execErr]

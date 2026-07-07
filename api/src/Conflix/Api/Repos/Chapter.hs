@@ -1,6 +1,12 @@
-module Conflix.Api.Repos.Chapter (getChapterById, getChapters) where
+module Conflix.Api.Repos.Chapter (
+    getChapterById,
+    getChapters,
+    createChapter,
+    ChapterCreationError (..),
+) where
 
 import Conflix.Api.App
+import Conflix.Api.Db.Lock (MonadLockDb, withLockedDb)
 import Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Chapter
 import qualified Conflix.Api.Models.Chapter as Model
@@ -9,7 +15,10 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort
 import Conflix.Api.Repos.Internal.Utils
+import Control.Monad
+import Control.Monad.Except
 import Data.Functor.Contravariant
+import Data.Maybe (isJust)
 import Data.UUID
 import Rel8
 
@@ -72,3 +81,55 @@ instance SortKey ChapterSortingKey where
     sort = \case
         Sort ChapterName o -> (.name) >$< toOrder o
         Sort ChapterStartTime o -> (.startTime) >$< toOrder o
+
+data ChapterCreationError = MovieNotFound | InvalidTimes | ChapterAlreadyExists
+
+createChapter :: (MonadDb m, MonadLockDb m) => ChapterDTO -> m (Either ChapterCreationError Model.Chapter)
+createChapter dto = withLockedDb $ runExceptT $ do
+    when (dto.startTime > dto.endTime) $ throwError InvalidTimes
+    when (dto.startTime < 0) $ throwError InvalidTimes
+    mmoviePk <- withDb $ runMaybe $ do
+        select $ limit 1 $ do
+            m <- each movieSchema
+            where_ (m.uuid ==. lit dto.movieId)
+            return m.pk
+
+    moviePk <-
+        case mmoviePk of
+            Nothing -> throwError MovieNotFound
+            Just moviePk -> pure moviePk
+    chapterExists <-
+        isJust
+            <$> withDb
+                ( runMaybe $ do
+                    select $ limit 1 $ do
+                        c <- each chapterSchema
+                        where_ (c.moviePk ==. lit moviePk)
+                        where_ (c.startTime ==. lit dto.startTime)
+                        where_ (c.endTime ==. lit dto.endTime)
+                        return c.pk
+                )
+    when chapterExists $ throwError ChapterAlreadyExists
+
+    chapter <-
+        withDb $
+            run1 $
+                insert $
+                    Insert
+                        { rows =
+                            values
+                                [ Db.Chapter
+                                    { pk = unsafeDefault
+                                    , uuid = unsafeDefault
+                                    , name = lit dto.name
+                                    , startTime = lit dto.startTime
+                                    , endTime = lit dto.endTime
+                                    , thumbnailPk = Rel8.null
+                                    , moviePk = lit moviePk
+                                    }
+                                ]
+                        , onConflict = Abort
+                        , into = chapterSchema
+                        , returning = Returning id
+                        }
+    return $ chapterToModel (chapter, Nothing, Nothing, Nothing)

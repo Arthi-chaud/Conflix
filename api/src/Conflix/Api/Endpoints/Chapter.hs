@@ -8,6 +8,7 @@ import Conflix.Api.Error
 import Conflix.Api.Models.Chapter
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Chapter as Repo
+import Control.Monad
 import Data.UUID
 import Servant
 import Servant.Swagger.Tag
@@ -20,6 +21,10 @@ type API =
                 :> Summary "Get one chapter"
                 :> Get '[JSON] Chapter
              )
+                :<|> ( Summary "Register a new chapter"
+                        :> ReqBody '[JSON] ChapterDTO
+                        :> PostCreated '[JSON] Chapter
+                     )
                 :<|> ( FilterQueryParam ChapterFilter
                         :> IncludeQueryParam ChapterInclude
                         :> SortQueryParam ChapterSortingKey
@@ -30,7 +35,15 @@ type API =
            )
 
 endpoints :: ServerT API AppM
-endpoints = getChapter :<|> getChapters
+endpoints = getChapter :<|> createChapter :<|> getChapters
+
+createChapter :: ChapterDTO -> AppM Chapter
+createChapter =
+    Repo.createChapter >=> \case
+        Left Repo.MovieNotFound -> throwError $ mkError NotFound "Unknown movie id"
+        Left Repo.InvalidTimes -> throwError $ mkError BadRequest "Start time must be positive and inferior to end time"
+        Left Repo.ChapterAlreadyExists -> throwError $ mkError Conflict "A chapter at these times already exists for that movie"
+        Right chapter -> return chapter
 
 getChapter :: UUID -> Maybe (With ChapterInclude) -> AppM Chapter
 getChapter uuid include = do
