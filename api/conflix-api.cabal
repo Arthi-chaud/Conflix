@@ -13,7 +13,6 @@ author:         Arthi-chaud
 maintainer:     Arthi-chaud
 copyright:      2026 Arthi-chaud
 license:        BSD-3-Clause
-license-file:   LICENSE
 build-type:     Simple
 
 source-repository head
