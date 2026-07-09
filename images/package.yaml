@@ -1,0 +1,93 @@
+name:                conflix-images
+version:             0.1.0.0
+github:              "githubuser/images"
+license:             BSD-3-Clause
+author:              "Author name here"
+maintainer:          "example@example.com"
+copyright:           "2026 Author name here"
+
+description: Image Server for Conflix
+
+dependencies:
+  - base >= 4.7 && < 5
+  - aeson
+  - bytestring
+  - conflix-common
+  - microlens
+  - mtl
+  - servant
+  - servant-server
+  - servant-swagger
+  - swagger2
+  - uuid
+
+ghc-options:
+  - -Wall
+  - -Wcompat
+  - -Widentities
+  - -Wincomplete-record-updates
+  - -Wincomplete-uni-patterns
+  - -Wmissing-export-lists
+  - -Wmissing-home-modules
+  - -Wpartial-fields
+  - -Wredundant-constraints
+  - -Wno-orphans
+
+default-extensions:
+  - DataKinds
+  - DeriveAnyClass
+  - DeriveGeneric
+  - DerivingStrategies
+  - DuplicateRecordFields
+  - FlexibleInstances
+  - FlexibleContexts
+  - LambdaCase
+  - MultiParamTypeClasses
+  - NamedFieldPuns
+  - OverloadedRecordDot
+  - OverloadedStrings
+  - RankNTypes
+  - RecordWildCards
+  - StandaloneDeriving
+  - TemplateHaskell
+  - TypeApplications
+  - TypeFamilies
+  - TypeOperators
+  - TupleSections
+
+
+
+library:
+  source-dirs: src
+
+executables:
+  images:
+    main:                Main.hs
+    source-dirs:         app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - conflix-images
+    - conflix-api
+    - http-types
+    - scientific
+    - servant-swagger-ui
+    - swagger2
+    - text
+    - wai
+    - warp
+    - unix
+
+tests:
+  images-test:
+    main:                Spec.hs
+    source-dirs:         test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - conflix-images
+    - hpsec

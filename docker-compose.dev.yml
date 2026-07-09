@@ -23,6 +23,25 @@ services:
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
 
+  images:
+    init: true
+    restart: "on-failure"
+    build:
+      context: ./images
+      dockerfile: Dockerfile.dev
+    environment:
+      VERSION: dev
+      PORT: 4001
+      LOG_LEVEL: 0
+      POSTGRES_HOST: db
+      IMG_DIR: /app/data/img
+    ports:
+      - 4001:4001
+    volumes:
+      - ./:/app
+      - ./data/img:/app/data/img
+      - root_stack:/root/.stack
+      - project_stack:/app/.stack-work
   db:
     image: postgres:alpine3.22
     healthcheck:
@@ -31,6 +50,7 @@ services:
       timeout: 5s
       retries: 10
     env_file: .env
+
 volumes:
   project_stack:
   root_stack:

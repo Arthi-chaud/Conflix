@@ -1,0 +1,165 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.38.1.
+--
+-- see: https://github.com/sol/hpack
+
+name:           conflix-images
+version:        0.1.0.0
+description:    Image Server for Conflix
+homepage:       https://github.com/githubuser/images#readme
+bug-reports:    https://github.com/githubuser/images/issues
+author:         Author name here
+maintainer:     example@example.com
+copyright:      2026 Author name here
+license:        BSD-3-Clause
+build-type:     Simple
+
+source-repository head
+  type: git
+  location: https://github.com/githubuser/images
+
+library
+  exposed-modules:
+      Conflix.Images.Endpoint
+  other-modules:
+      Paths_conflix_images
+  autogen-modules:
+      Paths_conflix_images
+  hs-source-dirs:
+      src
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      DuplicateRecordFields
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      OverloadedRecordDot
+      OverloadedStrings
+      RankNTypes
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeApplications
+      TypeFamilies
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-common
+    , microlens
+    , mtl
+    , servant
+    , servant-server
+    , servant-swagger
+    , swagger2
+    , uuid
+  default-language: Haskell2010
+
+executable images
+  main-is: Main.hs
+  other-modules:
+      Paths_conflix_images
+  autogen-modules:
+      Paths_conflix_images
+  hs-source-dirs:
+      app
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      DuplicateRecordFields
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      OverloadedRecordDot
+      OverloadedStrings
+      RankNTypes
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeApplications
+      TypeFamilies
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-api
+    , conflix-common
+    , conflix-images
+    , http-types
+    , microlens
+    , mtl
+    , scientific
+    , servant
+    , servant-server
+    , servant-swagger
+    , servant-swagger-ui
+    , swagger2
+    , text
+    , unix
+    , uuid
+    , wai
+    , warp
+  default-language: Haskell2010
+
+test-suite images-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_conflix_images
+  autogen-modules:
+      Paths_conflix_images
+  hs-source-dirs:
+      test
+  default-extensions:
+      DataKinds
+      DeriveAnyClass
+      DeriveGeneric
+      DerivingStrategies
+      DuplicateRecordFields
+      FlexibleInstances
+      FlexibleContexts
+      LambdaCase
+      MultiParamTypeClasses
+      NamedFieldPuns
+      OverloadedRecordDot
+      OverloadedStrings
+      RankNTypes
+      RecordWildCards
+      StandaloneDeriving
+      TemplateHaskell
+      TypeApplications
+      TypeFamilies
+      TypeOperators
+      TupleSections
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , bytestring
+    , conflix-common
+    , conflix-images
+    , hpsec
+    , microlens
+    , mtl
+    , servant
+    , servant-server
+    , servant-swagger
+    , swagger2
+    , uuid
+  default-language: Haskell2010

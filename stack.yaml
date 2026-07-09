@@ -3,6 +3,7 @@ system-ghc: true
 packages:
   - api
   - common
+  - images
 extra-deps:
   - rel8-1.7.0.0
   - servant-queryparam-core-2.0.1
