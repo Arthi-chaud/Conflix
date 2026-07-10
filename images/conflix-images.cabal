@@ -149,7 +149,7 @@ test-suite images-test
     , bytestring
     , conflix-common
     , conflix-images
-    , hpsec
+    , hspec
     , microlens
     , mtl
     , servant

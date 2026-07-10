@@ -85,4 +85,4 @@ tests:
     - -with-rtsopts=-N
     dependencies:
     - conflix-images
-    - hpsec
+    - hspec
