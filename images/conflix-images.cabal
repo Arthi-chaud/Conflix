@@ -21,6 +21,7 @@ source-repository head
 
 library
   exposed-modules:
+      Conflix.Images.App
       Conflix.Images.Endpoints
   other-modules:
       Paths_conflix_images
@@ -55,12 +56,16 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
+    , directory
     , microlens
+    , microlens-mtl
+    , microlens-th
     , mtl
     , servant
     , servant-server
     , servant-swagger
     , swagger2
+    , text
     , uuid
   default-language: Haskell2010
 
@@ -100,13 +105,17 @@ executable images
     , bytestring
     , conflix-common
     , conflix-images
+    , directory
     , microlens
+    , microlens-mtl
+    , microlens-th
     , mtl
     , servant
     , servant-server
     , servant-swagger
     , servant-swagger-ui
     , swagger2
+    , text
     , uuid
     , wai
     , warp
@@ -149,12 +158,16 @@ test-suite images-test
     , bytestring
     , conflix-common
     , conflix-images
+    , directory
     , hspec
     , microlens
+    , microlens-mtl
+    , microlens-th
     , mtl
     , servant
     , servant-server
     , servant-swagger
     , swagger2
+    , text
     , uuid
   default-language: Haskell2010

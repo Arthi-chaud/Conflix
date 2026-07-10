@@ -4,7 +4,9 @@ import Conflix.Common.Image
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Conflix.Common.Server (errorFormatters, logRequest, onShutdown, swaggerDoc)
+import Conflix.Images.App (AppM, State (State))
 import Conflix.Images.Endpoints as Conflix
+import Control.Monad.Reader
 import Network.Wai
 import Network.Wai.Handler.Warp
 import Servant hiding (Endpoints)
@@ -12,14 +14,14 @@ import Servant.Swagger.UI
 
 type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Endpoints
 
-server :: Server API
+server :: ServerT API AppM
 server = swaggerSchemaUIServerT (swaggerDoc @Endpoints "Conflix Images") :<|> Conflix.endpoints
 
 api :: Proxy API
 api = Proxy
 
-app :: Application
-app = serveWithContext api (errorFormatters :. EmptyContext) server
+app :: State -> Application
+app s = serveWithContext api (errorFormatters :. EmptyContext) $ hoistServer api (`runReaderT` s) server
 
 main :: IO ()
 main = do
@@ -34,4 +36,4 @@ main = do
                         setLogger (\req st _ -> runLog $ logRequest req st) $
                             setPort port defaultSettings
 
-        runSettings settings app
+        runSettings settings (app $ State imgDir)
