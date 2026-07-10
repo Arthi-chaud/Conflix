@@ -7,12 +7,12 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Error
 import Conflix.Api.Models.File (File, FileFilter (..), UpdateFile)
 import qualified Conflix.Api.Repos.File as Repo
+import Conflix.Common.Swagger
 import Control.Monad
 import Data.Text (Text)
 import Data.Text.Encoding.Base64.URL (decodeBase64Untyped)
 import Data.UUID
 import Servant
-import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "File"

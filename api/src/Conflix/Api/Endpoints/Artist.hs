@@ -10,9 +10,9 @@ import Conflix.Api.Error
 import Conflix.Api.Models.Artist
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Artist as Repo
+import Conflix.Common.Swagger
 import Data.UUID
 import Servant
-import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Artist"

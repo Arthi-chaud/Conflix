@@ -9,6 +9,7 @@ import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.ImageUpload (ImageUpload)
 import qualified Conflix.Api.Repos.Image as Repo
 import Conflix.Common.Logger (logAttention_, logTrace_)
+import Conflix.Common.Swagger
 import Control.Concurrent (readChan, writeChan)
 import Control.Monad
 import Control.Monad.Reader (asks, liftIO)
@@ -16,7 +17,6 @@ import qualified Data.Text as T
 import Data.UUID
 import Servant
 import Servant.Multipart
-import Conflix.Common.Swagger
 import Text.Printf
 
 type API =

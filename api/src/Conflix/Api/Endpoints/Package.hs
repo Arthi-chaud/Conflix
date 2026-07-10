@@ -10,9 +10,9 @@ import Conflix.Api.Error
 import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Package
 import qualified Conflix.Api.Repos.Package as Repo
+import Conflix.Common.Swagger
 import Data.UUID
 import Servant
-import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Package"

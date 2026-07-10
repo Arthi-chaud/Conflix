@@ -8,10 +8,10 @@ import Conflix.Api.Error
 import Conflix.Api.Models.Chapter
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Chapter as Repo
+import Conflix.Common.Swagger
 import Control.Monad
 import Data.UUID
 import Servant
-import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Chapter"
