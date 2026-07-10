@@ -3,12 +3,12 @@
 module Conflix.Api.Endpoints.Image (API, endpoints) where
 
 import Conflix.Api.App
-import Conflix.Api.Error
 import Conflix.Api.ImageProcessor
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.ImageUpload (ImageUpload)
 import qualified Conflix.Api.Repos.Image as Repo
 import Conflix.Common.Logger (logAttention_, logTrace_)
+import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Control.Concurrent (readChan, writeChan)
 import Control.Monad

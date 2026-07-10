@@ -13,6 +13,7 @@ import Control.Exception.Base (SomeException, try)
 import Control.Monad
 import Data.List (isSuffixOf)
 import Data.UUID
+import GHC.Generics
 import System.Directory
 import System.Environment (getEnv)
 
@@ -34,7 +35,7 @@ checkImgDir dir canWrite = do
             when (canWrite && not (writable p)) $ fail "IMG_DIR is not writeable"
             unless (readable p) $ fail "IMG_DIR is not readable"
 
-data ImageQuality = Original deriving (Eq, Show)
+data ImageQuality = Original deriving (Eq, Show, Ord, Enum, Bounded, Generic)
 
 imageDir :: FilePath -> UUID -> FilePath
 imageDir fp uuid = (if "/" `isSuffixOf` fp then fp else fp <> "/") <> toString uuid

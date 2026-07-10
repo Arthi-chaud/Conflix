@@ -4,9 +4,9 @@ module Conflix.Api.Endpoints.File (API, endpoints) where
 
 import Conflix.Api.App
 import Conflix.Api.Endpoints.Internal.Utils
-import Conflix.Api.Error
 import Conflix.Api.Models.File (File, FileFilter (..), UpdateFile)
 import qualified Conflix.Api.Repos.File as Repo
+import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Control.Monad
 import Data.Text (Text)

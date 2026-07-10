@@ -6,10 +6,10 @@ module Conflix.Api.Endpoints.Package (API, endpoints) where
 
 import Conflix.Api.App
 import Conflix.Api.Endpoints.Internal.Utils
-import Conflix.Api.Error
 import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Package
 import qualified Conflix.Api.Repos.Package as Repo
+import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Data.UUID
 import Servant

@@ -11,9 +11,9 @@ module Conflix.Api.App (
 
 import Conflix.Api.Db.Class (MonadDb (..), runStatement)
 import Conflix.Api.Db.Lock
-import Conflix.Api.Error (Error (InternalError), mkError)
 import Conflix.Api.ImageProcessor
 import Conflix.Common.Logger
+import Conflix.Common.Server (Error (InternalError), mkError)
 import Control.Exception.Base
 import Control.Monad.Except (ExceptT (ExceptT))
 import Control.Monad.IO.Class

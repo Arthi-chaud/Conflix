@@ -47,7 +47,6 @@ library
       Conflix.Api.Endpoints.Movie
       Conflix.Api.Endpoints.Package
       Conflix.Api.Endpoints.Registration
-      Conflix.Api.Error
       Conflix.Api.Housekeeping
       Conflix.Api.ImageProcessor
       Conflix.Api.Internal.TH
