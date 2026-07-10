@@ -65,12 +65,9 @@ executables:
       - -with-rtsopts=-N
     dependencies:
       - conflix-api
-      - http-types
       - servant-swagger-ui
-      - swagger2
       - wai
       - warp
-      - unix
 
 library:
   source-dirs: src

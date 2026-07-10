@@ -12,7 +12,7 @@ import Data.Text (Text)
 import Data.Text.Encoding.Base64.URL (decodeBase64Untyped)
 import Data.UUID
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "File"

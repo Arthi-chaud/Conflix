@@ -12,7 +12,7 @@ import Conflix.Api.Models.Package
 import qualified Conflix.Api.Repos.Package as Repo
 import Data.UUID
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Package"

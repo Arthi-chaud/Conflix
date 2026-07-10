@@ -70,15 +70,10 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - conflix-images
-    - conflix-api
-    - http-types
-    - scientific
     - servant-swagger-ui
     - swagger2
-    - text
     - wai
     - warp
-    - unix
 
 tests:
   images-test:

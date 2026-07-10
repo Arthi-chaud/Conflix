@@ -5,7 +5,7 @@ import Conflix.Api.Error
 import Conflix.Api.Models.Registration
 import Conflix.Api.Registration (register)
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Registration"

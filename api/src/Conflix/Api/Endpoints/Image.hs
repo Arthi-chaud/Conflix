@@ -16,7 +16,7 @@ import qualified Data.Text as T
 import Data.UUID
 import Servant
 import Servant.Multipart
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 import Text.Printf
 
 type API =

@@ -21,7 +21,7 @@ source-repository head
 
 library
   exposed-modules:
-      Conflix.Images.Endpoint
+      Conflix.Images.Endpoints
   other-modules:
       Paths_conflix_images
   autogen-modules:
@@ -98,20 +98,15 @@ executable images
       aeson
     , base >=4.7 && <5
     , bytestring
-    , conflix-api
     , conflix-common
     , conflix-images
-    , http-types
     , microlens
     , mtl
-    , scientific
     , servant
     , servant-server
     , servant-swagger
     , servant-swagger-ui
     , swagger2
-    , text
-    , unix
     , uuid
     , wai
     , warp

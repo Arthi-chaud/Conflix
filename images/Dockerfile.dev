@@ -3,9 +3,9 @@ FROM haskell:9.8.4-slim-bullseye
 RUN stack install --resolver lts-23.28 ghcid
 
 RUN apt update -y && apt install --no-install-recommends -y \
-	liblzma-dev \
-	pkg-config
+    liblzma-dev \
+    pkg-config
 
 WORKDIR /app
 
-CMD ["stack", "build", "--exec", "ghcid --command \"stack ghci conflix-images:lib conflix-images:exe:images\" --test Main.main"]
+CMD ["stack", "build", "conflix-images:exe:images", "--exec", "ghcid --command \"stack ghci conflix-images:lib conflix-images:exe:images\" --test Main.main"]

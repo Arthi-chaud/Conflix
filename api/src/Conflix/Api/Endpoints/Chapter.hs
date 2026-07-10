@@ -11,7 +11,7 @@ import qualified Conflix.Api.Repos.Chapter as Repo
 import Control.Monad
 import Data.UUID
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Chapter"

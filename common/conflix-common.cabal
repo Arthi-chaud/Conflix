@@ -25,6 +25,8 @@ library
       Conflix.Common.Image
       Conflix.Common.Logger
       Conflix.Common.Port
+      Conflix.Common.Server
+      Conflix.Common.Swagger
   other-modules:
       Paths_conflix_common
   autogen-modules:
@@ -41,6 +43,7 @@ library
       LambdaCase
       MultiParamTypeClasses
       NamedFieldPuns
+      OverloadedStrings
       RecordWildCards
       StandaloneDeriving
       TemplateHaskell
@@ -50,11 +53,21 @@ library
   build-depends:
       aeson
     , base >=4.7 && <5
+    , bytestring
     , containers
     , directory
+    , http-types
     , log-base
+    , microlens
     , mtl
+    , scientific
+    , servant
+    , servant-server
+    , servant-swagger
+    , swagger2
     , text
     , time
+    , unix
     , uuid
+    , wai
   default-language: Haskell2010

@@ -1,0 +1,90 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE PolyKinds #-}
+{-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Conflix.Common.Server (
+    onShutdown,
+    errorFormatters,
+    logRequest,
+    swaggerDoc,
+    IndexResponse (..),
+) where
+
+import Conflix.Common.Logger
+import Control.Monad
+import Data.Aeson
+import Data.ByteString.Char8 as BS
+import Data.Data
+import Data.Scientific
+import Data.Swagger
+import Data.Text
+import Data.Text.Encoding
+import GHC.Generics
+import Lens.Micro
+import Network.HTTP.Types.Status
+import Network.Wai
+import Servant
+import Servant.API.ContentTypes
+import Servant.Swagger
+import System.Posix (Handler (Catch), installHandler, sigINT)
+
+onShutdown :: RunLogger () -> IO () -> IO ()
+onShutdown runLog action = void $ installHandler sigINT (Catch go) Nothing
+  where
+    go = runLog (logAttention_ "Shutting down...") >> action
+
+errorFormatters :: ErrorFormatters
+errorFormatters =
+    defaultErrorFormatters
+        { bodyParserErrorFormatter = const errorFormatter
+        , urlParseErrorFormatter = const errorFormatter
+        , notFoundErrorFormatter = (`errorFormatter` "Route not found")
+        }
+  where
+    errorFormatter req err =
+        let
+            value = object ["error" .= err]
+            accH = getAcceptHeader req
+         in
+            case handleAcceptH (Proxy :: Proxy '[JSON]) accH value of
+                Nothing -> err400{errBody = BS.fromStrict $ BS.pack err}
+                Just (ctypeH, body) ->
+                    err400
+                        { errBody = body
+                        , errHeaders = [("Content-Type", BS.toStrict ctypeH)]
+                        }
+
+logRequest :: Request -> Status -> LogT IO ()
+logRequest req st =
+    logTrace
+        (decodeUtf8Lenient $ rawPathInfo req)
+        $ object
+            [ "method" .= decodeUtf8Lenient (requestMethod req)
+            , "query" .= decodeUtf8Lenient (rawQueryString req)
+            , "status" .= scientific (fromIntegral $ statusCode st) 0
+            , "agent" .= maybe Null (String . decodeUtf8Lenient) (requestHeaderUserAgent req)
+            ]
+
+-- TODO: When the server is run in prod, specify to swagger the base path
+swaggerDoc :: forall endpoints. (HasSwagger endpoints) => Text -> Swagger
+swaggerDoc appName =
+    toSwagger (Proxy :: Proxy endpoints)
+        & info
+            . title
+            .~ appName
+
+data IndexResponse = IndexResponse
+    { message :: String
+    , version :: String
+    }
+    deriving (Eq, Show, Generic)
+
+instance ToJSON IndexResponse
+instance ToSchema IndexResponse where
+    declareNamedSchema proxy =
+        genericDeclareNamedSchema defaultSchemaOptions proxy
+            & mapped
+                . schema
+                . example
+                ?~ toJSON (IndexResponse "Generic welcome message" "v0.0.1")

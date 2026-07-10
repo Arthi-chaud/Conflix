@@ -3,7 +3,7 @@ module Conflix.Api.Endpoints.Housekeeping (API, endpoints) where
 import Conflix.Api.App
 import Conflix.Api.Housekeeping (runHousekeeping)
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Housekeeping"

@@ -12,7 +12,7 @@ import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Artist as Repo
 import Data.UUID
 import Servant
-import Servant.Swagger.Tag
+import Conflix.Common.Swagger
 
 type API =
     SwaggerTag "Artist"

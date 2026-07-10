@@ -77,7 +77,6 @@ library
       Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
       Servant.Swagger.Record
-      Servant.Swagger.Tag
   other-modules:
       Paths_conflix_api
   autogen-modules:
@@ -175,7 +174,6 @@ executable api
     , conflix-api
     , conflix-common
     , containers
-    , http-types
     , microlens
     , mtl
     , scientific
@@ -183,9 +181,7 @@ executable api
     , servant-server
     , servant-swagger
     , servant-swagger-ui
-    , swagger2
     , text
-    , unix
     , uuid
     , wai
     , warp
