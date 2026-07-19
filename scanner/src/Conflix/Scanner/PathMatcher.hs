@@ -1,5 +1,6 @@
 module Conflix.Scanner.PathMatcher (pathMatchersFromEnv) where
 
+import Conflix.Scanner.PathMatcher.ExprParser
 import Conflix.Scanner.PathMatcher.Types
 import Control.Applicative ((<|>))
 import Data.Bifunctor (Bifunctor (first))
@@ -8,9 +9,8 @@ import Data.Functor ((<&>))
 import Data.List (isPrefixOf)
 import Data.Maybe (mapMaybe)
 import qualified Data.Text as T
-import Data.Void
 import System.Environment (getEnvironment)
-import Text.Megaparsec (Parsec, errorBundlePretty, runParser)
+import Text.Megaparsec (errorBundlePretty, runParser)
 
 pathMatchersFromEnv :: IO (Maybe T.Text, [ParsedPathMatcher])
 pathMatchersFromEnv = do
@@ -44,6 +44,3 @@ parsePathMatcher p =
         (T.pack . errorBundlePretty)
         (runParser parsePathMatcherExpr p.sourceEnvVar p.expression)
         <&> (\expression -> p{expression})
-
-parsePathMatcherExpr :: Parsec Void T.Text PathMatcherExpr
-parsePathMatcherExpr = undefined

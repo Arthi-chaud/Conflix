@@ -13,9 +13,9 @@ type UnparsedPathMatcher = PathMatcher_ T.Text
 type ParsedPathMatcher = PathMatcher_ PathMatcherExpr
 
 data PathMatcher_ a = PathMatcher_
-    { sourceEnvVar :: String
-    , matcherType :: PathMatcherType
-    , expression :: a
+    { sourceEnvVar :: !String
+    , matcherType :: !PathMatcherType
+    , expression :: !a
     }
 
 data PathMatcherType
@@ -28,12 +28,13 @@ data PathMatcherType
     | PackageBannerPath
 
 data PathMatcherExpr
-    = Optional PathMatcherExpr
-    | Group T.Text
+    = Optional !PathMatcherExpr
+    | Group !T.Text
     | DirSlash
-    | Literal T.Text
-    | And PathMatcherExpr PathMatcherExpr
+    | Literal !T.Text
+    | And !PathMatcherExpr !PathMatcherExpr
     | Empty
+    deriving stock (Eq, Show)
 
 instance Semigroup PathMatcherExpr where
     (<>) = And

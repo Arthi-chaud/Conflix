@@ -23,6 +23,7 @@ library
   exposed-modules:
       Conflix.Scanner.Metadata
       Conflix.Scanner.PathMatcher
+      Conflix.Scanner.PathMatcher.ExprParser
       Conflix.Scanner.PathMatcher.Types
       Lib
   other-modules:
@@ -104,6 +105,7 @@ test-suite scanner-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      PathMatcher.ExprParserSpec
       Paths_conflix_scanner
   autogen-modules:
       Paths_conflix_scanner
