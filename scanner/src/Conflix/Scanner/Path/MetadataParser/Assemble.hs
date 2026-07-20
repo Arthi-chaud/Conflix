@@ -1,0 +1,23 @@
+module Conflix.Scanner.Path.MetadataParser.Assemble () where
+
+-- import Conflix.Scanner.Metadata
+-- import Conflix.Scanner.PathMatcher.Types
+-- import qualified Data.Text as T
+-- import Data.Void (Void)
+-- import Text.Megaparsec (Parsec)
+--
+-- pathParser :: [ParsedPathMatcher] -> Parsec Void T.Text PartialMetadata
+-- pathParser [] = fail "Empty list of parsers"
+-- pathParser matchers = fail ""
+--   where
+--     bannerMatchers = concatMatchers [PackagePath, PackageBannerPath]
+--     postersMatchers = concatMatchers [PackagePath, PackagePosterPath]
+--     movieMatchersMatchers = concatMatchers [MoviePath] ++ concatMatchers [PackagePath, MoviePath]
+--     -- TODO: What if metadata check fails because we used the pathmatcher of a movie in a package?
+--     extraMatchersMatchers = concatMatchers [PackagePath, ExtraPath]
+--
+--     concatMatchers [] = return []
+--     concatMatchers (t : ts) = do
+--         m <- filter (\m -> m.matcherType == t) matchers
+--         ms <- concatMatchers ts
+--         return (m : ms)

@@ -1,9 +1,8 @@
-module PathMatcher.ExprParserSpec (spec) where
+module Path.MetadataParser.ExprParserSpec (spec) where
 
-import Conflix.Scanner.PathMatcher.ExprParser (parsePathMatcherExpr)
-import Conflix.Scanner.PathMatcher.Types
+import Conflix.Scanner.Path.MetadataParser
+import qualified Data.Text as T
 import Test.Hspec
-import Text.Megaparsec
 
 spec :: Spec
 spec = do
@@ -32,7 +31,14 @@ spec = do
                     <> DirSlash
                     <> Optional (Group "Index" <> Literal " ")
                     <> Group "ExtraName"
+        it "parses standalone movie path" $ do
+            test "<LibraryRoot>/<ArtistName> - <MovieName>( <Year>)?" $
+                LibraryRoot
+                    <> Group "ArtistName"
+                    <> Literal " - "
+                    <> Group "MovieName"
+                    <> Optional (Literal " " <> Group "Year")
   where
-    test str ast = case runParser parsePathMatcherExpr "" str of
+    test str ast = case parseMetadataParserExpr "" str of
         (Right ast') -> ast' `shouldBe` ast
-        Left err -> fail $ errorBundlePretty err
+        Left err -> fail $ T.unpack err

@@ -22,9 +22,14 @@ source-repository head
 library
   exposed-modules:
       Conflix.Scanner.Metadata
-      Conflix.Scanner.PathMatcher
-      Conflix.Scanner.PathMatcher.ExprParser
-      Conflix.Scanner.PathMatcher.Types
+      Conflix.Scanner.Path
+      Conflix.Scanner.Path.GlobMatcher
+      Conflix.Scanner.Path.Internal
+      Conflix.Scanner.Path.MetadataParser
+      Conflix.Scanner.Path.MetadataParser.Assemble
+      Conflix.Scanner.Path.MetadataParser.Expr
+      Conflix.Scanner.Path.MetadataParser.Type
+      Conflix.Scanner.Path.UnparsedPathMatcher
       Lib
   other-modules:
       Paths_conflix_scanner
@@ -55,7 +60,8 @@ library
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
   build-depends:
-      base >=4.7 && <5
+      Glob
+    , base >=4.7 && <5
     , filepath
     , megaparsec
     , text
@@ -93,7 +99,8 @@ executable scanner
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      base >=4.7 && <5
+      Glob
+    , base >=4.7 && <5
     , conflix-scanner
     , filepath
     , megaparsec
@@ -105,7 +112,7 @@ test-suite scanner-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
-      PathMatcher.ExprParserSpec
+      Path.MetadataParser.ExprParserSpec
       Paths_conflix_scanner
   autogen-modules:
       Paths_conflix_scanner
@@ -134,7 +141,8 @@ test-suite scanner-test
       TupleSections
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      base >=4.7 && <5
+      Glob
+    , base >=4.7 && <5
     , conflix-scanner
     , filepath
     , hspec
