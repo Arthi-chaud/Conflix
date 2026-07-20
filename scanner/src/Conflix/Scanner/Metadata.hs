@@ -1,6 +1,8 @@
 module Conflix.Scanner.Metadata (
     -- * Metadata
-    Metadata (..),
+    MetadataF (..),
+    PartialMetadata,
+    Metadata,
     --- * Package
     PackageMetadataF (..),
     PartialPackageMetadata,
@@ -131,10 +133,13 @@ instance Semigroup PartialImageMetadata where
 instance Monoid PartialImageMetadata where
     mempty = ImageMetadataF mempty Nothing Nothing
 
-data Metadata f
+data MetadataF f
     = Movie (MovieMetadataF f)
     | Extra (ExtraMetadataF f)
     | Image (ImageMetadataF f)
+
+type PartialMetadata = MetadataF Maybe
+type Metadata = MetadataF Identity
 
 eitherField :: (Alternative f) => (a -> f b) -> a -> a -> f b
 eitherField f a b = f a <|> f b
