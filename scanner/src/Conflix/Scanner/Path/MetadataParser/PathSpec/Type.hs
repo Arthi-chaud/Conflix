@@ -1,7 +1,10 @@
 module Conflix.Scanner.Path.MetadataParser.PathSpec.Type (
-    PathSpec (..),
+    PathSpec,
+    PathSpec_ (..),
     PathSpecType (..),
     PathSpecAst (..),
+    DirectoryPathSpecType (..),
+    FilePathSpecType (..),
     mkPathSpec,
 ) where
 
@@ -9,13 +12,21 @@ import Conflix.Scanner.Path.Internal (EnvVarName)
 import Conflix.Scanner.Path.MetadataParser.CatchGroup
 import qualified Data.Text as T
 
-data PathSpecType
-    = PackagePath
-    | MoviePath
+data FilePathSpecType
+    = MoviePath
     | ExtraPath
     | ArtistImagePath
     | PackagePosterPath
     | PackageBannerPath
+    deriving (Eq, Show)
+
+data DirectoryPathSpecType
+    = PackagePath
+    deriving (Eq, Show)
+
+data PathSpecType
+    = Directory DirectoryPathSpecType
+    | File FilePathSpecType
     deriving (Eq, Show)
 
 data PathSpecAst
@@ -30,12 +41,14 @@ data PathSpecAst
 instance Semigroup PathSpecAst where
     (<>) = And
 
-data PathSpec = PathSpec
+data PathSpec_ ty = PathSpec_
     { envVar :: EnvVarName
-    , type_ :: PathSpecType
+    , type_ :: ty
     , ast :: PathSpecAst
     }
     deriving stock (Eq, Show)
 
+type PathSpec = PathSpec_ PathSpecType
+
 mkPathSpec :: EnvVarName -> PathSpecType -> PathSpecAst -> PathSpec
-mkPathSpec = PathSpec
+mkPathSpec = PathSpec_

@@ -10,13 +10,17 @@ data CatchGroup
     = PackageYear
     | PackageArtist
     | PackageName
-    | MovieArtist
+    | -- | If movies are standalone, will be used as parent package's artist
+      MovieArtist
     | MovieName
-    | MovieYear
+    | -- | If movies are standalone, will be used as parent package's year
+      MovieYear
     | ExtraArtist
     | ExtraName
     | ExtraType
     | ExtraIndex
+    | -- | For Images
+      ArtistName
     deriving (Eq, Show)
 
 pCatchGroup :: Parsec Void T.Text CatchGroup
@@ -33,6 +37,7 @@ pCatchGroup = foldr (\(s, group) rest -> (group <$ string' s) <|> rest) fail_ ca
         , ("ExtraType", ExtraType)
         , ("ExtraName", ExtraName)
         , ("ExtraIndex", ExtraIndex)
+        , ("ArtistName", ArtistName)
         ]
     fail_ = do
         unknownGroup <- takeWhile1P Nothing isAlpha

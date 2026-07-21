@@ -26,9 +26,9 @@ library
       Conflix.Scanner.Path.GlobMatcher
       Conflix.Scanner.Path.Internal
       Conflix.Scanner.Path.MetadataParser
-      Conflix.Scanner.Path.MetadataParser.Assemble
       Conflix.Scanner.Path.MetadataParser.CatchGroup
       Conflix.Scanner.Path.MetadataParser.Parser
+      Conflix.Scanner.Path.MetadataParser.PathSpec.Assemble
       Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
       Conflix.Scanner.Path.MetadataParser.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
@@ -114,6 +114,7 @@ test-suite scanner-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Path.MetadataParser.PathSpec.AssembleSpec
       Path.MetadataParser.PathSpec.ParserSpec
       Paths_conflix_scanner
   autogen-modules:

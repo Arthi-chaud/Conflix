@@ -3,7 +3,6 @@ module Conflix.Scanner.Path (
 ) where
 
 import Conflix.Scanner.Path.GlobMatcher
-import Conflix.Scanner.Path.MetadataParser.Parser
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import Conflix.Scanner.Path.UnparsedPathMatcher
@@ -26,11 +25,11 @@ pathProcessorsFromEnv = do
 
 mkUnparsedMatcher :: String -> String -> Maybe UnparsedPathMatcher
 mkUnparsedMatcher matcherName matcherValue =
-    match "PACKAGE_PATH" (Spec PackagePath)
-        <|> match "MOVIE_PATH" (Spec MoviePath)
-        <|> match "EXTRA_PATH" (Spec ExtraPath)
-        <|> match "PACKAGE_POSTER_PATH" (Spec PackagePosterPath)
-        <|> match "PACKAGE_BANNER_PATH" (Spec PackageBannerPath)
+    match "PACKAGE_PATH" (Spec $ Directory PackagePath)
+        <|> match "MOVIE_PATH" (Spec $ File MoviePath)
+        <|> match "EXTRA_PATH" (Spec $ File ExtraPath)
+        <|> match "PACKAGE_POSTER_PATH" (Spec $ File PackagePosterPath)
+        <|> match "PACKAGE_BANNER_PATH" (Spec $ File PackageBannerPath)
         <|> match "FILE_IGNORE" (Glob IgnorePath)
   where
     match key matcherType =

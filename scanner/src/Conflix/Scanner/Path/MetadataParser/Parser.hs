@@ -1,7 +1,6 @@
 module Conflix.Scanner.Path.MetadataParser.Parser (PathParser) where
 
 import Conflix.Scanner.Metadata
-import Conflix.Scanner.Path.MetadataParser.Assemble
 import Data.Functor ((<&>))
 import Data.List (sortOn)
 import qualified Data.Text as T
