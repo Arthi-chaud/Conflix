@@ -1,43 +1,43 @@
-module Path.MetadataParser.ExprParserSpec (spec) where
+module Path.MetadataParser.ExprSpec (spec) where
 
 import Conflix.Scanner.Path.MetadataParser
 import qualified Data.Text as T
 import Test.Hspec
 
 spec :: Spec
-spec = do
+spec = describe "Parser" $ do
     describe "Unit" $ do
         it "parses literals" $ do
             test "abc" (Literal "abc")
         it "parses slashes" $ do
             test "a/b" (Literal "a" <> DirSlash <> Literal "b")
         it "parses group" $ do
-            test "<ArtistName>" (Group "ArtistName")
+            test "<MovieArtist>" (CatchGroup MovieArtist)
         it "parses optional" $ do
-            test "(<Index>)?" (Optional $ Group "Index")
+            test "(<ExtraIndex>)?" (Optional $ CatchGroup ExtraIndex)
         it "parses escaped literals" $ do
             test "\\(A\\)" $ Literal "(" <> Literal "A" <> Literal ")"
     describe "Real examples" $ do
         it "parses package path" $ do
-            test "<ArtistName>/<PackageName>( <PackageYear>)?/" $
-                Group "ArtistName"
+            test "<PackageArtist>/<PackageName>( <PackageYear>)?/" $
+                CatchGroup PackageArtist
                     <> DirSlash
-                    <> Group "PackageName"
-                    <> Optional (Literal " " <> Group "PackageYear")
+                    <> CatchGroup PackageName
+                    <> Optional (Literal " " <> CatchGroup PackageYear)
                     <> DirSlash
         it "parses extra path" $ do
-            test "Extras/(<Index> )?<ExtraName>" $
+            test "Extras/(<ExtraIndex> )?<ExtraName>" $
                 Literal "Extras"
                     <> DirSlash
-                    <> Optional (Group "Index" <> Literal " ")
-                    <> Group "ExtraName"
+                    <> Optional (CatchGroup ExtraIndex <> Literal " ")
+                    <> CatchGroup ExtraName
         it "parses standalone movie path" $ do
-            test "<LibraryRoot>/<ArtistName> - <MovieName>( <Year>)?" $
+            test "<LibraryRoot>/<MovieArtist> - <MovieName>( <MovieYear>)?" $
                 LibraryRoot
-                    <> Group "ArtistName"
+                    <> CatchGroup MovieArtist
                     <> Literal " - "
-                    <> Group "MovieName"
-                    <> Optional (Literal " " <> Group "Year")
+                    <> CatchGroup MovieName
+                    <> Optional (Literal " " <> CatchGroup MovieYear)
   where
     test str ast = case parseMetadataParserExpr "" str of
         (Right ast') -> ast' `shouldBe` ast

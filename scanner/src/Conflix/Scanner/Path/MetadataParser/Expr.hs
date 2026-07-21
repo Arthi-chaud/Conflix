@@ -4,8 +4,8 @@ module Conflix.Scanner.Path.MetadataParser.Expr (
 ) where
 
 import Conflix.Scanner.Path.Internal
+import Conflix.Scanner.Path.MetadataParser.CatchGroup
 import Data.Bifunctor (first)
-import Data.Char
 import qualified Data.Text as T
 import Data.Void (Void)
 import Text.Megaparsec
@@ -14,7 +14,7 @@ import Text.Megaparsec.Char
 data MetadataParserExpr
     = Optional !MetadataParserExpr
     | LibraryRoot
-    | Group !T.Text
+    | CatchGroup !CatchGroup
     | DirSlash
     | Literal !T.Text
     | And !MetadataParserExpr !MetadataParserExpr
@@ -65,11 +65,7 @@ pOptional :: ExprParser
 pOptional = Optional <$> between (char '(') (string ")?") pMetadataParserExprs
 
 pGroup :: ExprParser
-pGroup = Group <$> between (char '<') (char '>') pGroupName
-  where
-    pGroupName :: Parser T.Text
-    -- TODO: Validate that the first character is uppercase
-    pGroupName = takeWhile1P Nothing isAlpha
+pGroup = CatchGroup <$> between (char '<') (char '>') pCatchGroup
 
 pSlash :: ExprParser
 pSlash = DirSlash <$ char '/' -- TODO: Handle window's dir separator
