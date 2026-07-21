@@ -14,7 +14,7 @@ assemblePathSpecs parsers = movieMatchers ++ extraMatchers ++ posterMatchers ++ 
   where
     bannerMatchers = concatPathSpecs parsers [Directory PackagePath, File PackageBannerPath]
     posterMatchers = concatPathSpecs parsers [Directory PackagePath, File PackagePosterPath]
-    artistPosterMatchers = concatPathSpecs parsers [File ArtistImagePath]
+    artistPosterMatchers = concatPathSpecs parsers [File ArtistAvatarPath]
     extraMatchers = concatPathSpecs parsers [Directory PackagePath, File ExtraPath]
     movieMatchers =
         concatPathSpecs parsers [File MoviePath]
@@ -35,7 +35,7 @@ concatPathSpecs_ parsers (ty : tys) i = do
     tyPathSpec <- sort_ $ filter (\p -> p.type_ == ty) parsers
     case (tyPathSpecs, tyPathSpec.type_) of
         ([], Directory _) -> error "The last path spec cannot be one of a directory"
-        ([], File ty) -> [PathSpec_{envVar = tyPathSpec.envVar, type_ = ty, ast = tyPathSpec.ast}]
+        ([], File ty') -> [PathSpec_{envVar = tyPathSpec.envVar, type_ = ty', ast = tyPathSpec.ast}]
         (_, _) -> fmap (\spec -> spec{ast = tyPathSpec.ast `concatWithSlash` spec.ast}) tyPathSpecs
   where
     sort_ =

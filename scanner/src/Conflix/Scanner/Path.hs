@@ -44,6 +44,6 @@ parseMatcher pm = case pm.type_ of
     Glob globType ->
         Left . mkGlobMatcher pm.envVar globType
             <$> parseGlobMatcher pm.envVar pm.textValue
-    Spec globType ->
-        Right . mkPathSpec pm.envVar globType
-            <$> parsePathSpecAst pm.envVar pm.textValue
+    Spec specType ->
+        Right . mkPathSpec pm.envVar specType
+            <$> parsePathSpecAst pm.envVar pm.textValue specType

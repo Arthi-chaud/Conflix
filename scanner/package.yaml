@@ -13,6 +13,7 @@ dependencies:
   - filepath
   - Glob
   - megaparsec
+  - mtl
   - text
   - time
 

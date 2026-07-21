@@ -3,19 +3,19 @@ module Conflix.Scanner.Path.MetadataParser.PathSpec.Type (
     PathSpec_ (..),
     PathSpecType (..),
     PathSpecAst (..),
+    PathSpecMetadata (..),
     DirectoryPathSpecType (..),
     FilePathSpecType (..),
     mkPathSpec,
 ) where
 
 import Conflix.Scanner.Path.Internal (EnvVarName)
-import Conflix.Scanner.Path.MetadataParser.CatchGroup
 import qualified Data.Text as T
 
 data FilePathSpecType
     = MoviePath
     | ExtraPath
-    | ArtistImagePath
+    | ArtistAvatarPath
     | PackagePosterPath
     | PackageBannerPath
     deriving (Eq, Show)
@@ -32,11 +32,26 @@ data PathSpecType
 data PathSpecAst
     = Optional !PathSpecAst
     | LibraryRoot
-    | CatchGroup !CatchGroup
+    | Metadata !PathSpecMetadata
     | DirSlash
     | Literal !T.Text
     | And !PathSpecAst !PathSpecAst
     deriving stock (Eq, Show)
+
+data PathSpecMetadata
+    = PackageYear
+    | PackageArtist
+    | PackageName
+    | MovieArtist
+    | MovieName
+    | -- | If movies are standalone, will be used as parent package's year
+      MovieYear
+    | ExtraArtist
+    | ExtraName
+    | ExtraType
+    | ExtraIndex
+    | AvatarArtist
+    deriving (Eq, Show)
 
 instance Semigroup PathSpecAst where
     (<>) = And

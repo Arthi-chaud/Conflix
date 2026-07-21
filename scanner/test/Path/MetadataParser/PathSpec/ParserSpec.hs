@@ -1,6 +1,7 @@
 module Path.MetadataParser.PathSpec.ParserSpec (spec) where
 
 import Conflix.Scanner.Path.MetadataParser
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import qualified Data.Text as T
 import Test.Hspec
 
@@ -8,37 +9,44 @@ spec :: Spec
 spec = do
     describe "Unit" $ do
         it "parses literals" $ do
-            test "abc" (Literal "abc")
+            test_ "abc" (Literal "abc")
         it "parses slashes" $ do
-            test "a/b" (Literal "a" <> DirSlash <> Literal "b")
+            test_ "a/b" (Literal "a" <> DirSlash <> Literal "b")
         it "parses group" $ do
-            test "<MovieArtist>" (CatchGroup MovieArtist)
+            test_ "<MovieArtist>" (Metadata MovieArtist)
         it "parses optional" $ do
-            test "(<ExtraIndex>)?" (Optional $ CatchGroup ExtraIndex)
+            test_ "(<ExtraIndex>)?" (Optional $ Metadata ExtraIndex)
         it "parses escaped literals" $ do
-            test "\\(A\\)" $ Literal "(" <> Literal "A" <> Literal ")"
+            test_ "\\(A\\)" $ Literal "(" <> Literal "A" <> Literal ")"
     describe "Real examples" $ do
         it "parses package path" $ do
-            test "<PackageArtist>/<PackageName>( <PackageYear>)?/" $
-                CatchGroup PackageArtist
+            test "<PackageArtist>/<PackageName>( <PackageYear>)?/" (Directory PackagePath) $
+                Metadata PackageArtist
                     <> DirSlash
-                    <> CatchGroup PackageName
-                    <> Optional (Literal " " <> CatchGroup PackageYear)
+                    <> Metadata PackageName
+                    <> Optional (Literal " " <> Metadata PackageYear)
                     <> DirSlash
         it "parses extra path" $ do
-            test "Extras/(<ExtraIndex> )?<ExtraName>" $
+            test "Extras/(<ExtraIndex> )?<ExtraName>" (File ExtraPath) $
                 Literal "Extras"
                     <> DirSlash
-                    <> Optional (CatchGroup ExtraIndex <> Literal " ")
-                    <> CatchGroup ExtraName
-        it "parses standalone movie path" $ do
-            test "<LibraryRoot>/<MovieArtist> - <MovieName>( <MovieYear>)?" $
+                    <> Optional (Metadata ExtraIndex <> Literal " ")
+                    <> Metadata ExtraName
+        it "parses standalone movie path, with ambiguous tags" $ do
+            test "<LibraryRoot>/<Artist> - <Title>( <Year>)?" (File MoviePath) $
                 LibraryRoot
-                    <> CatchGroup MovieArtist
+                    <> Metadata MovieArtist
                     <> Literal " - "
-                    <> CatchGroup MovieName
-                    <> Optional (Literal " " <> CatchGroup MovieYear)
+                    <> Metadata MovieName
+                    <> Optional (Literal " " <> Metadata MovieYear)
+        it "parses avatar path, with ambiguous tag" $ do
+            test "<LibraryRoot>/<Artist>/banner" (File ArtistAvatarPath) $
+                LibraryRoot
+                    <> Metadata AvatarArtist
+                    <> DirSlash
+                    <> Literal "banner"
   where
-    test str ast = case parsePathSpecAst "" str of
+    test_ str = test str (File MoviePath)
+    test str ty ast = case parsePathSpecAst "" str ty of
         (Right ast') -> ast' `shouldBe` ast
         Left err -> fail $ T.unpack err

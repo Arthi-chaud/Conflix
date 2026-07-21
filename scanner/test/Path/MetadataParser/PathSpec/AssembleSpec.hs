@@ -28,7 +28,7 @@ spec = do
         it "has extra path spec" $ do
             pathSpecExists "<PackageArtist>/<PackageName>/(<ExtraIndex> )?<ExtraName>(-<ExtraType>)?"
   where
-    parseAst str = case parsePathSpecAst "" str of
+    parseAst str = case parsePathSpecAst "" str (File MoviePath) of
         Left err -> fail $ show err
         Right ast -> return $ toList ast
     pathSpecExists str = do
@@ -51,7 +51,7 @@ spec = do
         , mkPathSpec_ (File MoviePath) "<MovieName>"
         , mkPathSpec_ (File MoviePath) "<LibraryRoot>/<MovieArtist> - <MovieName>"
         , mkPathSpec_ (File ExtraPath) "(<ExtraIndex> )?<ExtraName>(-<ExtraType>)?"
-        , mkPathSpec_ (File ArtistImagePath) "<ArtistName>/avatar"
+        , mkPathSpec_ (File ArtistAvatarPath) "<AvatarArtist>/avatar"
         , mkPathSpec_ (File PackageBannerPath) "banner"
         , mkPathSpec_ (File PackagePosterPath) "poster"
         ]
@@ -59,4 +59,4 @@ spec = do
         PathSpec_
             ""
             ty
-            (fromRight (error "couldnt parse pathspec") (parsePathSpecAst "" txt))
+            (fromRight (error "couldnt parse pathspec") (parsePathSpecAst "" txt ty))

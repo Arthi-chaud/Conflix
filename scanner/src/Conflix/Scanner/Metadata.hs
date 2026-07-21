@@ -22,6 +22,10 @@ module Conflix.Scanner.Metadata (
     ImageType (..),
     PartialImageMetadata,
     ImageMetadata,
+    --- * Avatar
+    AvatarMetadataF (..),
+    PartialAvatarMetadata,
+    AvatarMetadata,
 ) where
 
 import Control.Applicative (Alternative, (<|>))
@@ -121,6 +125,14 @@ data ImageType = Banner | Poster | Thumbnail
 
 type PartialImageMetadata = ImageMetadataF Maybe
 type ImageMetadata = ImageMetadataF Identity
+
+data AvatarMetadataF f = AvatarMetadataF
+    { artistName :: f T.Text
+    , filePath :: f T.Text
+    }
+
+type PartialAvatarMetadata = AvatarMetadataF Maybe
+type AvatarMetadata = AvatarMetadataF Identity
 
 instance Semigroup PartialImageMetadata where
     a <> b =
