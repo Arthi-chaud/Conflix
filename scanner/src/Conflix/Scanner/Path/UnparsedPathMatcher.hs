@@ -5,12 +5,12 @@ module Conflix.Scanner.Path.UnparsedPathMatcher (
 
 import Conflix.Scanner.Path.GlobMatcher (GlobMatcherType)
 import Conflix.Scanner.Path.Internal (EnvVarName)
-import Conflix.Scanner.Path.MetadataParser.Type (MetadataParserType)
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import qualified Data.Text as T
 
 data UnparsedPathMatcherType
-    = Glob GlobMatcherType
-    | Metadata MetadataParserType
+    = Glob !GlobMatcherType
+    | Spec !PathSpecType
     deriving (Eq, Show)
 
 data UnparsedPathMatcher = UnparsedPathMatcher

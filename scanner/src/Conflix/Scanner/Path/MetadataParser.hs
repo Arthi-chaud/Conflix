@@ -1,10 +1,11 @@
 module Conflix.Scanner.Path.MetadataParser (
-    MetadataParserType (..),
+    PathSpec (..),
+    PathSpecType (..),
+    PathSpecAst (..),
     CatchGroup (..),
-    MetadataParserExpr (..),
-    parseMetadataParserExpr,
+    parsePathSpecAst,
 ) where
 
 import Conflix.Scanner.Path.MetadataParser.CatchGroup
-import Conflix.Scanner.Path.MetadataParser.Expr
-import Conflix.Scanner.Path.MetadataParser.Type
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Type

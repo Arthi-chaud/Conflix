@@ -28,9 +28,9 @@ library
       Conflix.Scanner.Path.MetadataParser
       Conflix.Scanner.Path.MetadataParser.Assemble
       Conflix.Scanner.Path.MetadataParser.CatchGroup
-      Conflix.Scanner.Path.MetadataParser.Expr
       Conflix.Scanner.Path.MetadataParser.Parser
-      Conflix.Scanner.Path.MetadataParser.Type
+      Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
+      Conflix.Scanner.Path.MetadataParser.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
       Lib
   other-modules:
@@ -114,7 +114,7 @@ test-suite scanner-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
-      Path.MetadataParser.ExprSpec
+      Path.MetadataParser.PathSpec.ParserSpec
       Paths_conflix_scanner
   autogen-modules:
       Paths_conflix_scanner

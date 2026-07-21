@@ -1,11 +1,11 @@
-module Path.MetadataParser.ExprSpec (spec) where
+module Path.MetadataParser.PathSpec.ParserSpec (spec) where
 
 import Conflix.Scanner.Path.MetadataParser
 import qualified Data.Text as T
 import Test.Hspec
 
 spec :: Spec
-spec = describe "Parser" $ do
+spec = do
     describe "Unit" $ do
         it "parses literals" $ do
             test "abc" (Literal "abc")
@@ -39,6 +39,6 @@ spec = describe "Parser" $ do
                     <> CatchGroup MovieName
                     <> Optional (Literal " " <> CatchGroup MovieYear)
   where
-    test str ast = case parseMetadataParserExpr "" str of
+    test str ast = case parsePathSpecAst "" str of
         (Right ast') -> ast' `shouldBe` ast
         Left err -> fail $ T.unpack err

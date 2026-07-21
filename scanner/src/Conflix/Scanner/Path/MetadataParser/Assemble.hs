@@ -1,47 +1,41 @@
-module Conflix.Scanner.Path.MetadataParser.Assemble (assembleParsers) where
+module Conflix.Scanner.Path.MetadataParser.Assemble (assemblePathSpecs) where
 
-import Conflix.Scanner.Metadata
-import Conflix.Scanner.Path.MetadataParser.Expr
-import Conflix.Scanner.Path.MetadataParser.Type
-import Data.Functor ((<&>))
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import Data.List (sortOn)
-import qualified Data.Text as T
-import Data.Void
-import Text.Megaparsec (Parsec, runParser)
 
 -- TODO: Add slash between if needed
 
 -- | The returned parsers are ordered by probability of file type
-assembleParsers :: [MetadataParser] -> [MetadataParserExpr]
-assembleParsers parsers = movieMatchers ++ extraMatchers ++ posterMatchers ++ artistPosterMatchers ++ bannerMatchers
+assemblePathSpecs :: [PathSpec] -> [PathSpecAst]
+assemblePathSpecs parsers = movieMatchers ++ extraMatchers ++ posterMatchers ++ artistPosterMatchers ++ bannerMatchers
   where
-    bannerMatchers = concatParsers parsers [PackagePath, PackageBannerPath]
-    posterMatchers = concatParsers parsers [PackagePath, PackagePosterPath]
-    artistPosterMatchers = concatParsers parsers [ArtistImagePath]
-    extraMatchers = concatParsers parsers [PackagePath, ExtraPath]
-    movieMatchers = concatParsers parsers [MoviePath] ++ concatParsers parsers [PackagePath, MoviePath]
+    bannerMatchers = concatPathSpecs parsers [PackagePath, PackageBannerPath]
+    posterMatchers = concatPathSpecs parsers [PackagePath, PackagePosterPath]
+    artistPosterMatchers = concatPathSpecs parsers [ArtistImagePath]
+    extraMatchers = concatPathSpecs parsers [PackagePath, ExtraPath]
+    movieMatchers = concatPathSpecs parsers [MoviePath] ++ concatPathSpecs parsers [PackagePath, MoviePath]
 
-concatParsers ::
+concatPathSpecs ::
     -- | The list of parsers
-    [MetadataParser] ->
+    [PathSpec] ->
     -- | The list of types, says what the order of the parser, using their type
-    [MetadataParserType] ->
-    [MetadataParserExpr]
-concatParsers parsers tys = concatParsers_ parsers tys 0
+    [PathSpecType] ->
+    [PathSpecAst]
+concatPathSpecs parsers tys = concatPathSpecs_ parsers tys 0
 
-concatParsers_ :: [MetadataParser] -> [MetadataParserType] -> Int -> [MetadataParserExpr]
-concatParsers_ _ [] _ = []
-concatParsers_ parsers (ty : tys) i = do
-    let tyParsers = concatParsers_ parsers tys (i + 1)
-    tyParser <- sort_ $ filter (\p -> p.type_ == ty) parsers
-    fmap (tyParser.ast <>) tyParsers
+concatPathSpecs_ :: [PathSpec] -> [PathSpecType] -> Int -> [PathSpecAst]
+concatPathSpecs_ _ [] _ = []
+concatPathSpecs_ parsers (ty : tys) i = do
+    let tyPathSpecs = concatPathSpecs_ parsers tys (i + 1)
+    tyPathSpec <- sort_ $ filter (\p -> p.type_ == ty) parsers
+    fmap (tyPathSpec.ast <>) tyPathSpecs
   where
     sort_ =
         if i == 0
             then sortOn (not . startsAtLibraryRoot . (.ast))
             else filter (not . startsAtLibraryRoot . (.ast))
 
-startsAtLibraryRoot :: MetadataParserExpr -> Bool
+startsAtLibraryRoot :: PathSpecAst -> Bool
 startsAtLibraryRoot = \case
     (And LibraryRoot _) -> True
     _ -> False
