@@ -26,8 +26,8 @@ library
       Conflix.Scanner.Path.GlobMatcher
       Conflix.Scanner.Path.Internal
       Conflix.Scanner.Path.MetadataParser
-      Conflix.Scanner.Path.MetadataParser.Parser
-      Conflix.Scanner.Path.MetadataParser.PathSpec.Assemble
+      Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled
+      Conflix.Scanner.Path.MetadataParser.PathSpec.Compiled
       Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
       Conflix.Scanner.Path.MetadataParser.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
@@ -63,6 +63,7 @@ library
   build-depends:
       Glob
     , base >=4.7 && <5
+    , bytestring
     , filepath
     , megaparsec
     , mtl
@@ -103,6 +104,7 @@ executable scanner
   build-depends:
       Glob
     , base >=4.7 && <5
+    , bytestring
     , conflix-scanner
     , filepath
     , megaparsec
@@ -147,6 +149,7 @@ test-suite scanner-test
   build-depends:
       Glob
     , base >=4.7 && <5
+    , bytestring
     , conflix-scanner
     , filepath
     , hspec

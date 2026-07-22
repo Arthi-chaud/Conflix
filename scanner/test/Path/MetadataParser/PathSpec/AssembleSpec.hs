@@ -1,6 +1,6 @@
 module Path.MetadataParser.PathSpec.AssembleSpec (spec) where
 
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Assemble (assemblePathSpecs)
+import Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled (assemblePathSpecs)
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import Control.Monad

@@ -33,6 +33,7 @@ pkgs.mkShell {
     pkg-config
     sleek
     libpq
+    pcre
   ]);
 
   NIX_PATH = "nixpkgs=" + pkgs.path;

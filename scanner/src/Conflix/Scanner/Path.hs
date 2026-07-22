@@ -3,8 +3,7 @@ module Conflix.Scanner.Path (
 ) where
 
 import Conflix.Scanner.Path.GlobMatcher
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.MetadataParser
 import Conflix.Scanner.Path.UnparsedPathMatcher
 import Control.Applicative ((<|>))
 import Data.Either (partitionEithers)
@@ -13,15 +12,17 @@ import Data.Maybe (mapMaybe)
 import qualified Data.Text as T
 import System.Environment (getEnvironment)
 
-pathProcessorsFromEnv :: IO (Either T.Text ([GlobMatcher], [PathSpec]))
+pathProcessorsFromEnv :: IO (Either T.Text ([GlobMatcher], [CompiledPathSpec]))
 pathProcessorsFromEnv = do
     env <- getEnvironment
     let unparsedMatchers = mapMaybe (uncurry mkUnparsedMatcher) env
-        (errs, matchers) = partitionEithers <$> partitionEithers (parseMatcher <$> unparsedMatchers)
-    return $
-        if null errs
-            then Right matchers
-            else Left $ T.unlines errs
+        (errs, (globs, pathSpecs)) = partitionEithers <$> partitionEithers (parseMatcher <$> unparsedMatchers)
+    pure $
+        if not (null errs)
+            then Left $ T.unlines errs
+            else
+                let compiledPathSpecs = compilePathSpec <$> assemblePathSpecs pathSpecs
+                 in Right (globs, compiledPathSpecs)
 
 mkUnparsedMatcher :: String -> String -> Maybe UnparsedPathMatcher
 mkUnparsedMatcher matcherName matcherValue =

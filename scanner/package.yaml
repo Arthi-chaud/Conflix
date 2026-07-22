@@ -10,6 +10,7 @@ description: Image Server for Conflix
 
 dependencies:
   - base >= 4.7 && < 5
+  - bytestring
   - filepath
   - Glob
   - megaparsec

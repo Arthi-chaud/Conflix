@@ -1,4 +1,4 @@
-module Conflix.Scanner.Path.MetadataParser.PathSpec.Assemble (
+module Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled (
     AssembledPathSpec,
     assemblePathSpecs,
 ) where
