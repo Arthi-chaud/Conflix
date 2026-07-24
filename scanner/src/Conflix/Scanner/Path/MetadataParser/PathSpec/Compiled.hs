@@ -1,23 +1,31 @@
 module Conflix.Scanner.Path.MetadataParser.PathSpec.Compiled (
     CompiledPathSpec (..),
     compilePathSpec,
+    runPathSpec,
 ) where
 
-import Conflix.Scanner.Metadata (PartialMetadata)
+import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path.Internal
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled
 import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import Control.Applicative
 import Control.Monad (when)
 import Control.Monad.State
-import Data.Char (isLower)
 import Data.Functor
+import Data.Maybe
+import qualified Data.Text as T
+import Data.Time (UTCTime (UTCTime))
+import Data.Time.Calendar.OrdinalDate (fromOrdinalDate)
 import Data.Void (Void)
+import Data.Word
+import Lens.Micro
+import Lens.Micro.Mtl
 import Text.Megaparsec hiding (State)
 import Text.Megaparsec.Char (char, string')
 import Text.Megaparsec.Char.Lexer (decimal)
 
-type MetadataParser = ParsecT Void Path (State PartialMetadata) ()
+type Parser = ParsecT Void Path (State PartialMetadata)
+type MetadataParser = Parser ()
 
 data CompiledPathSpec = CompiledPathSpec
     { pathSpec :: AssembledPathSpec
@@ -27,9 +35,18 @@ data CompiledPathSpec = CompiledPathSpec
 compilePathSpec :: AssembledPathSpec -> CompiledPathSpec
 compilePathSpec pathSpec = CompiledPathSpec pathSpec (toMetadataParser pathSpec.ast)
 
+runPathSpec :: Path -> CompiledPathSpec -> PartialMetadata
+runPathSpec fp pathSpec = execState (runParserT pathSpec.parser "" fp) $
+    case pathSpec.pathSpec.type_ of
+        MoviePath -> Movie mempty
+        ExtraPath -> Extra mempty
+        PackageBannerPath -> Image $ ImageMetadataF mempty Nothing Banner
+        PackagePosterPath -> Image $ ImageMetadataF mempty Nothing Poster
+        ArtistAvatarPath -> Avatar mempty
+
 toMetadataParser :: PathSpecAst -> MetadataParser
 toMetadataParser = \case
-    Optional a -> try $ toMetadataParser a
+    Optional a -> void $ optional . try $ toMetadataParser a
     LibraryRoot -> do
         st <- getParserState
         when (unPos st.statePosState.pstateSourcePos.sourceColumn > 0) $
@@ -41,18 +58,62 @@ toMetadataParser = \case
     DirSlash -> void (char '/' <|> char '\\')
     Literal s -> void (string' s)
     Metadata m -> case m of
+        PackageName ->
+            package . name <?~ resourceName
+        MovieName -> do
+            mName <- resourceName
+            movie . name ?= mName
+            package . name ?|= mName
+        ExtraName ->
+            extra . name <?~ resourceName
+        PackageArtist ->
+            package . artistName <?~ resourceName
+        MovieArtist -> do
+            mName <- resourceName
+            movie . artistName ?= mName
+            package . artistName ?|= mName
+        ExtraArtist -> do
+            eName <- resourceName
+            extra . artistName ?= eName
+            package . artistName ?|= eName
+        AvatarArtist ->
+            avatar . artistName <?~ resourceName
         PackageYear -> do
             year <- decimal
-            undefined
+            package . releaseDate ?= yearToUTCTime year
         MovieYear -> do
             year <- decimal
-            -- TODO: Apply to parent package
-            undefined
+            package . releaseDate ?|= yearToUTCTime year
         ExtraIndex -> do
-            index <- decimal
-            -- TODO: set index
-            undefined
+            idx <- decimal
+            extra . index ?= idx
         ExtraType -> do
-            sType <- takeWhile1P Nothing isLower
-            undefined
-        _ -> error "TODO"
+            extra . M.type_ <?~ do
+                (Trailer <$ string' "trailer")
+                    <|> Interview <$ string' "interview"
+                    <|> BehindTheScenes <$ string' "behindthescenes"
+                    <|> MusicVideo <$ string' "musicvideo"
+                    <|> AlternateView <$ string' "alternativeview"
+                    <|> Backdrops <$ string' "backdrops"
+                    <|> Performance <$ string' "performance"
+                    <|> pure OtherExtra
+
+-- | Like '(?=)' but the rhs operand is monadic (so like '(<~)')
+(<?~) :: (MonadState s m) => ASetter s s a (Maybe b) -> m b -> m ()
+l <?~ m = do
+    res <- m
+    l ?= res
+
+infix 4 <?~
+
+-- | Sets value if it hasn't been set previously
+(?|=) :: (MonadState s m) => ASetter s s (Maybe b) (Maybe b) -> b -> m ()
+l ?|= v = l %= Just . fromMaybe v
+
+infix 4 ?|=
+
+resourceName :: Parser T.Text
+resourceName = takeWhile1P Nothing (`notElem` ['\\', '/'])
+
+yearToUTCTime :: Word32 -> UTCTime
+yearToUTCTime year = UTCTime (fromOrdinalDate (fromIntegral year) 1) (toEnum 0)

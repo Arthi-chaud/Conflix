@@ -14,8 +14,12 @@ dependencies:
   - filepath
   - Glob
   - megaparsec
+  - microlens
+  - microlens-th
+  - microlens-mtl
   - mtl
   - text
+  - template-haskell
   - time
 
 ghc-options:
