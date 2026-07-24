@@ -11,6 +11,7 @@ import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
 import Control.Applicative
 import Control.Monad (when)
 import Control.Monad.State
+import Data.Char
 import Data.Functor
 import Data.Maybe
 import qualified Data.Text as T
@@ -35,9 +36,12 @@ data CompiledPathSpec = CompiledPathSpec
 compilePathSpec :: AssembledPathSpec -> CompiledPathSpec
 compilePathSpec pathSpec = CompiledPathSpec pathSpec (toMetadataParser pathSpec.ast)
 
-runPathSpec :: Path -> CompiledPathSpec -> PartialMetadata
-runPathSpec fp pathSpec = execState (runParserT pathSpec.parser "" fp) $
-    case pathSpec.pathSpec.type_ of
+runPathSpec :: Path -> CompiledPathSpec -> Maybe PartialMetadata
+runPathSpec fp pathSpec = case runState (runParserT pathSpec.parser "" fp) initState of
+    (Left _, _) -> Nothing
+    (Right (), m) -> Just m
+  where
+    initState = case pathSpec.pathSpec.type_ of
         MoviePath -> Movie mempty
         ExtraPath -> Extra mempty
         PackageBannerPath -> Image $ ImageMetadataF mempty Nothing Banner
@@ -96,7 +100,7 @@ toMetadataParser = \case
                     <|> AlternateView <$ string' "alternativeview"
                     <|> Backdrops <$ string' "backdrops"
                     <|> Performance <$ string' "performance"
-                    <|> pure OtherExtra
+                    <|> OtherExtra <$ takeWhile1P Nothing isAlpha
 
 -- | Like '(?=)' but the rhs operand is monadic (so like '(<~)')
 (<?~) :: (MonadState s m) => ASetter s s a (Maybe b) -> m b -> m ()
