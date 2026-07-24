@@ -1,9 +1,9 @@
-module Conflix.Scanner.Path.MetadataParser.PathSpec.Parser (
+module Conflix.Scanner.Path.PathSpec.Parser (
     parsePathSpecAst,
 ) where
 
 import Conflix.Scanner.Path.Internal
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.PathSpec.Type
 import Control.Monad.Reader
 import Data.Bifunctor (first)
 import Data.Char (isAlpha)

@@ -1,4 +1,4 @@
-module Conflix.Scanner.Path.MetadataParser.PathSpec.Compiled (
+module Conflix.Scanner.Path.PathSpec.Compiled (
     CompiledPathSpec (..),
     compilePathSpec,
     runPathSpec,
@@ -6,8 +6,8 @@ module Conflix.Scanner.Path.MetadataParser.PathSpec.Compiled (
 
 import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path.Internal
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.PathSpec.Assembled
+import Conflix.Scanner.Path.PathSpec.Type
 import Control.Applicative
 import Control.Monad (when)
 import Control.Monad.State

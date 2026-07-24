@@ -1,8 +1,8 @@
-module Path.MetadataParser.PathSpec.AssembleSpec (spec) where
+module Path.PathSpec.AssembleSpec (spec) where
 
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled (assemblePathSpecs)
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Parser
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.PathSpec.Assembled (assemblePathSpecs)
+import Conflix.Scanner.Path.PathSpec.Parser
+import Conflix.Scanner.Path.PathSpec.Type
 import Control.Monad
 import Data.Either (fromRight)
 import Test.Hspec

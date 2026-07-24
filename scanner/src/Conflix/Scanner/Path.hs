@@ -2,8 +2,13 @@ module Conflix.Scanner.Path (
     pathProcessorsFromEnv,
 ) where
 
+import Conflix.Scanner.Metadata
 import Conflix.Scanner.Path.GlobMatcher
-import Conflix.Scanner.Path.MetadataParser
+import Conflix.Scanner.Path.Internal
+import Conflix.Scanner.Path.PathSpec.Assembled
+import Conflix.Scanner.Path.PathSpec.Compiled
+import Conflix.Scanner.Path.PathSpec.Parser
+import Conflix.Scanner.Path.PathSpec.Type
 import Conflix.Scanner.Path.UnparsedPathMatcher
 import Control.Applicative ((<|>))
 import Data.Either (partitionEithers)
@@ -48,3 +53,10 @@ parseMatcher pm = case pm.type_ of
     Spec specType ->
         Right . mkPathSpec pm.envVar specType
             <$> parsePathSpecAst pm.envVar pm.textValue specType
+
+parseMetadata :: [CompiledPathSpec] -> Path -> Maybe PartialMetadata
+parseMetadata pathSpecs fp =
+    foldl
+        (<|>)
+        Nothing
+        (runPathSpec fp <$> pathSpecs)

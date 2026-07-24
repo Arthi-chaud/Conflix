@@ -1,7 +1,7 @@
-module Path.MetadataParser.PathSpec.ParserSpec (spec) where
+module Path.PathSpec.ParserSpec (spec) where
 
-import Conflix.Scanner.Path.MetadataParser
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.PathSpec.Parser
+import Conflix.Scanner.Path.PathSpec.Type
 import qualified Data.Text as T
 import Test.Hspec
 

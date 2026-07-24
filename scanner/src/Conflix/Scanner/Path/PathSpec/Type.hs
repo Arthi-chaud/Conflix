@@ -1,4 +1,4 @@
-module Conflix.Scanner.Path.MetadataParser.PathSpec.Type (
+module Conflix.Scanner.Path.PathSpec.Type (
     PathSpec,
     PathSpec_ (..),
     PathSpecType (..),

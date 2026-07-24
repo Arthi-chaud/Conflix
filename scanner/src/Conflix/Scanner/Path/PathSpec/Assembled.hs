@@ -1,9 +1,9 @@
-module Conflix.Scanner.Path.MetadataParser.PathSpec.Assembled (
+module Conflix.Scanner.Path.PathSpec.Assembled (
     AssembledPathSpec,
     assemblePathSpecs,
 ) where
 
-import Conflix.Scanner.Path.MetadataParser.PathSpec.Type
+import Conflix.Scanner.Path.PathSpec.Type
 import Data.List (sortOn)
 
 type AssembledPathSpec = PathSpec_ FilePathSpecType
