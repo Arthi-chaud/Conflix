@@ -9,115 +9,124 @@ import Conflix.Scanner.Path.Internal
 import Conflix.Scanner.Path.PathSpec.Assembled
 import Conflix.Scanner.Path.PathSpec.Type
 import Control.Applicative
-import Control.Monad (when)
 import Control.Monad.State
-import Data.Char
-import Data.Functor
+import qualified Data.ByteString.Char8 as BS
 import Data.Maybe
 import qualified Data.Text as T
+import qualified Data.Text.Encoding as T
 import Data.Time (UTCTime (UTCTime))
 import Data.Time.Calendar.OrdinalDate (fromOrdinalDate)
-import Data.Void (Void)
 import Data.Word
 import Lens.Micro
 import Lens.Micro.Mtl
-import Text.Megaparsec hiding (State)
-import Text.Megaparsec.Char (char, string')
-import Text.Megaparsec.Char.Lexer (decimal)
-
-type Parser = ParsecT Void Path (State PartialMetadata)
-type MetadataParser = Parser ()
+import Text.Read (readMaybe)
+import Text.Regex.PCRE.Heavy (Regex, compileM, scan)
 
 data CompiledPathSpec = CompiledPathSpec
     { pathSpec :: AssembledPathSpec
-    , parser :: MetadataParser
+    , regex :: Regex
+    , metadataGroups :: [PathSpecMetadata]
     }
 
-compilePathSpec :: AssembledPathSpec -> CompiledPathSpec
-compilePathSpec pathSpec = CompiledPathSpec pathSpec (toMetadataParser pathSpec.ast)
+compilePathSpec :: AssembledPathSpec -> Maybe CompiledPathSpec
+compilePathSpec pathSpec = do
+    let (strRegex, metadataGroups) = runState (toRegex pathSpec.ast) []
+    regex <- either (const Nothing) Just $ compileM strRegex []
+    pure $ CompiledPathSpec{..}
 
 runPathSpec :: Path -> CompiledPathSpec -> Maybe PartialMetadata
-runPathSpec fp pathSpec = case runState (runParserT pathSpec.parser "" fp) initState of
-    (Left _, _) -> Nothing
-    (Right (), m) -> Just m
-  where
-    initState = case pathSpec.pathSpec.type_ of
-        MoviePath -> Movie mempty
-        ExtraPath -> Extra mempty
-        PackageBannerPath -> Image $ ImageMetadataF mempty Nothing Banner
-        PackagePosterPath -> Image $ ImageMetadataF mempty Nothing Poster
-        ArtistAvatarPath -> Avatar mempty
+runPathSpec path pathSpec = case scan pathSpec.regex path of
+    ((_, groups) : _) ->
+        pure $
+            foldr
+                (uncurry applyRegexMatch)
+                initState
+                (filter (not . T.null . snd) $ zip pathSpec.metadataGroups groups)
+      where
+        initState = case pathSpec.pathSpec.type_ of
+            MoviePath -> Movie mempty
+            ExtraPath -> Extra mempty
+            PackageBannerPath -> Image $ ImageMetadataF mempty Nothing Banner
+            PackagePosterPath -> Image $ ImageMetadataF mempty Nothing Poster
+            ArtistAvatarPath -> Avatar mempty
+    _ -> Nothing
 
-toMetadataParser :: PathSpecAst -> MetadataParser
-toMetadataParser = \case
-    Optional a -> void $ optional . try $ toMetadataParser a
-    LibraryRoot -> do
-        st <- getParserState
-        when (unPos st.statePosState.pstateSourcePos.sourceColumn > 0) $
-            fail "Not the beginning of input"
-    And (Optional a) rest ->
-        try (toMetadataParser rest)
-            <|> (toMetadataParser a >> toMetadataParser rest)
-    And a b -> toMetadataParser a <> toMetadataParser b
-    DirSlash -> void (char '/' <|> char '\\')
-    Literal s -> void (string' s)
-    Metadata m -> case m of
-        PackageName ->
-            package . name <?~ resourceName
+toRegex :: PathSpecAst -> State [PathSpecMetadata] BS.ByteString
+toRegex = \case
+    Optional a -> do
+        strA <- toRegex a
+        pure $ "(?:" <> strA <> ")?"
+    And a b -> liftA2 (<>) (toRegex a) (toRegex b)
+    DirSlash -> pure "[\\\\\\/]"
+    Literal s -> pure $ T.encodeUtf8 $ escapeLiteral s
+    Metadata m -> do
+        modify (++ [m])
+        pure $ "(?<" <> BS.pack (show m) <> ">" <> metadataGroup m <> ")"
+    LibraryRoot -> pure "^"
+
+escapeLiteral :: T.Text -> T.Text
+escapeLiteral =
+    T.concatMap
+        ( \c ->
+            if c `elem` ['(', ')', '[', ']', '{', '}', '.', '/', '\\', '*', '?', '+', '^', '$', '|']
+                then T.pack ['\\', c]
+                else T.singleton c
+        )
+
+metadataGroup :: PathSpecMetadata -> BS.ByteString
+metadataGroup = \case
+    PackageYear -> "\\d{4}"
+    MovieYear -> "\\d{4}"
+    ExtraIndex -> "\\d+"
+    _ -> "[[:alnum:]]+(?:\\s[[:alnum:]]+)*"
+
+applyRegexMatch :: PathSpecMetadata -> T.Text -> PartialMetadata -> PartialMetadata
+applyRegexMatch m groupStr metadata =
+    metadata &~ case m of
+        PackageName -> package . name ?= groupStr
+        ExtraName -> extra . name ?= groupStr
         MovieName -> do
-            mName <- resourceName
-            movie . name ?= mName
-            package . name ?|= mName
-        ExtraName ->
-            extra . name <?~ resourceName
-        PackageArtist ->
-            package . artistName <?~ resourceName
+            movie . name ?= groupStr
+            package . name ?|= groupStr
+        PackageArtist -> do
+            package . artistName ?= groupStr
+            movie . artistName ?|= groupStr
+            extra . artistName ?|= groupStr
         MovieArtist -> do
-            mName <- resourceName
-            movie . artistName ?= mName
-            package . artistName ?|= mName
+            movie . artistName ?= groupStr
+            package . artistName ?|= groupStr
         ExtraArtist -> do
-            eName <- resourceName
-            extra . artistName ?= eName
-            package . artistName ?|= eName
-        AvatarArtist ->
-            avatar . artistName <?~ resourceName
+            extra . artistName ?= groupStr
+            package . artistName ?|= groupStr
+        AvatarArtist -> do
+            avatar . artistName ?= groupStr
         PackageYear -> do
-            year <- decimal
-            package . releaseDate ?= yearToUTCTime year
+            -- NOTE: If parsing year fails, it might overwrite a previously set value
+            package . releaseDate .= readYear
         MovieYear -> do
-            year <- decimal
-            package . releaseDate ?|= yearToUTCTime year
+            let packageDate = metadata ^. package . releaseDate
+            package . releaseDate .= (readYear <|> packageDate)
         ExtraIndex -> do
-            idx <- decimal
-            extra . index ?= idx
-        ExtraType -> do
-            extra . M.type_ <?~ do
-                (Trailer <$ string' "trailer")
-                    <|> Interview <$ string' "interview"
-                    <|> BehindTheScenes <$ string' "behindthescenes"
-                    <|> MusicVideo <$ string' "musicvideo"
-                    <|> AlternateView <$ string' "alternativeview"
-                    <|> Backdrops <$ string' "backdrops"
-                    <|> Performance <$ string' "performance"
-                    <|> OtherExtra <$ takeWhile1P Nothing isAlpha
-
--- | Like '(?=)' but the rhs operand is monadic (so like '(<~)')
-(<?~) :: (MonadState s m) => ASetter s s a (Maybe b) -> m b -> m ()
-l <?~ m = do
-    res <- m
-    l ?= res
-
-infix 4 <?~
+            extra . index .= readIndex
+        ExtraType ->
+            extra . M.type_ ?= case groupStr of
+                "trailer" -> Trailer
+                "interview" -> Interview
+                "behindthescenes" -> BehindTheScenes
+                "musicvideo" -> MusicVideo
+                "alternativeview" -> AlternateView
+                "backdrops" -> Backdrops
+                "performance" -> Performance
+                _ -> OtherExtra
+  where
+    readYear = yearToUTCTime <$> readMaybe (T.unpack groupStr)
+    readIndex = readMaybe (T.unpack groupStr)
 
 -- | Sets value if it hasn't been set previously
-(?|=) :: (MonadState s m) => ASetter s s (Maybe b) (Maybe b) -> b -> m ()
+(?|=) :: (MonadState s m) => ASetter' s (Maybe b) -> b -> m ()
 l ?|= v = l %= Just . fromMaybe v
 
 infix 4 ?|=
-
-resourceName :: Parser T.Text
-resourceName = takeWhile1P Nothing (`notElem` ['\\', '/'])
 
 yearToUTCTime :: Word32 -> UTCTime
 yearToUTCTime year = UTCTime (fromOrdinalDate (fromIntegral year) 1) (toEnum 0)

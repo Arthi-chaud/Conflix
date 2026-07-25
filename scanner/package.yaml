@@ -13,6 +13,7 @@ dependencies:
   - bytestring
   - filepath
   - Glob
+  - pcre-heavy
   - megaparsec
   - microlens
   - microlens-th

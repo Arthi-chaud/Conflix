@@ -51,7 +51,7 @@ data PathSpecMetadata
     | ExtraType
     | ExtraIndex
     | AvatarArtist
-    deriving (Eq, Show)
+    deriving (Eq, Show, Bounded, Enum)
 
 instance Semigroup PathSpecAst where
     (<>) = And

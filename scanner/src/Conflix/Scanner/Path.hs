@@ -1,5 +1,6 @@
 module Conflix.Scanner.Path (
     pathProcessorsFromEnv,
+    parseMetadata,
 ) where
 
 import Conflix.Scanner.Metadata
@@ -26,7 +27,7 @@ pathProcessorsFromEnv = do
         if not (null errs)
             then Left $ T.unlines errs
             else
-                let compiledPathSpecs = compilePathSpec <$> assemblePathSpecs pathSpecs
+                let compiledPathSpecs = compilePathSpec `mapMaybe` assemblePathSpecs pathSpecs
                  in Right (globs, compiledPathSpecs)
 
 mkUnparsedMatcher :: String -> String -> Maybe UnparsedPathMatcher

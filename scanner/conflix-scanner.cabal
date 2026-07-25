@@ -33,7 +33,6 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
-      Lib
   other-modules:
       Paths_conflix_scanner
   autogen-modules:
@@ -72,6 +71,7 @@ library
     , microlens-mtl
     , microlens-th
     , mtl
+    , pcre-heavy
     , template-haskell
     , text
     , time
@@ -118,6 +118,7 @@ executable scanner
     , microlens-mtl
     , microlens-th
     , mtl
+    , pcre-heavy
     , template-haskell
     , text
     , time
@@ -127,6 +128,7 @@ test-suite scanner-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Path.PathSpec
       Path.PathSpec.AssembleSpec
       Path.PathSpec.ParserSpec
       Paths_conflix_scanner
@@ -168,6 +170,7 @@ test-suite scanner-test
     , microlens-mtl
     , microlens-th
     , mtl
+    , pcre-heavy
     , template-haskell
     , text
     , time
