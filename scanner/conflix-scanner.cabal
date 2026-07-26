@@ -111,6 +111,7 @@ executable scanner
       Glob
     , base >=4.7 && <5
     , bytestring
+    , conflix-common
     , conflix-scanner
     , filepath
     , megaparsec

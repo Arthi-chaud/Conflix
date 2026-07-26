@@ -2,7 +2,7 @@ FROM haskell:9.8.4-slim-bullseye
 
 RUN stack install --resolver lts-23.28 ghcid
 
-RUN apt update -y && apt install --no-install-recommends -y
+RUN apt update -y && apt install --no-install-recommends -y libpcre3-dev
 
 WORKDIR /app
 
