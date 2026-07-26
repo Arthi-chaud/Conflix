@@ -11,7 +11,7 @@ runs:
   steps:
     - name: Install libs
       shell: sh
-      run: sudo apt install --update liblzma-dev libpq-dev
+      run: sudo apt install --update liblzma-dev libpq-dev libpcre3-dev
 
     - name: Cache GHC
       uses: actions/cache@v4
