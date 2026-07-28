@@ -5,7 +5,9 @@ import Conflix.Common.Port
 import Conflix.Scanner.Path (pathProcessorsFromEnv)
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.PathSpec.Compiled
+import Conflix.Scanner.Path.PathSpec.Type
 import Control.Concurrent
+import Control.Monad
 
 main :: IO ()
 main = do
@@ -13,7 +15,7 @@ main = do
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
         _ <- readPathProcessors runLog
-        runLog (logInfo_ "Hello World") >> threadDelay 1000000000
+        threadDelay 1000000000
 
 readPathProcessors :: RunLogger () -> IO ([GlobMatcher], [CompiledPathSpec])
 readPathProcessors runLog =
@@ -22,10 +24,22 @@ readPathProcessors runLog =
             runLog (logAttention_ err)
             fail "Failed to parse path specs"
         Right res@(globs, specs) -> do
-            runLog $
-                logInfo "Parsed env var successfully" $
-                    object
-                        [ "globs" .= length globs
-                        , "path_specs" .= length specs
+            runLog $ logInfo_ "Parsed env var successfully"
+            forM_ globs $ \glob ->
+                runLog
+                    $ logInfo
+                        "Found glob"
+                    $ object
+                        [ "value" .= show glob.pattern_
+                        , "type" .= show glob.type_
                         ]
-            pure res
+
+            forM_ specs $ \spec ->
+                runLog
+                    $ logInfo
+                        "Found path spec"
+                    $ object
+                        [ "value" .= show spec.pathSpec.ast
+                        , "type" .= show spec.pathSpec.type_
+                        ]
+            return res
