@@ -2,6 +2,7 @@ module Path.PathSpec (spec) where
 
 import Conflix.Scanner.Metadata
 import Conflix.Scanner.Path
+import Conflix.Scanner.Path.PathSpec.Assembled
 import Conflix.Scanner.Path.PathSpec.Compiled (compilePathSpec)
 import Conflix.Scanner.Path.PathSpec.Parser (parsePathSpecAst)
 import Conflix.Scanner.Path.PathSpec.Type
@@ -19,29 +20,28 @@ spec =
         describe "Parse metadata from path" $ do
             describe "Movies" $ do
                 it "Artist - Movie" $ \specs -> do
-                    res <- doParseMetadata specs "Madonna - The Girlie Show"
-                    (res ^. movie . artistName) `shouldBe` Just "Madonna"
-                    (res ^. package . artistName) `shouldBe` Just "Madonna"
-                    (res ^. package . name) `shouldBe` Just "The Girlie Show"
-
+                    res <- doParseMetadata specs "Madonna - The Girlie Show.mkv"
+                    (res ^? movie . artistName) `shouldBe` Just "Madonna"
+                    (res ^? package' . artistName) `shouldBe` Just "Madonna"
+                    (res ^? package' . name) `shouldBe` Just "The Girlie Show"
                 it "Artist - Movie (Year)" $ \specs -> do
-                    res <- doParseMetadata specs "Madonna - The Girlie Show (1995)"
-                    (res ^. package . name) `shouldBe` Just "The Girlie Show"
-                    (toYear <$> res ^. package . releaseDate) `shouldBe` Just 1995
+                    res <- doParseMetadata specs "Madonna - The Girlie Show (1995).mkv"
+                    (res ^? package' . name) `shouldBe` Just "The Girlie Show"
+                    (fmap (fmap toYear) <$> res ^? package' . releaseDate) `shouldBe` Just (pure $ Just 1995)
 
             describe "Extras" $ do
                 it "Artist/Package/Index - Name" $ \specs -> do
                     res <- doParseMetadata specs "Madonna/The Video Collection/01 Ray of Light.mp4"
-                    (res ^. extra . artistName) `shouldBe` Just "Madonna"
-                    (res ^. extra . name) `shouldBe` Just "Ray of Light"
-                    let extra_ = (res ^. extra) in extra_._index `shouldBe` Just 1
-                    (res ^. package . artistName) `shouldBe` Just "Madonna"
-                    (res ^. package . name) `shouldBe` Just "The Video Collection"
+                    (res ^? package' . artistName) `shouldBe` Just "Madonna"
+                    (res ^? package' . name) `shouldBe` Just "The Video Collection"
+                    (res ^? extra . artistName) `shouldBe` Just "Madonna"
+                    (res ^? extra . name) `shouldBe` Just "Ray of Light"
+                    (res ^? extra . index) `shouldBe` Just (pure $ Just 1)
 
             describe "Avatars" $ do
                 it "Artist/image" $ \specs -> do
-                    res <- doParseMetadata specs "Madonna/artist.mp4"
-                    (res ^. avatar . artistName) `shouldBe` Just "Madonna"
+                    res <- doParseMetadata specs "Madonna/artist.jpeg"
+                    (res ^? avatar . artistName) `shouldBe` pure "Madonna"
   where
     doParseMetadata specs str =
         maybe
@@ -49,16 +49,19 @@ spec =
             pure
             (parseMetadata specs str)
     pathSpecs =
-        [ (MoviePath, "<LibraryRoot>/<MovieArtist> - <MovieName>( \\(<MovieYear>\\))?")
-        , (ExtraPath, "<PackageArtist>/<PackageName>/(<ExtraIndex> )?<ExtraName>")
-        , (ArtistAvatarPath, "<LibraryRoot>/<AvatarArtist>/artist")
+        [ (File MoviePath, "<LibraryRoot>/<Artist> - <Name>( \\(<Year>\\))?")
+        , (File MoviePath, "<MovieName>( \\(<MovieYear>\\))?")
+        , (File ExtraPath, "<PackageName>/(<Index> )?<ExtraName>")
+        , (Directory PackagePath, "<LibraryRoot>/<Artist>")
+        , (File ArtistAvatarPath, "<LibraryRoot>/<Artist>/artist")
         ]
     parsePathSpecs = do
         parsedAsts <-
             either (fail . T.unpack) pure $
-                pathSpecs `forM` \(ty, strSpec) -> parsePathSpecAst "" strSpec (File ty)
+                pathSpecs `forM` \(ty, strSpec) -> parsePathSpecAst "" strSpec ty
         let assembled =
-                zip parsedAsts pathSpecs
-                    <&> (\(ast, (ty, _)) -> PathSpec_ "" ty ast)
+                assemblePathSpecs $
+                    zip parsedAsts pathSpecs
+                        <&> (\(ast, (ty, _)) -> PathSpec_ "" ty ast)
         forM assembled $ maybe (fail "invalid regex") pure . compilePathSpec
     toYear = fst . toOrdinalDate . utctDay

@@ -36,7 +36,16 @@ data PathSpecAst
     | DirSlash
     | Literal !T.Text
     | And !PathSpecAst !PathSpecAst
-    deriving stock (Eq, Show)
+    deriving stock (Eq)
+
+instance Show PathSpecAst where
+    show = \case
+        Optional a -> "(" ++ show a ++ ")?"
+        LibraryRoot -> "<LibraryRoot>"
+        DirSlash -> "/"
+        Metadata m -> "<" ++ show m ++ ">"
+        Literal a -> T.unpack a
+        And a b -> show a ++ show b
 
 data PathSpecMetadata
     = PackageYear

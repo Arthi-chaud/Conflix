@@ -27,6 +27,13 @@ instance (Monoid (PackageMetadataF f)) => HasPackage (MetadataF f) (PackageMetad
             Movie m -> Movie (m & package .~ p)
             Extra e -> Extra (e & package .~ p)
 
+package' :: Traversal' (MetadataF f) (PackageMetadataF f)
+package' f = \case
+    Movie m -> Movie <$> package f m
+    Extra e -> Extra <$> package f e
+    Image i -> Image <$> package f i
+    other@(Avatar _) -> pure other
+
 movie :: Traversal' (MetadataF f) (MovieMetadataF f)
 movie f = \case
     Movie m -> Movie <$> f m

@@ -12,7 +12,9 @@ import Conflix.Scanner.Path.PathSpec.Parser
 import Conflix.Scanner.Path.PathSpec.Type
 import Conflix.Scanner.Path.UnparsedPathMatcher
 import Control.Applicative ((<|>))
+import Control.Monad
 import Data.Either (partitionEithers)
+import Data.Functor
 import Data.List (isPrefixOf)
 import Data.Maybe (mapMaybe)
 import qualified Data.Text as T
@@ -55,9 +57,9 @@ parseMatcher pm = case pm.type_ of
         Right . mkPathSpec pm.envVar specType
             <$> parsePathSpecAst pm.envVar pm.textValue specType
 
-parseMetadata :: [CompiledPathSpec] -> Path -> Maybe PartialMetadata
+parseMetadata :: [CompiledPathSpec] -> Path -> Maybe Metadata
 parseMetadata pathSpecs fp =
     foldl
         (<|>)
         Nothing
-        (runPathSpec fp <$> pathSpecs)
+        (pathSpecs <&> (runPathSpec fp >=> complete))

@@ -9,6 +9,7 @@ import Conflix.Scanner.Path.Internal
 import Conflix.Scanner.Path.PathSpec.Assembled
 import Conflix.Scanner.Path.PathSpec.Type
 import Control.Applicative
+import Control.Monad
 import Control.Monad.State
 import qualified Data.ByteString.Char8 as BS
 import Data.Maybe
@@ -31,7 +32,7 @@ data CompiledPathSpec = CompiledPathSpec
 compilePathSpec :: AssembledPathSpec -> Maybe CompiledPathSpec
 compilePathSpec pathSpec = do
     let (strRegex, metadataGroups) = runState (toRegex pathSpec.ast) []
-    regex <- either (const Nothing) Just $ compileM strRegex []
+    regex <- either (const Nothing) Just $ compileM (strRegex <> extensionRegex) []
     pure $ CompiledPathSpec{..}
 
 runPathSpec :: Path -> CompiledPathSpec -> Maybe PartialMetadata
@@ -44,12 +45,15 @@ runPathSpec path pathSpec = case scan pathSpec.regex path of
                 (filter (not . T.null . snd) $ zip pathSpec.metadataGroups groups)
       where
         initState = case pathSpec.pathSpec.type_ of
-            MoviePath -> Movie mempty
-            ExtraPath -> Extra mempty
-            PackageBannerPath -> Image $ ImageMetadataF mempty Nothing Banner
-            PackagePosterPath -> Image $ ImageMetadataF mempty Nothing Poster
-            ArtistAvatarPath -> Avatar mempty
+            MoviePath -> Movie (mempty & filePath ?~ path)
+            ExtraPath -> Extra (mempty & filePath ?~ path)
+            PackageBannerPath -> Image $ ImageMetadataF mempty (Just path) Banner
+            PackagePosterPath -> Image $ ImageMetadataF mempty (Just path) Poster
+            ArtistAvatarPath -> Avatar (mempty & filePath ?~ path)
     _ -> Nothing
+
+extensionRegex :: BS.ByteString
+extensionRegex = "\\.[[:alnum:]]+$"
 
 toRegex :: PathSpecAst -> State [PathSpecMetadata] BS.ByteString
 toRegex = \case
@@ -102,12 +106,13 @@ applyRegexMatch m groupStr metadata =
             avatar . artistName ?= groupStr
         PackageYear -> do
             -- NOTE: If parsing year fails, it might overwrite a previously set value
-            package . releaseDate .= readYear
+            package . releaseDate ?= readYear
         MovieYear -> do
-            let packageDate = metadata ^. package . releaseDate
-            package . releaseDate .= (readYear <|> packageDate)
+            let packageDate = join (metadata ^. package . releaseDate)
+            package . releaseDate ?= (readYear <|> packageDate)
         ExtraIndex -> do
-            extra . index .= readIndex
+            -- NOTE: If parsing year fails, it might overwrite a previously set value
+            extra . index ?= readIndex
         ExtraType ->
             extra . M.type_ ?= case groupStr of
                 "trailer" -> Trailer

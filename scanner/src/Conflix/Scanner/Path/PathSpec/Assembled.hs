@@ -8,9 +8,8 @@ import Data.List (sortOn)
 
 type AssembledPathSpec = PathSpec_ FilePathSpecType
 
--- | The returned parsers are ordered by probability of file type
 assemblePathSpecs :: [PathSpec] -> [AssembledPathSpec]
-assemblePathSpecs parsers = movieMatchers ++ extraMatchers ++ posterMatchers ++ artistPosterMatchers ++ bannerMatchers
+assemblePathSpecs parsers = posterMatchers ++ artistPosterMatchers ++ bannerMatchers ++ movieMatchers ++ extraMatchers
   where
     bannerMatchers = concatPathSpecs parsers [Directory PackagePath, File PackageBannerPath]
     posterMatchers = concatPathSpecs parsers [Directory PackagePath, File PackagePosterPath]
@@ -34,7 +33,7 @@ concatPathSpecs_ parsers (ty : tys) i = do
     let tyPathSpecs = concatPathSpecs_ parsers tys (i + 1)
     tyPathSpec <- sort_ $ filter (\p -> p.type_ == ty) parsers
     case (tyPathSpecs, tyPathSpec.type_) of
-        ([], Directory _) -> error "The last path spec cannot be one of a directory"
+        ([], Directory _) -> []
         ([], File ty') -> [PathSpec_{envVar = tyPathSpec.envVar, type_ = ty', ast = tyPathSpec.ast}]
         (_, _) -> fmap (\spec -> spec{ast = tyPathSpec.ast `concatWithSlash` spec.ast}) tyPathSpecs
   where
