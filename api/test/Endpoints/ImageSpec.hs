@@ -103,6 +103,7 @@ postImage rId rType imageType imagePath = WaiSession $ do
             field "resource_type" (camel rType)
                 <> field "resource_id" (toASCIIBytes rId)
                 <> field "image_type" (camel imageType)
+                <> field "image_path" (BS.pack imagePath)
                 <> file
                     "image"
                     (BS.pack imagePath)

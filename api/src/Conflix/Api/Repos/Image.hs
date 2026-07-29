@@ -6,6 +6,7 @@ import qualified Conflix.Api.Db.Models.Image as Db
 import Conflix.Api.Models.Image (Image, ImageType)
 import qualified Conflix.Api.Models.Image as Model
 import Conflix.Api.Models.Internal.FromDbToModel
+import Data.Int
 import Data.UUID
 import Rel8
 
@@ -17,8 +18,8 @@ getImageById uuid = do
         return image
     return $ toModel <$> mimage
 
-newImage :: (MonadDb m) => ImageType -> m (Db.Image Result)
-newImage imageType =
+newImage :: (MonadDb m) => ImageType -> Maybe Int64 -> m (Db.Image Result)
+newImage imageType filePk =
     withDb $
         run1 $
             insert $
@@ -33,6 +34,7 @@ newImage imageType =
                                 Rel8.null
                                 Rel8.null
                                 Rel8.null
+                                (lit filePk)
                             ]
                     , onConflict = Abort
                     , returning = Returning id

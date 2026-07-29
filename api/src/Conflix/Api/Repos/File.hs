@@ -1,18 +1,28 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Repos.File (getFileById, getFiles, updateFile, deleteFile, filterUnknownPaths) where
+module Conflix.Api.Repos.File (
+    createFile,
+    getFileById,
+    getFiles,
+    updateFile,
+    deleteFile,
+    filterUnknownPaths,
+) where
 
-import Conflix.Api.App
+import Conflix.Api.Db.Class
 import Conflix.Api.Db.Models (fileSchema)
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.File
 import qualified Conflix.Api.Models.File as Model
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Pagination
+import Conflix.Api.Models.VideoQuality
 import qualified Conflix.Api.Repos.Common as Repo
 import Conflix.Api.Repos.Internal.Utils
+import Data.Int
 import Data.Maybe (fromMaybe)
 import Data.Text
+import qualified Data.Text as T
 import Data.UUID
 import Rel8
 
@@ -67,6 +77,29 @@ updateFile uuid (UpdateFile mquality mduration) = do
 
 deleteFile :: (MonadDb m) => UUID -> m ()
 deleteFile = Repo.delete fileSchema (.uuid)
+
+createFile :: (MonadDb m) => T.Text -> Maybe VideoQuality -> Maybe Int64 -> m (Maybe (Db.File Result))
+createFile path quality duration =
+    withDb
+        ( runMaybe $
+            insert $
+                Insert
+                    { into = fileSchema
+                    , onConflict = DoNothing
+                    , rows =
+                        values
+                            [ Db.File
+                                { quality = lit $ fmap Enum quality
+                                , path = lit path
+                                , duration = lit duration
+                                , registeredAt = unsafeDefault
+                                , uuid = unsafeDefault
+                                , pk = unsafeDefault
+                                }
+                            ]
+                    , returning = Returning id
+                    }
+        )
 
 filterUnknownPaths :: (MonadDb m) => [Text] -> m [Text]
 filterUnknownPaths [] = pure []

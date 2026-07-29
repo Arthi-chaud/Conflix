@@ -61,6 +61,7 @@ newImage imageType = do
                             (nullify $ lit "AAAAAA")
                             (nullify $ lit 1)
                             (nullify $ lit [0xffffff])
+                            Rel8.null
                         ]
                 , onConflict = Abort
                 , returning = Returning id

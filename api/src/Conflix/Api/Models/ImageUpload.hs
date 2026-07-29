@@ -13,6 +13,7 @@ import Data.Int (Int64)
 import Data.Swagger
 import qualified Data.Text as T
 import Data.UUID
+import Lens.Micro
 import Servant
 import Servant.Multipart
 import Servant.Swagger
@@ -24,6 +25,7 @@ data ImageUpload = ImageUpload
     , resourceId :: UUID
     , imageType :: ImageType
     , image :: ByteString
+    , filePath :: Maybe T.Text
     }
     deriving (Eq, Show)
 
@@ -45,6 +47,7 @@ instance FromMultipart Mem ImageUpload where
                 <*> (lookupInput "resource_id" form >>= uuidFromText)
                 <*> (lookupInput "image_type" form >>= imageTypeFromText)
                 <*> (lookupFile "image" form >>= imageFromFd)
+                <*> pure (either (const Nothing) Just (lookupInput "image_path" form >>= imagePathFromText))
         maybe (pure img) Left $ curry validateImageType (imageType img) (resourceType img)
       where
         imageFromFd FileData{..}
@@ -53,6 +56,7 @@ instance FromMultipart Mem ImageUpload where
             | otherwise = Right fdPayload
         targetFromText = first T.unpack . parseQueryParam
         imageTypeFromText = first T.unpack . parseQueryParam
+        imagePathFromText = first T.unpack . parseQueryParam
         uuidFromText t = case fromText t of
             Nothing -> Left ""
             Just u -> Right u
@@ -73,7 +77,7 @@ instance
     (HasSwagger api) =>
     HasSwagger (MultipartForm backend ImageUpload :> api)
     where
-    toSwagger _ = foldr addParam (toSwagger (Proxy :: Proxy api)) [resourceTargetField, resourceIdField, imageTypeField, image]
+    toSwagger _ = foldr addParam (toSwagger (Proxy :: Proxy api)) [resourceTargetField, resourceIdField, imageTypeField, image, imageTypeField, imagePathField]
       where
         resourceTargetField =
             mkParam
@@ -91,6 +95,13 @@ instance
                 "image_type"
                 "Type of the image"
                 (toParamSchema (Proxy :: Proxy ImageType))
+
+        imagePathField =
+            mkParam
+                "image_path"
+                "Path to the image file, if stored in the library. Optional"
+                (toParamSchema (Proxy :: Proxy ImageType))
+                & required ?~ False
         image =
             mkParam
                 "image"

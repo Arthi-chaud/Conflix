@@ -76,10 +76,10 @@ deleteUnusedArtists = do
 
 deleteOrphanImages :: AppM ()
 deleteOrphanImages = do
-    deletedUuids <- withDb $ run $ do
+    (uuids, ids) <- fmap unzip $ withDb $ run $ do
         delete $
             Delete
-                { returning = Returning (.uuid)
+                { returning = Returning (\f -> (f.uuid, f.pk))
                 , from = imageSchema
                 , using = do
                     image <- each imageSchema
@@ -115,8 +115,23 @@ deleteOrphanImages = do
                 , deleteWhere = \orphanImagePk image ->
                     image.pk ==. orphanImagePk
                 }
+
+    withDb $
+        run_ $
+            delete $
+                Delete
+                    { returning = NoReturning
+                    , from = fileSchema
+                    , using = pure ()
+                    , deleteWhere = \_ file ->
+                        foldr
+                            (\id' rest -> file.pk ==. litExpr id' ||. rest)
+                            false
+                            ids
+                    }
+
     imageRootDir <- asks (.imageDir)
-    liftIO $ forM_ deletedUuids $ \uuid -> do
+    liftIO $ forM_ uuids $ \uuid -> do
         deleteImageDir imageRootDir uuid `finally` pure ()
     logInfo "Deleted images" $
-        object ["count" .= length deletedUuids]
+        object ["count" .= length uuids]

@@ -48,6 +48,8 @@ saveImage imgUpload = do
     case res of
         Right img -> return img
         Left (ResourceNotFound rType) -> throwError $ mkError NotFound $ T.pack $ printf "%s not found" $ show rType
+        Left (FilePathAlreadyUsed err) -> do
+            throwError $ mkError Conflict err
         Left (ImageDecodingError err) -> do
             logAttention_ "Failed to process image"
             logTrace_ err

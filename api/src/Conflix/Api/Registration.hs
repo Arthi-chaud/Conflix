@@ -6,6 +6,7 @@ import Conflix.Api.Db.Class
 import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Registration as Reg
+import Conflix.Api.Repos.File (createFile)
 import Control.Monad
 import Control.Monad.Except
 import Control.Monad.IO.Class
@@ -35,11 +36,7 @@ register dto = withLockedDb $ runRegistration $ do
     guardUniqueMovieName dto
     guardUniqueExtraName dto
     file <- do
-        mfile <-
-            withDb $
-                runMaybe $
-                    insert $
-                        Insert fileSchema (values [toRowValue dto.file]) DoNothing (Returning id)
+        mfile <- createFile dto.file.path dto.file.quality dto.file.duration
         maybe (throwError FileAlreadyExists) pure mfile
     p@(packageArtist, packageArtistIsNew) <- resolveArtist dto.package.artistName
     (videoArtist, videoArtistIsNew) <-
@@ -57,17 +54,6 @@ register dto = withLockedDb $ runRegistration $ do
             , videoArtist = RegisteredItem videoArtist.uuid videoArtistIsNew
             , fileId = file.uuid
             }
-
-toRowValue :: FileDTO -> File Expr
-toRowValue file =
-    File
-        { quality = Rel8.null
-        , path = lit file.path
-        , duration = Rel8.null
-        , registeredAt = unsafeDefault
-        , uuid = unsafeDefault
-        , pk = unsafeDefault
-        }
 
 createMovie :: (MonadDb m) => MovieDTO -> Package Result -> Artist Result -> File Result -> m UUID
 createMovie dto package artist file =

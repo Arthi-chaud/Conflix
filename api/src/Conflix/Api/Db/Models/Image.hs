@@ -25,6 +25,7 @@ data Image f = Image
     , blurhash :: Column f (Maybe Text)
     , aspectRatio :: Column f (Maybe Double)
     , colors :: Column f (Maybe [Int64])
+    , file_pk :: Column f (Maybe Int64)
     }
     deriving stock (Generic)
     deriving anyclass (Rel8able)
@@ -41,5 +42,6 @@ imageSchema =
                 , blurhash = "blurhash"
                 , aspectRatio = "aspect_ratio"
                 , colors = "colors"
+                , file_pk = "file_pk"
                 }
         }
