@@ -56,7 +56,7 @@ readPathProcessors runLog =
             runLog $ logInfo_ "Parsed env var successfully"
             forM_ globs $ \glob ->
                 runLog
-                    $ logInfo
+                    $ logTrace
                         "Found glob"
                     $ object
                         [ "value" .= show glob.pattern_
@@ -65,7 +65,7 @@ readPathProcessors runLog =
 
             forM_ specs $ \spec ->
                 runLog
-                    $ logInfo
+                    $ logTrace
                         "Found path spec"
                     $ object
                         [ "value" .= show spec.pathSpec.ast
