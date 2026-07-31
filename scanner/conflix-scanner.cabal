@@ -21,6 +21,7 @@ source-repository head
 
 library
   exposed-modules:
+      Conflix.Scanner.App
       Conflix.Scanner.Metadata
       Conflix.Scanner.Metadata.Lens
       Conflix.Scanner.Metadata.TH
@@ -33,6 +34,10 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
+      Conflix.Scanner.Tasks.Clean
+      Conflix.Scanner.Tasks.Runner
+      Conflix.Scanner.Tasks.Scan
+      Conflix.Scanner.Tasks.Type
   other-modules:
       Paths_conflix_scanner
   autogen-modules:
@@ -65,6 +70,7 @@ library
       Glob
     , base >=4.7 && <5
     , bytestring
+    , conflix-common
     , filepath
     , megaparsec
     , microlens
@@ -163,6 +169,7 @@ test-suite scanner-test
       Glob
     , base >=4.7 && <5
     , bytestring
+    , conflix-common
     , conflix-scanner
     , filepath
     , hspec

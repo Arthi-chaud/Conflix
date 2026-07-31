@@ -11,6 +11,7 @@ description: Image Server for Conflix
 dependencies:
   - base >= 4.7 && < 5
   - bytestring
+  - conflix-common
   - filepath
   - Glob
   - pcre-heavy
@@ -70,7 +71,6 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - conflix-scanner
-    - conflix-common
 
 tests:
   scanner-test:

@@ -57,7 +57,7 @@ services:
     ports:
       - 4002:4002
     env_file:
-      - .env
+      - .env.path
     volumes:
       - ./:/app
       - root_stack:/root/.stack
