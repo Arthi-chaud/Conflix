@@ -20,6 +20,9 @@ dependencies:
   - microlens-th
   - microlens-mtl
   - mtl
+  - servant
+  - servant-server
+  - servant-swagger
   - text
   - template-haskell
   - time
@@ -71,6 +74,8 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - conflix-scanner
+    - servant-swagger-ui
+    - warp
 
 tests:
   scanner-test:

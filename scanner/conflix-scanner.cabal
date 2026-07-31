@@ -22,6 +22,7 @@ source-repository head
 library
   exposed-modules:
       Conflix.Scanner.App
+      Conflix.Scanner.Endpoints
       Conflix.Scanner.Metadata
       Conflix.Scanner.Metadata.Lens
       Conflix.Scanner.Metadata.TH
@@ -78,6 +79,9 @@ library
     , microlens-th
     , mtl
     , pcre-heavy
+    , servant
+    , servant-server
+    , servant-swagger
     , template-haskell
     , text
     , time
@@ -126,9 +130,14 @@ executable scanner
     , microlens-th
     , mtl
     , pcre-heavy
+    , servant
+    , servant-server
+    , servant-swagger
+    , servant-swagger-ui
     , template-haskell
     , text
     , time
+    , warp
   default-language: Haskell2010
 
 test-suite scanner-test
@@ -179,6 +188,9 @@ test-suite scanner-test
     , microlens-th
     , mtl
     , pcre-heavy
+    , servant
+    , servant-server
+    , servant-swagger
     , template-haskell
     , text
     , time

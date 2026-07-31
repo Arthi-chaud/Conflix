@@ -2,20 +2,49 @@ module Main (main) where
 
 import Conflix.Common.Logger
 import Conflix.Common.Port
+import Conflix.Common.Server
+import Conflix.Scanner.App
+import qualified Conflix.Scanner.Endpoints as Conflix
 import Conflix.Scanner.Path (pathProcessorsFromEnv)
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.PathSpec.Compiled
 import Conflix.Scanner.Path.PathSpec.Type
-import Control.Concurrent
+import Conflix.Scanner.Tasks.Runner (withTaskRunner)
 import Control.Monad
+import Control.Monad.Reader
+import Network.Wai.Handler.Warp
+import Servant
+import Servant.Swagger.UI
+
+type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints
+
+server :: ServerT API AppM
+server =
+    swaggerSchemaUIServerT (swaggerDoc @Conflix.Endpoints "Conflix Scanner")
+        :<|> Conflix.endpoints
+
+api :: Proxy API
+api = Proxy
+
+app :: State -> Application
+app s =
+    serveWithContext api (errorFormatters :. EmptyContext) $
+        hoistServer api (`runReaderT` s) server
 
 main :: IO ()
 main = do
-    _ <- readEnvPort 80
+    port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        _ <- readPathProcessors runLog
-        threadDelay 1000000000
+        withTaskRunner $ \tr -> do
+            (globs, pathSpecs) <- readPathProcessors runLog
+            let settings =
+                    setInstallShutdownHandler (onShutdown runLog) $
+                        setBeforeMainLoop (runLog (logInfo "Scanner is ready" (object ["port" .= port]))) $
+                            setLogger (\req st _ -> runLog $ logRequest req st) $
+                                setPort port defaultSettings
+
+            runSettings settings (app $ MkState runLog globs pathSpecs tr)
 
 readPathProcessors :: RunLogger () -> IO ([GlobMatcher], [CompiledPathSpec])
 readPathProcessors runLog =

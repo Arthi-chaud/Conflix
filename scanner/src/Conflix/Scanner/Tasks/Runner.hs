@@ -2,6 +2,7 @@ module Conflix.Scanner.Tasks.Runner (
     TaskRunner,
     newTaskRunner,
     destroyTaskRunner,
+    withTaskRunner,
     addTaskToQueue,
     getCurrentTask,
     getQueue,
@@ -40,6 +41,11 @@ destroyTaskRunner :: TaskRunner -> IO ()
 destroyTaskRunner tr = do
     modifyMVar_ tr.currentTask (const $ pure Nothing)
     killThread tr.runnerThreadId
+
+withTaskRunner :: (TaskRunner -> IO ()) -> IO ()
+withTaskRunner action = do
+    tr <- newTaskRunner
+    action tr `finally` destroyTaskRunner tr
 
 -- | Only adds task to queue if not already in there, otherwise move task to the end
 addTaskToQueue :: TaskRunner -> Task -> IO ()
