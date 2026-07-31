@@ -8,4 +8,4 @@ RUN apt update -y && apt install --no-install-recommends -y \
 
 WORKDIR /app
 
-CMD ["stack", "build", "conflix-images:exe:images", "--exec", "ghcid --command \"stack ghci conflix-images:lib conflix-images:exe:images\" --test Main.main"]
+CMD ["ghcid", "--command", "stack ghci conflix-images:lib conflix-images:exe:images", "--test", "Main.main"]

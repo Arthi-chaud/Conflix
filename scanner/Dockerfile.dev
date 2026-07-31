@@ -8,4 +8,4 @@ RUN apt update -y && apt install --no-install-recommends -y \
 
 WORKDIR /app
 
-CMD ["stack", "build", "conflix-scanner:exe:scanner", "--exec", "ghcid --command \"stack ghci conflix-scanner:lib conflix-scanner:exe:scanner\" --test Main.main"]
+CMD ["ghcid", "--command", "stack ghci conflix-scanner:lib conflix-scanner:exe:scanner", "--test", "Main.main"]

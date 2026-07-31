@@ -24,4 +24,4 @@ RUN apt update -y && apt install --no-install-recommends -y \
 
 WORKDIR /app
 
-CMD ["stack", "build", "--exec", "ghcid --command \"stack ghci conflix-api:lib conflix-api:exe:api\" --test Main.main"]
+CMD ["ghcid", "--command", "stack ghci conflix-api:lib conflix-api:exe:api", "--test", "Main.main"]
