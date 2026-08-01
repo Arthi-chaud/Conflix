@@ -35,6 +35,8 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
+      Conflix.Scanner.Resources.FileSystem.IO
+      Conflix.Scanner.Resources.FileSystem.Type
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Runner
       Conflix.Scanner.Tasks.Scan
@@ -73,6 +75,7 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
+    , directory
     , filepath
     , megaparsec
     , microlens

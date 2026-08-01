@@ -65,6 +65,7 @@ library:
   source-dirs: src
   dependencies:
     - aeson
+    - directory
     - swagger2
 
 executables:
