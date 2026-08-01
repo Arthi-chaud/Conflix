@@ -63,6 +63,9 @@ default-extensions:
 
 library:
   source-dirs: src
+  dependencies:
+    - aeson
+    - swagger2
 
 executables:
   scanner:
