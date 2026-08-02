@@ -1,6 +1,10 @@
-module Conflix.Scanner.Resources.Logger.Type (Logger (..), loggerNoop) where
+module Conflix.Scanner.Resources.Logger.Type (Logger (..), loggerNoop, LogLevel (..), (.=)) where
 
-data Logger (m :: * -> *) = Logger
+import Conflix.Common.Logger
+import Data.Aeson.Types (Pair)
+import Data.Text (Text)
 
-loggerNoop :: Logger m
-loggerNoop = Logger
+newtype Logger m = Logger {logMessage :: LogLevel -> Text -> [Pair] -> m ()}
+
+loggerNoop :: (Applicative m) => Logger m
+loggerNoop = Logger $ \_ _ _ -> pure ()

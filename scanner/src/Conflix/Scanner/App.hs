@@ -1,4 +1,4 @@
-module Conflix.Scanner.App (AppM, State (..)) where
+module Conflix.Scanner.App (AppM, State (..), getLogger) where
 
 import Conflix.Common.Logger
 import Conflix.Scanner.Path (PathMatchers)
@@ -13,6 +13,9 @@ data State = MkState
     , taskRunner :: TaskRunner
     , videoDir :: FilePath
     }
+
+getLogger :: State -> forall a. LogT IO a -> IO a
+getLogger = logger
 
 type AppM = ReaderT State Handler
 

@@ -38,6 +38,7 @@ library
       Conflix.Scanner.Resources.Api.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
+      Conflix.Scanner.Resources.Logger.IO
       Conflix.Scanner.Resources.Logger.Type
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Runner

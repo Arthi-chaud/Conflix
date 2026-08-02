@@ -1,6 +1,8 @@
 module Conflix.Scanner.Resources.Api.Type (Api (..), apiNoop) where
 
-data Api (m :: * -> *) = Api
+import Conflix.Scanner.Metadata
 
-apiNoop :: Api m
-apiNoop = Api
+newtype Api m = Api {submitMetadata :: Metadata -> m ()}
+
+apiNoop :: (Applicative m) => Api m
+apiNoop = Api $ \_ -> pure ()

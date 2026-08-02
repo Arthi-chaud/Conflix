@@ -1,5 +1,8 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
+import Conflix.Common.Logger (logTrace, object, (.=))
+import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
+import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.Logger.Type
@@ -9,25 +12,54 @@ import Control.Monad.Reader
 import Data.Either
 import Data.Functor
 import Data.Maybe (catMaybes)
+import qualified Data.Text as T
 import System.FilePath
+import System.FilePath.Glob (match)
 
-scanTask :: (Monad m) => FilePath -> Logger m -> FileSystem m -> Api m -> Task m
-scanTask dataPath runLog fs api = Task "Scan" (runReaderT (action dataPath) . ScanState runLog fs api)
+scanTask ::
+    (Monad m) =>
+    FilePath ->
+    PathMatchers ->
+    Logger m ->
+    FileSystem m ->
+    Api m ->
+    Task m
+scanTask dataPath pm runLog fs api = Task "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm)
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
+    , pathMatchers :: PathMatchers
     , updateProgress :: TaskProgress -> IO ()
     }
 
 action :: (Monad m) => FilePath -> ReaderT (ScanState m) m ()
 action dataPath = do
     (files, dirs) <- dirContent dataPath
-    -- TODO: Filter out files that match glob
-    -- TODO: Abort when .ignore is found
-    -- TODO: Process each file
-    forM_ dirs action
+    unless (any isDotIgnoreFile files) $ do
+        st <- ask
+        let pm = st.pathMatchers
+        forM_ (filterOutIgnoredFiles files pm) $ \file -> do
+            case parseMetadata pm.pathSpecs (T.pack file) of
+                Nothing -> lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName file]
+                Just metadata -> do
+                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName file]
+                    -- TODO: submit to api
+                    pure ()
+        forM_ dirs action
+
+filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
+filterOutIgnoredFiles files pm =
+    foldr
+        (\glob -> filter (not . match glob.pattern_))
+        files
+        ignoreGlobs
+  where
+    ignoreGlobs = filter ((== IgnorePath) . (.type_)) pm.globs
+
+isDotIgnoreFile :: FilePath -> Bool
+isDotIgnoreFile = (== ".ignore") . takeFileName
 
 -- Utils
 dirContent :: (Monad m) => FilePath -> ReaderT (ScanState m) m ([FilePath], [FilePath])
