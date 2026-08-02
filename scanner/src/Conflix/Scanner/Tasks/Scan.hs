@@ -1,11 +1,12 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
-import Conflix.Common.Logger (logTrace, object, (.=))
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.Logger.Type
+import Conflix.Scanner.Resources.ProgressUpdate.Type
+import Conflix.Scanner.Tasks.Progress (processedCount)
 import Conflix.Scanner.Tasks.Type
 import Control.Monad
 import Control.Monad.Reader
@@ -13,6 +14,7 @@ import Data.Either
 import Data.Functor
 import Data.Maybe (catMaybes)
 import qualified Data.Text as T
+import Lens.Micro
 import System.FilePath
 import System.FilePath.Glob (match)
 
@@ -31,7 +33,7 @@ data ScanState m = ScanState
     , fileSystem :: FileSystem m
     , api :: Api m
     , pathMatchers :: PathMatchers
-    , updateProgress :: TaskProgress -> IO ()
+    , progress :: ProgressUpdate m
     }
 
 action :: (Monad m) => FilePath -> ReaderT (ScanState m) m ()
@@ -43,10 +45,11 @@ action dataPath = do
         forM_ (filterOutIgnoredFiles files pm) $ \file -> do
             case parseMetadata pm.pathSpecs (T.pack file) of
                 Nothing -> lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName file]
-                Just metadata -> do
-                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName file]
-                    -- TODO: submit to api
-                    pure ()
+                Just metadata -> lift $ do
+                    st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName file]
+                    st.api.submitMetadata metadata
+                    st.logger.logMessage LogInfo "File scanned successfully" ["file" .= takeFileName file]
+                    st.progress.update (processedCount %~ fmap (+ 1))
         forM_ dirs action
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]

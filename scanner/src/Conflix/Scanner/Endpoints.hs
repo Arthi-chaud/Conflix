@@ -8,6 +8,7 @@ import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.IO
 import Conflix.Scanner.Resources.Logger.IO
 import Conflix.Scanner.Tasks.Clean
+import Conflix.Scanner.Tasks.Progress
 import Conflix.Scanner.Tasks.Runner
 import Conflix.Scanner.Tasks.Scan
 import Conflix.Scanner.Tasks.Type

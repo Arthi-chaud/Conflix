@@ -8,6 +8,8 @@ module Conflix.Scanner.Tasks.Runner (
     getQueue,
 ) where
 
+import Conflix.Scanner.Resources.ProgressUpdate.Type
+import Conflix.Scanner.Tasks.Progress
 import Conflix.Scanner.Tasks.Type
 import Control.Arrow
 import Control.Concurrent
@@ -65,8 +67,8 @@ getQueue tr = readMVar tr.queueState
 taskRunner :: Chan (Task IO) -> MVar (Maybe (Task IO, TaskProgress)) -> IO () -> IO ()
 taskRunner queue progressHandle after = do
     task <- readChan queue
-    modifyMVar_ progressHandle (pure . const (Just (task, initTaskProgress))) -- Set the task in the mvar
-    task.run (\progress -> modifyMVar_ progressHandle $ pure . fmap (second (const progress))) `finally` do
+    modifyMVar_ progressHandle (pure . const (Just (task, initTaskProgress)))
+    task.run (ProgressUpdate $ \f -> modifyMVar_ progressHandle $ pure . fmap (second f)) `finally` do
         modifyMVar_ progressHandle (pure . const Nothing)
         after
     taskRunner queue progressHandle after
