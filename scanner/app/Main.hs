@@ -15,6 +15,7 @@ import Control.Monad.Reader
 import Network.Wai.Handler.Warp
 import Servant
 import Servant.Swagger.UI
+import System.Environment (getEnv)
 
 type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints
 
@@ -35,6 +36,7 @@ main :: IO ()
 main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
+    videoDir <- getEnv "LIBRARY_ROOT"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
         withTaskRunner $ \tr -> do
             (globs, pathSpecs) <- readPathProcessors runLog
@@ -44,7 +46,7 @@ main = do
                             setLogger (\req st _ -> runLog $ logRequest req st) $
                                 setPort port defaultSettings
 
-            runSettings settings (app $ MkState runLog globs pathSpecs tr)
+            runSettings settings (app $ MkState runLog globs pathSpecs tr videoDir)
 
 readPathProcessors :: RunLogger () -> IO ([GlobMatcher], [CompiledPathSpec])
 readPathProcessors runLog =

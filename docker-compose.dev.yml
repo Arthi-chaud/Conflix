@@ -61,6 +61,7 @@ services:
       LOG_LEVEL: 0
     env_file:
       - .env.path
+      - .env
     volumes:
       - ./:/app
       - root_stack:/root/.stack

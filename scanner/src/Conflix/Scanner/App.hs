@@ -13,6 +13,7 @@ data State = MkState
     , globs :: [GlobMatcher]
     , pathSpecs :: [CompiledPathSpec]
     , taskRunner :: TaskRunner
+    , videoDir :: FilePath
     }
 
 type AppM = ReaderT State Handler

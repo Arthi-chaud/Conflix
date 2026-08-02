@@ -4,6 +4,9 @@ import Conflix.Common.BuildInfo
 import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Conflix.Scanner.App
+import Conflix.Scanner.Resources.Api.Type (apiNoop)
+import Conflix.Scanner.Resources.FileSystem.IO (fileSystemIO)
+import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Clean
 import Conflix.Scanner.Tasks.Runner
 import Conflix.Scanner.Tasks.Scan
@@ -55,7 +58,7 @@ instance ToJSON CurrentTaskResponse
 instance ToSchema CurrentTaskResponse
 
 tasksEndpoints :: ServerT TasksEndpoints AppM
-tasksEndpoints = getQueueStatus :<|> doTask scanTask :<|> doTask cleanTask
+tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
   where
     getQueueStatus = do
         st <- ask
@@ -69,6 +72,9 @@ tasksEndpoints = getQueueStatus :<|> doTask scanTask :<|> doTask cleanTask
                 current <&> \(task, progress) ->
                     CurrentTaskResponse task.name progress
         return $ TasksQueueResponse currentResponse ((.name) <$> pending)
+    doScan = do
+        st <- ask
+        doTask $ scanTask st.videoDir loggerNoop fileSystemIO apiNoop
     doTask task = do
         st <- ask
         liftIO $ addTaskToQueue st.taskRunner task
