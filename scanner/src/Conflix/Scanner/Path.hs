@@ -1,6 +1,7 @@
 module Conflix.Scanner.Path (
-    pathProcessorsFromEnv,
+    pathMatchersFromEnv,
     parseMetadata,
+    PathMatchers (..),
 ) where
 
 import Conflix.Scanner.Metadata
@@ -20,8 +21,10 @@ import Data.Maybe (mapMaybe)
 import qualified Data.Text as T
 import System.Environment (getEnvironment)
 
-pathProcessorsFromEnv :: IO (Either T.Text ([GlobMatcher], [CompiledPathSpec]))
-pathProcessorsFromEnv = do
+data PathMatchers = PathMatchers {globs :: [GlobMatcher], pathSpecs :: [CompiledPathSpec]}
+
+pathMatchersFromEnv :: IO (Either T.Text PathMatchers)
+pathMatchersFromEnv = do
     env <- getEnvironment
     let unparsedMatchers = mapMaybe (uncurry mkUnparsedMatcher) env
         (errs, (globs, pathSpecs)) = partitionEithers <$> partitionEithers (parseMatcher <$> unparsedMatchers)
@@ -30,7 +33,7 @@ pathProcessorsFromEnv = do
             then Left $ T.unlines errs
             else
                 let compiledPathSpecs = compilePathSpec `mapMaybe` assemblePathSpecs pathSpecs
-                 in Right (globs, compiledPathSpecs)
+                 in Right $ PathMatchers globs compiledPathSpecs
 
 mkUnparsedMatcher :: String -> String -> Maybe UnparsedPathMatcher
 mkUnparsedMatcher matcherName matcherValue =

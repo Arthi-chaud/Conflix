@@ -5,7 +5,7 @@ import Conflix.Common.Port
 import Conflix.Common.Server
 import Conflix.Scanner.App
 import qualified Conflix.Scanner.Endpoints as Conflix
-import Conflix.Scanner.Path (pathProcessorsFromEnv)
+import Conflix.Scanner.Path
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.PathSpec.Compiled
 import Conflix.Scanner.Path.PathSpec.Type
@@ -39,38 +39,38 @@ main = do
     videoDir <- getEnv "LIBRARY_ROOT"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
         withTaskRunner $ \tr -> do
-            (globs, pathSpecs) <- readPathProcessors runLog
+            pathMatchers <- readPathMatchers runLog
             let settings =
                     setInstallShutdownHandler (onShutdown runLog) $
                         setBeforeMainLoop (runLog (logInfo "Scanner is ready" (object ["port" .= port]))) $
                             setLogger (\req st _ -> runLog $ logRequest req st) $
                                 setPort port defaultSettings
 
-            runSettings settings (app $ MkState runLog globs pathSpecs tr videoDir)
+            runSettings settings (app $ MkState runLog pathMatchers tr videoDir)
 
-readPathProcessors :: RunLogger () -> IO ([GlobMatcher], [CompiledPathSpec])
-readPathProcessors runLog =
-    pathProcessorsFromEnv >>= \case
+readPathMatchers :: RunLogger () -> IO PathMatchers
+readPathMatchers runLog =
+    pathMatchersFromEnv >>= \case
         Left err -> do
             runLog (logAttention_ err)
             fail "Failed to parse path specs"
-        Right res@(globs, specs) -> do
-            runLog $ logInfo_ "Parsed env var successfully"
-            forM_ globs $ \glob ->
-                runLog
-                    $ logTrace
-                        "Found glob"
-                    $ object
-                        [ "value" .= show glob.pattern_
-                        , "type" .= show glob.type_
-                        ]
+        Right matchers ->
+            matchers <$ do
+                runLog $ logInfo_ "Parsed env var successfully"
+                forM_ matchers.globs $ \glob ->
+                    runLog
+                        $ logTrace
+                            "Found glob"
+                        $ object
+                            [ "value" .= show glob.pattern_
+                            , "type" .= show glob.type_
+                            ]
 
-            forM_ specs $ \spec ->
-                runLog
-                    $ logTrace
-                        "Found path spec"
-                    $ object
-                        [ "value" .= show spec.pathSpec.ast
-                        , "type" .= show spec.pathSpec.type_
-                        ]
-            return res
+                forM_ matchers.pathSpecs $ \spec ->
+                    runLog
+                        $ logTrace
+                            "Found path spec"
+                        $ object
+                            [ "value" .= show spec.pathSpec.ast
+                            , "type" .= show spec.pathSpec.type_
+                            ]
