@@ -35,8 +35,10 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
+      Conflix.Scanner.Resources.Api.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
+      Conflix.Scanner.Resources.Logger.Type
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Runner
       Conflix.Scanner.Tasks.Scan

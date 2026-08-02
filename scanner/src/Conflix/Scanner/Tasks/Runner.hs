@@ -6,7 +6,6 @@ module Conflix.Scanner.Tasks.Runner (
     addTaskToQueue,
     getCurrentTask,
     getQueue,
-    runner,
 ) where
 
 import Conflix.Scanner.Tasks.Type
@@ -17,9 +16,9 @@ import Control.Monad
 import Data.List (uncons)
 
 data TaskRunner = TaskRunner
-    { queueState :: MVar [Task]
-    , queueChan :: Chan Task
-    , currentTask :: MVar (Maybe (Task, TaskProgress))
+    { queueState :: MVar [Task IO]
+    , queueChan :: Chan (Task IO)
+    , currentTask :: MVar (Maybe (Task IO, TaskProgress))
     , runnerThreadId :: ThreadId
     }
 
@@ -31,7 +30,7 @@ newTaskRunner = do
     let onFinish = modifyMVar_ queueState (pure . maybe [] snd . uncons)
     runnerThreadId <-
         forkIO $
-            runner
+            taskRunner
                 queueChan
                 currentTask
                 onFinish
@@ -48,7 +47,7 @@ withTaskRunner action = do
     action tr `finally` destroyTaskRunner tr
 
 -- | Only adds task to queue if not already in there, otherwise move task to the end
-addTaskToQueue :: TaskRunner -> Task -> IO ()
+addTaskToQueue :: TaskRunner -> Task IO -> IO ()
 addTaskToQueue tr task =
     modifyMVar_ tr.queueState $
         \pending -> do
@@ -57,17 +56,17 @@ addTaskToQueue tr task =
                 writeChan tr.queueChan task
             pure (otherPending ++ [task])
 
-getCurrentTask :: TaskRunner -> IO (Maybe (Task, TaskProgress))
+getCurrentTask :: TaskRunner -> IO (Maybe (Task IO, TaskProgress))
 getCurrentTask tr = readMVar tr.currentTask
 
-getQueue :: TaskRunner -> IO [Task]
+getQueue :: TaskRunner -> IO [Task IO]
 getQueue tr = readMVar tr.queueState
 
-runner :: Chan Task -> MVar (Maybe (Task, TaskProgress)) -> IO () -> IO ()
-runner queue progressHandle after = do
+taskRunner :: Chan (Task IO) -> MVar (Maybe (Task IO, TaskProgress)) -> IO () -> IO ()
+taskRunner queue progressHandle after = do
     task <- readChan queue
     modifyMVar_ progressHandle (pure . const (Just (task, initTaskProgress))) -- Set the task in the mvar
     task.run (\progress -> modifyMVar_ progressHandle $ pure . fmap (second (const progress))) `finally` do
         modifyMVar_ progressHandle (pure . const Nothing)
         after
-    runner queue progressHandle after
+    taskRunner queue progressHandle after

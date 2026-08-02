@@ -47,10 +47,10 @@ initTaskProgress = TaskProgress Nothing Nothing Nothing
 
 makeLenses ''TaskProgress
 
-data Task = Task
+data Task m = Task
     { name :: T.Text
     , run ::
         -- To update the progress of the task
         (TaskProgress -> IO ()) ->
-        IO ()
+        m ()
     }
