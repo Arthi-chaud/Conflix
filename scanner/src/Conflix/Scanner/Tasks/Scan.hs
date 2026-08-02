@@ -36,7 +36,9 @@ data ScanState m = ScanState
     , progress :: ProgressUpdate m
     }
 
-action :: (Monad m) => FilePath -> ReaderT (ScanState m) m ()
+type Scan m = ReaderT (ScanState m) m
+
+action :: (Monad m) => FilePath -> Scan m ()
 action dataPath = do
     (files, dirs) <- dirContent dataPath
     unless (any isDotIgnoreFile files) $ do
@@ -65,7 +67,7 @@ isDotIgnoreFile :: FilePath -> Bool
 isDotIgnoreFile = (== ".ignore") . takeFileName
 
 -- Utils
-dirContent :: (Monad m) => FilePath -> ReaderT (ScanState m) m ([FilePath], [FilePath])
+dirContent :: (Monad m) => FilePath -> Scan m ([FilePath], [FilePath])
 dirContent dataPath = do
     fs <- asks fileSystem
     lift $
