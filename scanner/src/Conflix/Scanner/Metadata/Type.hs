@@ -70,8 +70,8 @@ instance Monoid PartialPackageMetadata where
 instance Partial PackageMetadataF where
     complete PackageMetadataF{..} =
         PackageMetadataF
-            <$> (_fieldOrFail _artistName "Package's Artist Name")
-            <*> (_fieldOrFail _name "Package's name")
+            <$> _fieldOrFail _artistName "Package's Artist Name"
+            <*> _fieldOrFail _name "Package's name"
             <*> pure (Identity $ join _releaseDate)
 
 data MovieType = Concert | RealMovie | Documentary | OtherMovie
@@ -101,10 +101,10 @@ instance Partial MovieMetadataF where
     complete MovieMetadataF{..} = do
         package <- complete _package
         MovieMetadataF package
-            <$> (_fieldOrFail _name "Movie's Name")
-            <*> (_fieldOrFail _artistName "Movie's Artist Name" <|> pure (package._artistName))
-            <*> (maybe (pure $ Identity OtherMovie) (pure . Identity) _type_)
-            <*> (_fieldOrFail _filePath "Movie's file path")
+            <$> _fieldOrFail _name "Movie's Name"
+            <*> (_fieldOrFail _artistName "Movie's Artist Name" <|> pure package._artistName)
+            <*> maybe (pure $ Identity OtherMovie) (pure . Identity) _type_
+            <*> _fieldOrFail _filePath "Movie's file path"
 
 type PartialMovieMetadata = MovieMetadataF Maybe
 type MovieMetadata = MovieMetadataF Identity
@@ -149,11 +149,11 @@ instance Partial ExtraMetadataF where
     complete ExtraMetadataF{..} = do
         package <- complete _package
         ExtraMetadataF package
-            <$> (_fieldOrFail _name "Extra's Name")
+            <$> _fieldOrFail _name "Extra's Name"
             <*> pure (Identity $ join _index)
             <*> pure (maybe package._artistName Identity _artistName)
-            <*> (maybe (pure $ Identity OtherExtra) (pure . Identity) _type_)
-            <*> (_fieldOrFail _filePath "Extra's file path")
+            <*> maybe (pure $ Identity OtherExtra) (pure . Identity) _type_
+            <*> _fieldOrFail _filePath "Extra's file path"
 
 data ImageMetadataF f = ImageMetadataF
     { _package :: PackageMetadataF f
@@ -178,8 +178,8 @@ instance Partial ImageMetadataF where
     complete ImageMetadataF{..} = do
         package <- complete _package
         ImageMetadataF package
-            <$> (_fieldOrFail _filePath "Image's file path")
-            <*> (pure _type_)
+            <$> _fieldOrFail _filePath "Image's file path"
+            <*> pure _type_
 
 data AvatarMetadataF f = AvatarMetadataF
     { _artistName :: f T.Text
@@ -197,10 +197,10 @@ instance Monoid PartialAvatarMetadata where
     mempty = AvatarMetadataF Nothing Nothing
 
 instance Partial AvatarMetadataF where
-    complete AvatarMetadataF{..} = do
+    complete AvatarMetadataF{..} =
         AvatarMetadataF
-            <$> (_fieldOrFail _artistName "Avatar's artist name")
-            <*> (_fieldOrFail _filePath "Avatar's type path")
+            <$> _fieldOrFail _artistName "Avatar's artist name"
+            <*> _fieldOrFail _filePath "Avatar's type path"
 
 type PartialAvatarMetadata = AvatarMetadataF Maybe
 type AvatarMetadata = AvatarMetadataF Identity
