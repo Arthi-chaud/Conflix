@@ -8,15 +8,6 @@ on:
       - 'stack.yaml.lock' 
       - '.github/actions/setup-haskell/*'
       - '.github/actions/workflows/scanner/*'
-  push:
-    branches:
-      - main
-    paths:
-      - 'scanner/**'
-      - 'common/**'
-      - 'stack.yaml.lock' 
-      - '.github/actions/setup-haskell/*'
-      - '.github/actions/workflows/scanner/*'
 
 jobs:
   Build:
