@@ -1,4 +1,4 @@
-name: "Setup GHC + Cache"
+name: "Setup Haskell & Cache"
 description: "Install GHC and restore dependencies"
 inputs:
   ghc-version:
