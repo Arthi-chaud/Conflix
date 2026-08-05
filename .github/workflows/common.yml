@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'common/**'
+      - '.github/workflows/common.yml'
 
 jobs:
   # NOTE: No build step, because depending librarires will also build it
