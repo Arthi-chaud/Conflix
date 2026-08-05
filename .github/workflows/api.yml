@@ -7,16 +7,7 @@ on:
       - 'common/**'
       - 'stack.yaml.lock' 
       - '.github/actions/setup-haskell/*'
-      - '.github/actions/workflows/api/*'
-  push:
-    branches:
-      - main
-    paths:
-      - 'api/**'
-      - 'common/**'
-      - 'stack.yaml.lock' 
-      - '.github/actions/setup-haskell/*'
-      - '.github/actions/workflows/api/*'
+      - '.github/workflows/api.yml'
 
 jobs:
   Build:
