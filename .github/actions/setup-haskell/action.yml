@@ -1,4 +1,4 @@
-name: "Setup GHC + Cache"
+name: "Setup Haskell & Cache"
 description: "Install GHC and restore dependencies"
 inputs:
   ghc-version:
@@ -14,7 +14,7 @@ runs:
       run: sudo apt install --update liblzma-dev libpq-dev libpcre3-dev
 
     - name: Cache GHC
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: ghc
       env:
         key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}
@@ -22,6 +22,7 @@ runs:
         path: ~/.stack/programs/*/ghc-*
         key: ${{ env.key }}
         restore-keys: ${{ env.key }}
+
     - name: Install GHC using Stack
       shell: sh
       if: steps.ghc.outputs.cache-hit != 'true'
@@ -32,7 +33,7 @@ runs:
       run: stack ls dependencies > deps.txt
 
     - name: Restore cached dependencies
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: deps
       env:
         key: ${{ runner.os }}-ghc-${{ inputs.ghc-version }}
