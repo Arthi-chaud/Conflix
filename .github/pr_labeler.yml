@@ -1,0 +1,29 @@
+# https://github.com/marketplace/actions/labeler#usage
+documentation:
+- changed-files:
+  - any-glob-to-any-file: ['README.md']
+
+api:
+- changed-files:
+  - any-glob-to-any-file: ['api/**', '.github/workflows/api.*']
+
+scanner:
+- changed-files:
+  - any-glob-to-any-file: ['scanner/**', '.github/workflows/scanner.*']
+
+images:
+- changed-files:
+  - any-glob-to-any-file: ['images/**', '.github/workflows/images.*']
+
+ci:
+- changed-files:
+  - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
+
+dev-only:
+- changed-files:
+  - any-glob-to-any-file: ['**/Dockerfile.dev', 'docker-compose.dev.*']
+
+
+dependencies:
+- changed-files:
+  - any-glob-to-any-file: ['stack.yaml*']
