@@ -67,6 +67,7 @@ library:
     - aeson
     - directory
     - swagger2
+    - uuid
 
 executables:
   scanner:
