@@ -48,6 +48,7 @@ library
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Scan
       Conflix.Scanner.Tasks.Type
+      Conflix.Scanner.Thumbnail.Type
   other-modules:
       Paths_conflix_scanner
   autogen-modules:

@@ -1,8 +1,9 @@
 module Conflix.Scanner.App (AppM, State (..), getLogger) where
 
 import Conflix.Common.Logger
-import Conflix.Scanner.Job
 import Conflix.Scanner.Path (PathMatchers)
+import Conflix.Scanner.Tasks.Type
+import Conflix.Scanner.Thumbnail.Type
 import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Servant
@@ -10,7 +11,8 @@ import Servant
 data State = MkState
     { logger :: forall a. LogT IO a -> IO a
     , pathMatchers :: PathMatchers
-    , taskRunner :: JobRunner
+    , taskRunner :: TaskRunner
+    , thumbnailJobRunner :: ThumbnailJobRunner
     , videoDir :: FilePath
     }
 
