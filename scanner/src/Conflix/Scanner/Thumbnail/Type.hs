@@ -3,5 +3,5 @@ module Conflix.Scanner.Thumbnail.Type (ThumbnailJobRunner, ThumbnailJobRunnerRes
 import qualified Conflix.Scanner.Job as Job
 import qualified Conflix.Scanner.Resources.JobRunner.Type as Resource
 
-type ThumbnailJobRunnerResource m = Resource.JobRunner m m
+type ThumbnailJobRunnerResource m = Resource.JobRunner IO m
 type ThumbnailJobRunner = Job.JobRunner
