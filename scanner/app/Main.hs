@@ -38,15 +38,16 @@ main = do
     logLevel <- readEnvMinLogLevel
     videoDir <- getEnv "LIBRARY_ROOT"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        withJobRunner $ \tr -> do
-            pathMatchers <- readPathMatchers runLog
-            let settings =
-                    setInstallShutdownHandler (onShutdown runLog) $
-                        setBeforeMainLoop (runLog (logInfo "Scanner is ready" (object ["port" .= port]))) $
-                            setLogger (\req st _ -> runLog $ logRequest req st) $
-                                setPort port defaultSettings
+        withJobRunner $ \taskRunner -> do
+            withJobRunner $ \thumbnailJobRunner -> do
+                pathMatchers <- readPathMatchers runLog
+                let settings =
+                        setInstallShutdownHandler (onShutdown runLog) $
+                            setBeforeMainLoop (runLog (logInfo "Scanner is ready" (object ["port" .= port]))) $
+                                setLogger (\req st _ -> runLog $ logRequest req st) $
+                                    setPort port defaultSettings
 
-            runSettings settings (app $ MkState runLog pathMatchers tr videoDir)
+                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir)
 
 readPathMatchers :: RunLogger () -> IO PathMatchers
 readPathMatchers runLog =

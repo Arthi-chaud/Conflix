@@ -7,6 +7,7 @@ import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Type
+import Conflix.Scanner.Thumbnail.Type
 import Control.Monad
 import Control.Monad.Reader
 import Data.Either
@@ -24,14 +25,16 @@ scanTask ::
     Logger m ->
     FileSystem m ->
     Api m ->
+    ThumbnailJobRunnerResource m ->
     Task m
-scanTask dataPath pm runLog fs api = mkTask "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm . JobProgress)
+scanTask dataPath pm runLog fs api jrunner = mkTask "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm jrunner . JobProgress)
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
     , pathMatchers :: PathMatchers
+    , thumbnailJobs :: ThumbnailJobRunnerResource m
     , progress :: JobProgress m
     }
 
