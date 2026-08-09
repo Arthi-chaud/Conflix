@@ -4,14 +4,12 @@ import Conflix.Common.BuildInfo
 import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Conflix.Scanner.App
+import Conflix.Scanner.Job
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.IO
 import Conflix.Scanner.Resources.Logger.IO
 import Conflix.Scanner.Tasks.Clean
-import Conflix.Scanner.Tasks.Progress
-import Conflix.Scanner.Tasks.Runner
 import Conflix.Scanner.Tasks.Scan
-import Conflix.Scanner.Tasks.Type
 import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Data.Aeson
@@ -52,7 +50,7 @@ instance ToJSON TasksQueueResponse
 instance ToSchema TasksQueueResponse
 data CurrentTaskResponse = CurrentTaskResponse
     { name :: T.Text
-    , progress :: TaskProgress
+    , progress :: JobProgress
     }
     deriving stock (Generic)
 instance ToJSON CurrentTaskResponse
@@ -67,7 +65,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
             liftIO $
                 liftA2
                     (,)
-                    (getCurrentTask st.taskRunner)
+                    (getCurrentJob st.taskRunner)
                     (getQueue st.taskRunner)
         let currentResponse =
                 current <&> \(task, progress) ->
@@ -78,5 +76,5 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
         doTask $ scanTask st.videoDir st.pathMatchers (loggerIO $ getLogger st) fileSystemIO apiNoop
     doTask task = do
         st <- ask
-        liftIO $ addTaskToQueue st.taskRunner task
+        liftIO $ addJobToQueue st.taskRunner task
         return NoContent

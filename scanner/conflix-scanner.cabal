@@ -23,6 +23,7 @@ library
   exposed-modules:
       Conflix.Scanner.App
       Conflix.Scanner.Endpoints
+      Conflix.Scanner.Job
       Conflix.Scanner.Metadata
       Conflix.Scanner.Metadata.Lens
       Conflix.Scanner.Metadata.TH
@@ -38,13 +39,11 @@ library
       Conflix.Scanner.Resources.Api.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
+      Conflix.Scanner.Resources.JobProgress.IO
+      Conflix.Scanner.Resources.JobProgress.Type
       Conflix.Scanner.Resources.Logger.IO
       Conflix.Scanner.Resources.Logger.Type
-      Conflix.Scanner.Resources.ProgressUpdate.IO
-      Conflix.Scanner.Resources.ProgressUpdate.Type
       Conflix.Scanner.Tasks.Clean
-      Conflix.Scanner.Tasks.Progress
-      Conflix.Scanner.Tasks.Runner
       Conflix.Scanner.Tasks.Scan
       Conflix.Scanner.Tasks.Type
   other-modules:

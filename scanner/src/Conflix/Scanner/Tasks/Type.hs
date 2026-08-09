@@ -1,14 +1,14 @@
 module Conflix.Scanner.Tasks.Type (
     -- * Task
-    Task (..),
+    Task,
+    mkTask,
 ) where
 
-import Conflix.Scanner.Resources.ProgressUpdate.Type (ProgressUpdate)
+import Conflix.Scanner.Job
 import qualified Data.Text as T
 
-data Task m = Task
-    { name :: T.Text
-    , run ::
-        ProgressUpdate m ->
-        m ()
-    }
+type Task = Job
+
+-- | Alias to 'Job''s constructor
+mkTask :: T.Text -> (((JobProgress -> JobProgress) -> m ()) -> m ()) -> Job m
+mkTask = Job
