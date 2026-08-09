@@ -41,6 +41,8 @@ library
       Conflix.Scanner.Resources.FileSystem.Type
       Conflix.Scanner.Resources.JobProgress.IO
       Conflix.Scanner.Resources.JobProgress.Type
+      Conflix.Scanner.Resources.JobRunner.IO
+      Conflix.Scanner.Resources.JobRunner.Type
       Conflix.Scanner.Resources.Logger.IO
       Conflix.Scanner.Resources.Logger.Type
       Conflix.Scanner.Tasks.Clean
