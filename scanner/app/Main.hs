@@ -5,11 +5,11 @@ import Conflix.Common.Port
 import Conflix.Common.Server
 import Conflix.Scanner.App
 import qualified Conflix.Scanner.Endpoints as Conflix
+import Conflix.Scanner.Job (withJobRunner)
 import Conflix.Scanner.Path
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.PathSpec.Compiled
 import Conflix.Scanner.Path.PathSpec.Type
-import Conflix.Scanner.Tasks.Runner (withTaskRunner)
 import Control.Monad
 import Control.Monad.Reader
 import Network.Wai.Handler.Warp
@@ -38,7 +38,7 @@ main = do
     logLevel <- readEnvMinLogLevel
     videoDir <- getEnv "LIBRARY_ROOT"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        withTaskRunner $ \tr -> do
+        withJobRunner $ \tr -> do
             pathMatchers <- readPathMatchers runLog
             let settings =
                     setInstallShutdownHandler (onShutdown runLog) $

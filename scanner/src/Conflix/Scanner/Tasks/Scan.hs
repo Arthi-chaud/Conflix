@@ -4,9 +4,8 @@ import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
+import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.Logger.Type
-import Conflix.Scanner.Resources.ProgressUpdate.Type
-import Conflix.Scanner.Tasks.Progress (processedCount)
 import Conflix.Scanner.Tasks.Type
 import Control.Monad
 import Control.Monad.Reader
@@ -26,14 +25,14 @@ scanTask ::
     FileSystem m ->
     Api m ->
     Task m
-scanTask dataPath pm runLog fs api = Task "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm)
+scanTask dataPath pm runLog fs api = mkTask "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm . JobProgress)
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
     , pathMatchers :: PathMatchers
-    , progress :: ProgressUpdate m
+    , progress :: JobProgress m
     }
 
 type Scan m = ReaderT (ScanState m) m
