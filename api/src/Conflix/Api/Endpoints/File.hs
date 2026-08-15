@@ -5,10 +5,15 @@ module Conflix.Api.Endpoints.File (API, endpoints) where
 import Conflix.Api.App
 import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.File (File, FileFilter (..), UpdateFile)
+import Conflix.Api.Models.Image (Image (..))
 import qualified Conflix.Api.Repos.File as Repo
+import qualified Conflix.Api.Repos.Image as Repo
+import Conflix.Common.Image (deleteImageDir)
 import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Control.Monad
+import Control.Monad.IO.Class
+import Control.Monad.Reader
 import Data.Text (Text)
 import Data.Text.Encoding.Base64.URL (decodeBase64Untyped)
 import Data.UUID
@@ -51,7 +56,14 @@ getFile =
         _ -> throwError $ mkError NotFound "File not found"
 
 deleteFile :: UUID -> AppM NoContent
-deleteFile fileUuid = NoContent <$ Repo.deleteFile fileUuid
+deleteFile fileUuid = do
+    Repo.getImageByFileId fileUuid >>= \case
+        Nothing -> pure ()
+        Just i -> do
+            Repo.deleteImage i.uuid
+            st <- ask
+            liftIO $ deleteImageDir st.imageDir i.uuid
+    NoContent <$ Repo.deleteFile fileUuid
 
 getFiles :: FileFilter -> PaginationParam -> AppM [File]
 getFiles ffilter page = case ffilter.directory of
