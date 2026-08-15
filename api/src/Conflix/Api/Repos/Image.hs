@@ -1,7 +1,7 @@
-module Conflix.Api.Repos.Image (getImageById, newImage, deleteImage, updateImage) where
+module Conflix.Api.Repos.Image (getImageById, getImageByFileId, newImage, deleteImage, updateImage) where
 
 import Conflix.Api.Db.Class
-import Conflix.Api.Db.Models.Image (imageSchema)
+import qualified Conflix.Api.Db.Models.File as Db
 import qualified Conflix.Api.Db.Models.Image as Db
 import Conflix.Api.Models.Image (Image, ImageType)
 import qualified Conflix.Api.Models.Image as Model
@@ -15,6 +15,18 @@ getImageById uuid = do
     mimage <- withDb $ runMaybe $ select $ do
         image <- each Db.imageSchema
         where_ (image.uuid ==. lit uuid)
+        return image
+    return $ toModel <$> mimage
+
+getImageByFileId :: (MonadDb m) => UUID -> m (Maybe Image)
+getImageByFileId uuid = do
+    mimage <- withDb $ runMaybe $ select $ do
+        image <- each Db.imageSchema
+        file <- do
+            file <- each Db.fileSchema
+            where_ (file.uuid ==. lit uuid)
+            return file
+        where_ (nullify file.pk ==. image.file_pk)
         return image
     return $ toModel <$> mimage
 
@@ -64,4 +76,4 @@ deleteImage uuid =
     withDb $
         run_ $
             delete $
-                Delete imageSchema (pure ()) (\_ img -> img.uuid ==. lit uuid) NoReturning
+                Delete Db.imageSchema (pure ()) (\_ img -> img.uuid ==. lit uuid) NoReturning
