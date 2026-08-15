@@ -5,6 +5,7 @@ module Conflix.Scanner.Metadata.Lens where
 
 import Conflix.Scanner.Metadata.TH (makeMetadataLens)
 import Conflix.Scanner.Metadata.Type
+import qualified Data.Text as T
 import Lens.Micro
 
 makeMetadataLens ''PackageMetadataF
@@ -26,6 +27,20 @@ instance (Monoid (PackageMetadataF f)) => HasPackage (MetadataF f) (PackageMetad
             Image i -> Image (i & package .~ p)
             Movie m -> Movie (m & package .~ p)
             Extra e -> Extra (e & package .~ p)
+
+instance HasFilePath (MetadataF f) (f T.Text) where
+    filePath = lens getter setter
+      where
+        getter = \case
+            Image i -> i._filePath
+            Movie m -> m._filePath
+            Extra e -> e._filePath
+            Avatar a -> a._filePath
+        setter s fp = case s of
+            Avatar a -> Avatar (a & filePath .~ fp)
+            Image i -> Image (i & filePath .~ fp)
+            Movie m -> Movie (m & filePath .~ fp)
+            Extra e -> Extra (e & filePath .~ fp)
 
 package' :: Traversal' (MetadataF f) (PackageMetadataF f)
 package' f = \case

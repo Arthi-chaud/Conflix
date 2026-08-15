@@ -25,6 +25,7 @@ library
       Conflix.Scanner.Endpoints
       Conflix.Scanner.Job
       Conflix.Scanner.Metadata
+      Conflix.Scanner.Metadata.DTO
       Conflix.Scanner.Metadata.Lens
       Conflix.Scanner.Metadata.TH
       Conflix.Scanner.Metadata.Type
@@ -85,6 +86,7 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
+    , containers
     , directory
     , filepath
     , megaparsec
