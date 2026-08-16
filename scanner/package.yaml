@@ -66,6 +66,8 @@ library:
   dependencies:
     - aeson
     - directory
+    - extra
+    - http-conduit
     - swagger2
     - uuid
 

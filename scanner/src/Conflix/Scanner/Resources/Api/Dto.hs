@@ -1,14 +1,20 @@
-module Conflix.Scanner.Metadata.DTO (toRegistrationDto) where
+module Conflix.Scanner.Resources.Api.Dto (
+    MetadataDto (toValue),
+    RegistrationResponse (..),
+    toRegistrationDto,
+) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
 import Conflix.Scanner.Metadata.Type
 import Control.Monad.Identity
 import Data.Aeson
 import qualified Data.Text as T
+import Data.UUID
 import Lens.Micro
 
--- | Returns a JSON object ready to be POST-ed to the API
-toRegistrationDto :: Metadata -> Maybe Value
+newtype MetadataDto = MetadataDto {toValue :: Value}
+
+toRegistrationDto :: Metadata -> Maybe MetadataDto
 toRegistrationDto metadata = do
     video <- case metadata of
         Extra extra ->
@@ -47,7 +53,28 @@ toRegistrationDto metadata = do
                 , "name" .= package._name
                 , "release_date" .= package._releaseDate
                 ]
-    return $ object ["package" .= package, "file" .= file, "video" .= video]
+    return $ MetadataDto $ object ["package" .= package, "file" .= file, "video" .= video]
+
+data RegistrationResponse = RegistrationResponse
+    { packageArtistId :: UUID
+    , videoArtistId :: UUID
+    , videoId :: UUID
+    , packageId :: UUID
+    }
+
+instance FromJSON RegistrationResponse where
+    parseJSON = withObject "RegistrationResponse" $ \o -> do
+        videoId <- o .: "video_id"
+        packageId <- do
+            pA <- o .: "package"
+            pA .: "id"
+        packageArtistId <- do
+            pA <- o .: "package_artist"
+            pA .: "id"
+        videoArtistId <- do
+            vA <- o .: "video_artist"
+            vA .: "id"
+        return RegistrationResponse{..}
 
 -- data ImageUploadDto = ImageUploadDto
 --     { form :: Map T.Text T.Text

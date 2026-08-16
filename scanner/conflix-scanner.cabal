@@ -25,7 +25,6 @@ library
       Conflix.Scanner.Endpoints
       Conflix.Scanner.Job
       Conflix.Scanner.Metadata
-      Conflix.Scanner.Metadata.DTO
       Conflix.Scanner.Metadata.Lens
       Conflix.Scanner.Metadata.TH
       Conflix.Scanner.Metadata.Type
@@ -37,6 +36,8 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
+      Conflix.Scanner.Resources.Api.Dto
+      Conflix.Scanner.Resources.Api.IO
       Conflix.Scanner.Resources.Api.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
@@ -86,9 +87,10 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
-    , containers
     , directory
+    , extra
     , filepath
+    , http-conduit
     , megaparsec
     , microlens
     , microlens-mtl

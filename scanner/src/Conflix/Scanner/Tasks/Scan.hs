@@ -3,6 +3,7 @@ module Conflix.Scanner.Tasks.Scan (scanTask) where
 import Conflix.Scanner.Metadata
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
+import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
@@ -13,6 +14,7 @@ import Conflix.Scanner.Thumbnail.ExtractChaptersThumbnails (extractChaptersThumb
 import Conflix.Scanner.Thumbnail.ExtractThumbnail (extractThumbnail)
 import Conflix.Scanner.Thumbnail.Type
 import Control.Monad
+import Control.Monad.Extra (whenJust, whenJustM)
 import Control.Monad.Reader
 import Data.Either
 import Data.Functor
@@ -55,13 +57,19 @@ action dataPath = do
             let fileName = T.pack strFilename
             case parseMetadata pm.pathSpecs fileName of
                 Nothing -> lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName strFilename]
-                Just metadata -> do
-                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
-                    uuid <- lift $ st.api.submitMetadata metadata
-                    lift $ do
-                        st.logger.logMessage LogInfo "File scanned successfully" ["file" .= takeFileName strFilename]
-                        st.progress.update (processedCount %~ fmap (+ 1))
-                    queueThumbnailJobs metadata uuid fileName
+                Just metadata ->
+                    if isVideoFile metadata
+                        then do
+                            lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
+                            whenJust (toRegistrationDto metadata) $ \dto -> do
+                                whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
+                                    lift $ do
+                                        st.logger.logMessage LogInfo "File scanned successfully" ["file" .= takeFileName strFilename]
+                                        st.progress.update (processedCount %~ fmap (+ 1))
+                                    queueThumbnailJobs metadata response.videoId fileName
+                        else do
+                            -- TODO: Add to bg queue
+                            pure ()
         forM_ dirs action
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
@@ -91,7 +99,7 @@ dirContent dataPath = do
                             _ -> Nothing
 
 queueThumbnailJobs :: (Monad m) => Metadata -> UUID -> T.Text -> Scan m ()
-queueThumbnailJobs metadata uuid filePath = do
+queueThumbnailJobs metadata videoId filePath = do
     st <- ask
     case metadata of
         (Extra e) -> lift $ addToQueue st.thumbnailJobs extractThumbnail

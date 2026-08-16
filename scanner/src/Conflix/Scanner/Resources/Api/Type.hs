@@ -1,9 +1,8 @@
 module Conflix.Scanner.Resources.Api.Type (Api (..), apiNoop) where
 
-import Conflix.Scanner.Metadata
-import Data.UUID
+import Conflix.Scanner.Resources.Api.Dto
 
-newtype Api m = Api {submitMetadata :: Metadata -> m UUID}
+newtype Api m = Api {submitMetadata :: MetadataDto -> m (Maybe RegistrationResponse)}
 
 apiNoop :: (Applicative m) => Api m
-apiNoop = Api $ \_ -> pure nil
+apiNoop = Api $ \_ -> pure Nothing

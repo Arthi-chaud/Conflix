@@ -28,6 +28,8 @@ module Conflix.Scanner.Metadata.Type (
     AvatarMetadata,
     --- * Complete
     Partial (..),
+    isVideoFile,
+    isImageFile,
 ) where
 
 import Control.Applicative (Alternative, (<|>))
@@ -220,6 +222,18 @@ instance Partial MetadataF where
 
 type PartialMetadata = MetadataF Maybe
 type Metadata = MetadataF Identity
+
+isVideoFile :: Metadata -> Bool
+isVideoFile = \case
+    Movie _ -> True
+    Extra _ -> True
+    _ -> False
+
+isImageFile :: Metadata -> Bool
+isImageFile = \case
+    Image _ -> True
+    Avatar _ -> True
+    _ -> False
 
 eitherField :: (Alternative f) => (a -> f b) -> a -> a -> f b
 eitherField f a b = f a <|> f b
