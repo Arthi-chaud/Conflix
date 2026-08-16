@@ -37,6 +37,7 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     videoDir <- getEnv "LIBRARY_ROOT"
+    apiUrl <- getEnv "API_URL"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
         withJobRunner $ \taskRunner -> do
             withJobRunner $ \thumbnailJobRunner -> do
@@ -47,7 +48,7 @@ main = do
                                 setLogger (\req st _ -> runLog $ logRequest req st) $
                                     setPort port defaultSettings
 
-                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir)
+                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir apiUrl)
 
 readPathMatchers :: RunLogger () -> IO PathMatchers
 readPathMatchers runLog =

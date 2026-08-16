@@ -5,7 +5,7 @@ import Conflix.Common.Server
 import Conflix.Common.Swagger
 import Conflix.Scanner.App
 import Conflix.Scanner.Job
-import Conflix.Scanner.Resources.Api.Type
+import Conflix.Scanner.Resources.Api.IO (apiIO)
 import Conflix.Scanner.Resources.FileSystem.IO
 import Conflix.Scanner.Resources.JobRunner.IO
 import Conflix.Scanner.Resources.Logger.IO
@@ -74,7 +74,15 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
         return $ TasksQueueResponse currentResponse ((.name) <$> pending)
     doScan = do
         st <- ask
-        doTask $ scanTask st.videoDir st.pathMatchers (loggerIO $ getLogger st) fileSystemIO apiNoop (jobRunnerIO st.thumbnailJobRunner)
+        let ioLogger = loggerIO $ getLogger st
+        doTask $
+            scanTask
+                st.videoDir
+                st.pathMatchers
+                ioLogger
+                fileSystemIO
+                (apiIO ioLogger st.apiUrl)
+                (jobRunnerIO st.thumbnailJobRunner)
     doTask task = do
         st <- ask
         liftIO $ addJobToQueue st.taskRunner task

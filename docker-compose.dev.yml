@@ -59,6 +59,7 @@ services:
       VERSION: dev
       PORT: 4002
       LOG_LEVEL: 0
+      API_URL: "http://api:4000"
     env_file:
       - .env.path
       - .env
