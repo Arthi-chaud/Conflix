@@ -16,6 +16,7 @@ import Conflix.Scanner.Thumbnail.Type
 import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
 import Control.Monad.Reader
+import Control.Monad.Writer
 import Data.Either
 import Data.Functor
 import Data.Maybe (catMaybes)
@@ -34,7 +35,11 @@ scanTask ::
     Api m ->
     ThumbnailJobRunnerResource m ->
     Task m
-scanTask dataPath pm runLog fs api jrunner = mkTask "Scan" (runReaderT (action dataPath) . ScanState runLog fs api pm jrunner . JobProgress)
+scanTask dataPath pm runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
+    let jobProgress = JobProgress jobProgressHandle
+    images <- fmap snd $ runWriterT $ runReaderT (collectAndPush dataPath) $ ScanState runLog fs api pm jrunner jobProgress
+    -- TODO: Push images to API
+    return ()
 
 data ScanState m = ScanState
     { logger :: Logger m
@@ -45,10 +50,16 @@ data ScanState m = ScanState
     , progress :: JobProgress m
     }
 
-type Scan m = ReaderT (ScanState m) m
+type Scan m =
+    ReaderT
+        (ScanState m)
+        ( WriterT
+            [Metadata] -- NOTE: we push images after the video files, to make sure artist/pacage exists in API
+            m
+        )
 
-action :: (Monad m) => FilePath -> Scan m ()
-action dataPath = do
+collectAndPush :: (Monad m) => FilePath -> Scan m ()
+collectAndPush dataPath = do
     (files, dirs) <- dirContent dataPath
     unless (any isDotIgnoreFile files) $ do
         st <- ask
@@ -56,21 +67,19 @@ action dataPath = do
         forM_ (filterOutIgnoredFiles files pm) $ \strFilename -> do
             let fileName = T.pack strFilename
             case parseMetadata pm.pathSpecs fileName of
-                Nothing -> lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName strFilename]
-                Just metadata ->
-                    if isVideoFile metadata
-                        then do
-                            lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
-                            whenJust (toRegistrationDto metadata) $ \dto -> do
-                                whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
-                                    lift $ do
-                                        st.logger.logMessage LogInfo "File scanned successfully" ["file" .= takeFileName strFilename]
-                                        st.progress.update (processedCount %~ fmap (+ 1))
-                                    queueThumbnailJobs metadata response.videoId fileName
-                        else do
-                            -- TODO: Add to bg queue
-                            pure ()
-        forM_ dirs action
+                Nothing -> lift $ lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName strFilename]
+                Just metadata -> case metadata of
+                    Avatar _ -> lift $ tell [metadata]
+                    Image _ -> lift $ tell [metadata]
+                    _ -> do
+                        lift $ lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
+                        whenJust (toRegistrationDto metadata) $ \dto -> do
+                            whenJustM (lift $ lift $ st.api.submitMetadata dto) $ \response -> do
+                                lift $ do
+                                    lift $ st.logger.logMessage LogInfo "File scanned successfully" ["file" .= takeFileName strFilename]
+                                    lift $ st.progress.update (processedCount %~ fmap (+ 1))
+                                queueThumbnailJobs metadata response.videoId fileName
+        forM_ dirs collectAndPush
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
 filterOutIgnoredFiles files pm =
@@ -84,26 +93,28 @@ filterOutIgnoredFiles files pm =
 isDotIgnoreFile :: FilePath -> Bool
 isDotIgnoreFile = (== ".ignore") . takeFileName
 
--- Utils
+-- | Items in fst are files, items in snd are dirs
 dirContent :: (Monad m) => FilePath -> Scan m ([FilePath], [FilePath])
 dirContent dataPath = do
     fs <- asks fileSystem
     lift $
-        fs.getDirContent dataPath >>= \entries -> fmap (partitionEithers . catMaybes) $
-            forM entries $
-                \entry ->
-                    let fullPath = dataPath </> entry
-                     in fs.getFileType fullPath <&> \case
-                            Just File -> Just $ Left fullPath
-                            Just Dir -> Just $ Right fullPath
-                            _ -> Nothing
+        lift $
+            fs.getDirContent dataPath >>= \entries -> fmap (partitionEithers . catMaybes) $
+                forM entries $
+                    \entry ->
+                        let fullPath = dataPath </> entry
+                         in fs.getFileType fullPath <&> \case
+                                Just File -> Just $ Left fullPath
+                                Just Dir -> Just $ Right fullPath
+                                _ -> Nothing
 
 queueThumbnailJobs :: (Monad m) => Metadata -> UUID -> T.Text -> Scan m ()
 queueThumbnailJobs metadata videoId filePath = do
     st <- ask
     case metadata of
-        (Extra e) -> lift $ addToQueue st.thumbnailJobs extractThumbnail
-        (Movie m) -> lift $ do
+        -- TODO:
+        (Extra e) -> lift $ lift $ addToQueue st.thumbnailJobs extractThumbnail
+        (Movie m) -> lift $ lift $ do
             addToQueue st.thumbnailJobs extractThumbnail
             addToQueue st.thumbnailJobs extractChaptersThumbnails
         _ -> pure ()
