@@ -28,10 +28,16 @@ module Conflix.Scanner.Metadata.Type (
     AvatarMetadata,
     --- * Complete
     Partial (..),
+
+    -- * Either
+    EitherVideoMetadata,
+    EitherImageMetadata,
+    toEitherMetadata,
 ) where
 
 import Control.Applicative (Alternative, (<|>))
 import Control.Monad
+import Data.Bifunctor
 import Data.Functor.Identity
 import qualified Data.Text as T
 import Data.Time.Clock
@@ -220,6 +226,20 @@ instance Partial MetadataF where
 
 type PartialMetadata = MetadataF Maybe
 type Metadata = MetadataF Identity
+
+type EitherVideoMetadata f = Either (MovieMetadataF f) (ExtraMetadataF f)
+type EitherImageMetadata f = Either (ImageMetadataF f) (AvatarMetadataF f)
+
+toEitherMetadata :: [MetadataF f] -> ([EitherImageMetadata f], [EitherVideoMetadata f])
+toEitherMetadata =
+    foldr
+        ( \case
+            Avatar m -> first (Right m :)
+            Image m -> first (Left m :)
+            Movie m -> second (Left m :)
+            Extra m -> second (Right m :)
+        )
+        ([], [])
 
 eitherField :: (Alternative f) => (a -> f b) -> a -> a -> f b
 eitherField f a b = f a <|> f b
