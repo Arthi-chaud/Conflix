@@ -12,6 +12,10 @@ type ApiUrl = String
 apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl = Api{..}
   where
+    -- TODO:
+    getArtistIdByName artistName = pure Nothing
+    getPackageIdByName artistId packageId = pure Nothing
+
     submitMetadata dto = do
         initReq <- parseRequest (apiUrl <> "/register")
         let req = setRequestBodyJSON dto.toValue $ setRequestMethod "POST" initReq

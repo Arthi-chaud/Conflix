@@ -15,11 +15,10 @@ import Conflix.Scanner.Thumbnail.ExtractThumbnail (extractThumbnail)
 import Conflix.Scanner.Thumbnail.Type
 import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
-import Control.Monad.Identity (Identity (runIdentity))
 import Control.Monad.Reader
-import Control.Monad.Writer
 import Data.Either
 import Data.Functor
+import Data.Functor.Identity
 import Data.Maybe (catMaybes)
 import qualified Data.Text as T
 import Data.UUID
@@ -39,8 +38,6 @@ scanTask ::
 scanTask dataPath pm runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     let jobProgress = JobProgress jobProgressHandle
     runReaderT (collectAndPush dataPath) $ ScanState runLog fs api pm jrunner jobProgress
-    -- TODO: Push images to API
-    return ()
 
 data ScanState m = ScanState
     { logger :: Logger m
@@ -81,8 +78,24 @@ collectAndPush dataPath = do
                                 videoMetadata
                         st.progress.update (processedCount %~ fmap (+ 1))
                     queueThumbnailJobs metadata response.videoId (runIdentity $ metadata ^. filePath)
-        -- TODO: Process images files
         forM_ dirs collectAndPush
+        -- NOTE: We process images after the files and subdirs of the cwd.
+        -- This is because we need to make sure that the resource related to the image (artist/package)
+        -- exists on the API's side.
+        -- WARN: This approach could be problematic if the image is in a different file tree than the resource's
+        forM_ images $ \case
+            Right avatr -> do
+                let Identity aName = avatr ^. artistName
+                whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
+                    -- TODO:
+                    error "unimplemented"
+            Left img -> do
+                let Identity pName = img ^. (package . name)
+                    Identity aName = img ^. (package . artistName)
+                whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
+                    whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId ->
+                        -- TODO:
+                        error "unimplemented"
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
 filterOutIgnoredFiles files pm =
