@@ -18,7 +18,13 @@ type API =
     SwaggerTag "Artist"
         :> "artists"
         :> ( (Capture "id" UUID :> IncludeQueryParam ArtistInclude :> Summary "Get one artist" :> Get '[JSON] Artist)
-                :<|> (IncludeQueryParam ArtistInclude :> SortQueryParam ArtistSortingKey :> PaginationQueryParam :> Summary "Get many artists" :> Get '[JSON] [Artist])
+                :<|> ( FilterQueryParam ArtistFilter
+                        :> IncludeQueryParam ArtistInclude
+                        :> SortQueryParam ArtistSortingKey
+                        :> PaginationQueryParam
+                        :> Summary "Get many artists"
+                        :> Get '[JSON] [Artist]
+                     )
            )
 
 endpoints :: ServerT API AppM
@@ -31,5 +37,10 @@ getArtist uuid include = do
         Just artist -> pure artist
         _ -> throwError $ mkError NotFound "Artist not found"
 
-getArtists :: Maybe (With ArtistInclude) -> SortParam ArtistSortingKey -> PaginationParam -> AppM [Artist]
-getArtists include sort page = Repo.getArtists (toSort sort ArtistName) (toPagination page) (toIncludes include)
+getArtists :: ArtistFilter -> Maybe (With ArtistInclude) -> SortParam ArtistSortingKey -> PaginationParam -> AppM [Artist]
+getArtists filters include sort page =
+    Repo.getArtists
+        filters
+        (toSort sort ArtistName)
+        (toPagination page)
+        (toIncludes include)
