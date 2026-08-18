@@ -43,6 +43,8 @@ getPackages_ pfilter msort mpage include = do
         ifFilter (.artist) pfilter $ \artistId' -> do
             artistId <- (.uuid) <$> join_ artistSchema (.pk) package.artistPk
             where_ (lit artistId' ==. artistId)
+        ifFilter (.name) pfilter $ \packageName -> do
+            where_ (package.name ==. lit packageName)
         return package
     poster <- includeImage package Model.PackagePoster (.posterPk)
     banner <- includeImage package Model.PackageBanner (.bannerPk)

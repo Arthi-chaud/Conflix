@@ -4,6 +4,8 @@ module Endpoints.PackageSpec (spec) where
 
 import qualified Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
+import qualified Data.ByteString.Char8 as BS
+import qualified Data.Text as T
 import qualified Data.UUID as UUID
 import Models
 import Seed.Default
@@ -59,6 +61,14 @@ spec = withApp defaultRepo $ do
                 artist <- artist1 <$> getState
                 expected <- artist1Package1 <$> getState
                 res <- get $ "/packages?artist=" <> UUID.toASCIIBytes artist.uuid
+                statusShouldBe200 res
+                items <- decodeJSONResArray res
+                liftSpec $ length items `shouldBe` 1
+                items !! 0 `shouldBePackageModel` expected
+
+            it "By Name" $ do
+                expected <- artist2Package1 <$> getState
+                res <- get $ "/packages?name=" <> BS.pack (T.unpack expected.name)
                 statusShouldBe200 res
                 items <- decodeJSONResArray res
                 liftSpec $ length items `shouldBe` 1
