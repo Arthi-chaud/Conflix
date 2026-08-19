@@ -86,16 +86,16 @@ collectAndPush dataPath = do
         forM_ images $ \case
             Right avatr -> do
                 let Identity aName = avatr ^. artistName
-                whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
-                    -- TODO:
-                    error "unimplemented"
+                whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId -> do
+                    let dto = avatarMetadataToImageUploadDto avatr aId
+                    lift $ st.api.submitImage dto
             Left img -> do
                 let Identity pName = img ^. (package . name)
                     Identity aName = img ^. (package . artistName)
                 whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
-                    whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId ->
-                        -- TODO:
-                        error "unimplemented"
+                    whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId -> do
+                        let dto = imageMetadataToImageUploadDto img pId
+                        lift $ st.api.submitImage dto
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
 filterOutIgnoredFiles files pm =

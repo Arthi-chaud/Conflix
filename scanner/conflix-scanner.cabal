@@ -87,9 +87,11 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
+    , containers
     , directory
     , extra
     , filepath
+    , http-client
     , http-conduit
     , megaparsec
     , microlens

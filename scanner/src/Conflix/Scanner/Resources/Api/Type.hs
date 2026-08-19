@@ -12,7 +12,8 @@ data Api m = Api
         -- \^ Id of the package's artist
         T.Text ->
         m (Maybe UUID)
+    , submitImage :: ImageUploadDto -> m ()
     }
 
 apiNoop :: (Applicative m) => Api m
-apiNoop = Api (\_ -> pure Nothing) (\_ -> pure Nothing) (\_ _ -> pure Nothing)
+apiNoop = Api (\_ -> pure Nothing) (\_ -> pure Nothing) (\_ _ -> pure Nothing) (const $ pure ())

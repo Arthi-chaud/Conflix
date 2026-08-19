@@ -1,15 +1,23 @@
 module Conflix.Scanner.Resources.Api.Dto (
+    -- * Registration DTO
     MetadataDto (toValue),
     RegistrationResponse (..),
     toRegistrationDto,
+
+    -- * Image Upload
+    avatarMetadataToImageUploadDto,
+    imageMetadataToImageUploadDto,
+    ImageUploadDto (..),
 ) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
 import Conflix.Scanner.Metadata.Type
 import Control.Monad.Identity
 import Data.Aeson
+import qualified Data.Map as Map
 import qualified Data.Text as T
 import Data.UUID
+import qualified Data.UUID as UUID
 import Lens.Micro
 
 newtype MetadataDto = MetadataDto {toValue :: Value}
@@ -76,17 +84,36 @@ instance FromJSON RegistrationResponse where
             vA .: "id"
         return RegistrationResponse{..}
 
--- data ImageUploadDto = ImageUploadDto
---     { form :: Map T.Text T.Text
---     , sourceFilePath :: T.Text
---     }
---
--- -- | Returns the info to submit in the image upload form
--- toImageUploadDto :: Metadata -> Maybe ImageUploadDto
--- toImageUploadDto metadata = do
---     form <- case metadata of
---         Avatar a -> Just $ Map.fromList [("resource_type", "artist"), ("")]
---         _ -> Nothing
---     formWith
---     let sourceFilePath = runIdentity $ metadata ^. filePath
---     return ImageUploadDto{..}
+data ImageUploadDto = ImageUploadDto
+    { form :: Map.Map T.Text T.Text
+    , sourceFilePath :: T.Text
+    }
+
+avatarMetadataToImageUploadDto :: AvatarMetadata -> UUID -> ImageUploadDto
+avatarMetadataToImageUploadDto metadata artistId = ImageUploadDto{..}
+  where
+    Identity sourceFilePath = metadata._filePath
+    form =
+        Map.fromList
+            [ ("resource_type", "artist")
+            , ("resource_id", UUID.toText artistId)
+            , ("image_type", "avatar")
+            , ("image_path", sourceFilePath)
+            ]
+
+imageMetadataToImageUploadDto :: ImageMetadata -> UUID -> ImageUploadDto
+imageMetadataToImageUploadDto metadata packageId = ImageUploadDto{..}
+  where
+    Identity sourceFilePath = metadata._filePath
+    form =
+        Map.fromList
+            [ ("resource_type", "package")
+            , ("resource_id", UUID.toText packageId)
+            ,
+                ( "image_type"
+                , case metadata._type_ of
+                    Banner -> "banner"
+                    Poster -> "poster"
+                )
+            , ("image_path", sourceFilePath)
+            ]

@@ -4,28 +4,31 @@ import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Control.Exception (Exception (displayException))
+import Control.Monad
 import Data.Aeson.Types as Aeson
+import qualified Data.Map as Map
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 import qualified Data.UUID as UUID
+import Network.HTTP.Client
+import Network.HTTP.Client.MultipartFormData
 import Network.HTTP.Simple
 
 type ApiUrl = String
 
+newtype ReturnedResource = ReturnedResource {uuid :: UUID.UUID}
+instance FromJSON ReturnedResource where
+    parseJSON = withObject "API Object" $ \o -> ReturnedResource <$> o .: "id"
+
 apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl = Api{..}
   where
-    -- TODO: DRY and make this more elegant
     getArtistIdByName artistName = do
         initReq <- parseRequest (apiUrl <> "/artists")
         let req = setRequestQueryString [("name", Just $ T.encodeUtf8 artistName)] initReq
-        withJSONRequest req $
+        withJSONRequest @[ReturnedResource] req $
             \case
-                (item : _) -> case parseMaybe (.: "id") item of
-                    Nothing ->
-                        Nothing
-                            <$ logger.logMessage LogAttention "Failed to parse artist's id" ["object" .= item, "field name" .= ("id" :: T.Text)]
-                    Just artistId -> pure $ Just artistId
+                (item : _) -> return $ Just item.uuid
                 _ ->
                     Nothing
                         <$ logger.logMessage LogAttention "Failed to find artist by name" ["artist name" .= artistName]
@@ -33,21 +36,25 @@ apiIO logger apiUrl = Api{..}
     getPackageIdByName artistId packageName = do
         initReq <- parseRequest (apiUrl <> "/packages")
         let req = setRequestQueryString [("name", Just $ T.encodeUtf8 packageName), ("artist", Just $ UUID.toASCIIBytes artistId)] initReq
-        withJSONRequest req $
+        withJSONRequest @[ReturnedResource] req $
             \case
-                (item : _) -> case parseMaybe (.: "id") item of
-                    Nothing ->
-                        Nothing
-                            <$ logger.logMessage LogAttention "Failed to parse artist's id" ["object" .= item, "field name" .= ("id" :: T.Text)]
-                    Just packageId -> pure $ Just packageId
+                (item : _) -> return $ Just item.uuid
                 _ ->
                     Nothing
                         <$ logger.logMessage LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
 
     submitMetadata dto = do
         initReq <- parseRequest (apiUrl <> "/register")
-        let req = setRequestBodyJSON dto.toValue $ setRequestMethod "POST" initReq
+        let req = setRequestBodyJSON dto.toValue initReq{method = "POST"}
         withJSONRequest req (pure . Just)
+
+    submitImage ImageUploadDto{..} = do
+        initReq <- parseRequest (apiUrl <> "/images")
+        req <- formDataBody formData initReq{method = "POST"}
+        void $ withJSONRequest @Object req (const $ pure (Just ()))
+      where
+        formData = partFile "image" (T.unpack sourceFilePath) : textFields
+        textFields = Map.foldrWithKey (\fieldName fieldValue -> (partBS fieldName (T.encodeUtf8 fieldValue) :)) [] form
 
     withJSONRequest :: (FromJSON a) => Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
     withJSONRequest req action = do
