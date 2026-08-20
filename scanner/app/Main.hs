@@ -41,8 +41,8 @@ main = do
     apiUrl <- getEnv "API_URL"
     when (null apiUrl) $ fail "Env var 'API_URL' is empty"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        withJobRunner $ \taskRunner -> do
-            withJobRunner $ \thumbnailJobRunner -> do
+        withJobRunner runLog $ \taskRunner -> do
+            withJobRunner runLog $ \thumbnailJobRunner -> do
                 pathMatchers <- readPathMatchers runLog
                 let settings =
                         setInstallShutdownHandler (onShutdown runLog) $

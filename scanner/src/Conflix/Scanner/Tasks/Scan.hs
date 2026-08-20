@@ -7,11 +7,8 @@ import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
-import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Type
-import Conflix.Scanner.Thumbnail.ExtractChaptersThumbnails (extractChaptersThumbnails)
-import Conflix.Scanner.Thumbnail.ExtractThumbnail (extractThumbnail)
 import Conflix.Scanner.Thumbnail.Type
 import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
@@ -19,6 +16,7 @@ import Control.Monad.Reader
 import Data.Either
 import Data.Functor
 import Data.Functor.Identity
+import Data.List.Extra (dropPrefix)
 import Data.Maybe (catMaybes)
 import qualified Data.Text as T
 import Data.UUID
@@ -28,23 +26,27 @@ import System.FilePath.Glob (match)
 
 scanTask ::
     (Monad m) =>
+    -- | Directory to scan
     FilePath ->
     PathMatchers ->
+    -- | Root dir
+    FilePath ->
     Logger m ->
     FileSystem m ->
     Api m ->
     ThumbnailJobRunnerResource m ->
     Task m
-scanTask dataPath pm runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
+scanTask dataPath pm rootDir runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     let jobProgress = JobProgress jobProgressHandle
-    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api pm jrunner jobProgress
+    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api rootDir pm jrunner jobProgress
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
+    , rootVideoDir :: FilePath
     , pathMatchers :: PathMatchers
-    , thumbnailJobs :: ThumbnailJobRunnerResource m
+    , _thumbnailJobs :: ThumbnailJobRunnerResource m
     , progress :: JobProgress m
     }
 
@@ -53,11 +55,12 @@ type Scan m = ReaderT (ScanState m) m
 collectAndPush :: (Monad m) => FilePath -> Scan m ()
 collectAndPush dataPath = do
     (files, dirs) <- dirContent dataPath
+    -- TODO: Filter out files that are already in DB
     unless (any isDotIgnoreFile files) $ do
         st <- ask
         let pm = st.pathMatchers
         fileMetadatas <- fmap catMaybes $ forM (filterOutIgnoredFiles files pm) $ \strFilename -> do
-            let fileName = T.pack strFilename
+            let fileName = T.pack $ dropPrefix "/" $ dropPrefix st.rootVideoDir strFilename
             case parseMetadata pm.pathSpecs fileName of
                 Just metadata -> do
                     lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
@@ -124,12 +127,13 @@ dirContent dataPath = do
                             _ -> Nothing
 
 queueThumbnailJobs :: (Monad m) => Metadata -> UUID -> T.Text -> Scan m ()
-queueThumbnailJobs metadata videoId filePath = do
-    st <- ask
-    case metadata of
-        -- TODO:
-        (Extra e) -> lift $ addToQueue st.thumbnailJobs extractThumbnail
-        (Movie m) -> lift $ do
-            addToQueue st.thumbnailJobs extractThumbnail
-            addToQueue st.thumbnailJobs extractChaptersThumbnails
-        _ -> pure ()
+queueThumbnailJobs _metadata _videoId _filePath = pure ()
+
+-- st <- ask
+-- case metadata of
+--     -- TODO:
+--     (Extra e) -> lift $ addToQueue st.thumbnailJobs extractThumbnail
+--     (Movie m) -> lift $ do
+--         addToQueue st.thumbnailJobs extractThumbnail
+--         addToQueue st.thumbnailJobs extractChaptersThumbnails
+--     _ -> pure ()

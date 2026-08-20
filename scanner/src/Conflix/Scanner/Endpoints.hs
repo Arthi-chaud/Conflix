@@ -79,6 +79,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
             scanTask
                 st.videoDir
                 st.pathMatchers
+                st.videoDir
                 ioLogger
                 fileSystemIO
                 (apiIO ioLogger st.apiUrl)
