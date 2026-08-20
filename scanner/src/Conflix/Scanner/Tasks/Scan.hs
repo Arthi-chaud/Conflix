@@ -17,7 +17,7 @@ import Data.Either
 import Data.Functor
 import Data.Functor.Identity
 import Data.List.Extra (dropPrefix)
-import Data.Maybe (catMaybes)
+import Data.Maybe (catMaybes, fromMaybe)
 import qualified Data.Text as T
 import Data.UUID
 import Lens.Micro
@@ -59,15 +59,17 @@ collectAndPush dataPath = do
     unless (any isDotIgnoreFile files) $ do
         st <- ask
         let pm = st.pathMatchers
+
         fileMetadatas <- fmap catMaybes $ forM (filterOutIgnoredFiles files pm) $ \strFilename -> do
-            let fileName = T.pack $ dropPrefix "/" $ dropPrefix st.rootVideoDir strFilename
-            case parseMetadata pm.pathSpecs fileName of
+            let fileName = dropPrefix "/" $ dropPrefix st.rootVideoDir strFilename
+            case parseMetadata pm.pathSpecs (T.pack fileName) of
                 Just metadata -> do
-                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName strFilename]
-                    return $ Just metadata
+                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName fileName]
+                    return $ Just (set filePath (pure $ T.pack strFilename) metadata)
                 Nothing -> do
-                    lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName strFilename]
+                    lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName fileName]
                     return Nothing
+
         let (images, videos) = toEitherMetadata fileMetadatas
         forM_ videos $ \videoMetadata -> do
             let metadata = either Movie Extra videoMetadata
@@ -79,7 +81,7 @@ collectAndPush dataPath = do
                                 (\m -> ["movie" .= runIdentity (m ^. name)])
                                 (\e -> ["extra" .= runIdentity (e ^. name)])
                                 videoMetadata
-                        st.progress.update (processedCount %~ fmap (+ 1))
+                        st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
                     queueThumbnailJobs metadata response.videoId (runIdentity $ metadata ^. filePath)
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
