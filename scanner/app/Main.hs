@@ -37,7 +37,9 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     videoDir <- getEnv "LIBRARY_ROOT"
+    when (null videoDir) $ fail "Env var 'LIBRARY_ROOT' is empty"
     apiUrl <- getEnv "API_URL"
+    when (null apiUrl) $ fail "Env var 'API_URL' is empty"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
         withJobRunner $ \taskRunner -> do
             withJobRunner $ \thumbnailJobRunner -> do
