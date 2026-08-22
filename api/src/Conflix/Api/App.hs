@@ -22,7 +22,7 @@ import Hasql.Pool (Pool, UsageError (..))
 import Servant
 
 data State = MkState
-    { logger :: forall a. LogT IO a -> IO a
+    { logger :: Logger
     , dbPool :: Pool
     , imageProcessor :: ImageProcessorHandle
     , imageDir :: FilePath
@@ -31,17 +31,10 @@ data State = MkState
 
 type AppM = ReaderT State Handler
 
-withLogger :: LogT IO a -> AppM a
-withLogger action = do
-    MkState{logger} <- ask
-    liftIO $ logger action
-
 instance MonadLog AppM where
-    logMessage lvl t v = withLogger $ logMessage lvl t v
-    getLoggerEnv = withLogger getLoggerEnv
-    localData p = withReaderT (\st -> st{logger = logger st . localData p})
-    localDomain p = withReaderT (\st -> st{logger = logger st . localDomain p})
-    localMaxLogLevel p = withReaderT (\st -> st{logger = logger st . localMaxLogLevel p})
+    logMessage lvl t v = do
+        MkState{logger} <- ask
+        liftIO $ logger lvl t v
 
 instance MonadDb AppM where
     withDb stmt = do
@@ -53,9 +46,9 @@ instance MonadDb AppM where
                 liftIO $ print err
                 case err of
                     (SessionUsageError execErr) ->
-                        logAttention "Error running SQL statement." $ object ["error" .= show execErr]
+                        logAttention "Error running SQL statement." ["error" .= show execErr]
                     (ConnectionUsageError conErr) -> do
-                        logAttention "Failed to connect to DB." $ object ["error" .= show conErr]
+                        logAttention "Failed to connect to DB." ["error" .= show conErr]
                     AcquisitionTimeoutUsageError -> do
                         logAttention_ "Timeout acquiring a DB connection."
                 throwError $ mkError InternalError "Internal server error"

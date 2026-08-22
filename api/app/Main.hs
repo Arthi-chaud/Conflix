@@ -37,14 +37,14 @@ main = do
     imgDir <- readEnvImgDir
     checkImgDir imgDir True
     dbLock <- newDbLock
-    withStdoutLogger "API" logLevel $ \runLog -> do
-        withDbPool runLog $ \pool ->
-            withImageProcessor runLog pool dbLock imgDir $ \imgProc -> do
+    withStdoutLogger "API" logLevel $ \logMsg -> do
+        withDbPool logMsg $ \pool ->
+            withImageProcessor logMsg pool dbLock imgDir $ \imgProc -> do
                 let settings =
-                        setInstallShutdownHandler (onShutdown runLog) $
-                            setBeforeMainLoop (runLog (logInfo "API is ready" (object ["port" .= port]))) $
-                                setLogger (\req st _ -> runLog $ logRequest req st) $
+                        setInstallShutdownHandler (onShutdown logMsg) $
+                            setBeforeMainLoop (logMsg LogInfo "API is ready" ["port" .= port]) $
+                                setLogger (\req st _ -> logRequest req st logMsg) $
                                     setPort port defaultSettings
 
-                applyMigrations runLog pool
-                runSettings settings (app $ MkState runLog pool imgProc imgDir dbLock)
+                applyMigrations logMsg pool
+                runSettings settings (app $ MkState logMsg pool imgProc imgDir dbLock)

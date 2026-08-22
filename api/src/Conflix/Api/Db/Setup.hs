@@ -25,16 +25,16 @@ createDbPool = acquire (Pool.settings [Pool.dynamicConnectionSettings readEnvDbS
 closeDbPool :: Pool -> IO ()
 closeDbPool = release
 
-withDbPool :: RunLogger () -> (Pool -> IO ()) -> IO ()
-withDbPool runLog action = do
+withDbPool :: Logger -> (Pool -> IO ()) -> IO ()
+withDbPool logMsg action = do
     pool <- createDbPool
-    runLog $ logTrace_ "Database pool acquired"
+    logMsg LogTrace "Database pool acquired" []
     action pool `finally` do
         closeDbPool pool
-        runLog $ logTrace_ "Database pool released"
+        logMsg LogTrace "Database pool released" []
 
-applyMigrations :: RunLogger () -> Pool -> IO ()
-applyMigrations runLog pool = do
+applyMigrations :: Logger -> Pool -> IO ()
+applyMigrations logMsg pool = do
     migrations <- loadMigrationsFromDirectory "./migrations"
     r <-
         use
@@ -43,8 +43,8 @@ applyMigrations runLog pool = do
             $ forM (MigrationInitialization : migrations) runMigration
 
     case r of
-        Left e -> runLog (logAttention_ (T.pack $ show e)) >> fail "Running migrations failed"
-        _ -> runLog $ logInfo_ "Migrations run successfully"
+        Left e -> logMsg LogAttention (T.pack $ show e) [] >> fail "Running migrations failed"
+        _ -> logMsg LogInfo "Migrations run successfully" []
 
 readEnvDbSettings :: IO DBConn.Settings
 readEnvDbSettings = do

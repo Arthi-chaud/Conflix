@@ -40,8 +40,7 @@ deleteEmptyPackages = do
                 , deleteWhere = \orphanPackagePk package ->
                     package.pk ==. orphanPackagePk
                 }
-    logInfo "Deleted packages" $
-        object ["count" .= length deletedPks]
+    logInfo "Deleted packages" ["count" .= length deletedPks]
 
 deleteUnusedArtists :: AppM ()
 deleteUnusedArtists = do
@@ -71,8 +70,7 @@ deleteUnusedArtists = do
                 , deleteWhere = \orphanArtistPk artist ->
                     artist.pk ==. orphanArtistPk
                 }
-    logInfo "Deleted artists" $
-        object ["count" .= length deletedPks]
+    logInfo "Deleted artists" ["count" .= length deletedPks]
 
 deleteOrphanImages :: AppM ()
 deleteOrphanImages = do
@@ -133,5 +131,4 @@ deleteOrphanImages = do
     imageRootDir <- asks (.imageDir)
     liftIO $ forM_ uuids $ \uuid -> do
         deleteImageDir imageRootDir uuid `finally` pure ()
-    logInfo "Deleted images" $
-        object ["count" .= length uuids]
+    logInfo "Deleted images" ["count" .= length uuids]
