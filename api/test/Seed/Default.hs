@@ -102,7 +102,7 @@ defaultRepo pool = do
     i5 <- runS pool $ newImage Db.Thumbnail
     i6 <- runS pool $ newImage Db.Thumbnail
     a1 <- runS pool $ newArtist "Madonna" (Just i0.pk)
-    a2 <- runS pool $ newArtist "Pink" Nothing
+    a2 <- runS pool $ newArtist "P!nk" Nothing
     f1 <- runS pool $ newFile "/a/b.mkv" (Just Db.P576) (Just 300)
     f2 <- runS pool $ newFile "/a/c.mkv" Nothing Nothing
     p1 <-

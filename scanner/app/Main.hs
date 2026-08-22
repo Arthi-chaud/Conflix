@@ -37,9 +37,12 @@ main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     videoDir <- getEnv "LIBRARY_ROOT"
+    when (null videoDir) $ fail "Env var 'LIBRARY_ROOT' is empty"
+    apiUrl <- getEnv "API_URL"
+    when (null apiUrl) $ fail "Env var 'API_URL' is empty"
     withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        withJobRunner $ \taskRunner -> do
-            withJobRunner $ \thumbnailJobRunner -> do
+        withJobRunner runLog $ \taskRunner -> do
+            withJobRunner runLog $ \thumbnailJobRunner -> do
                 pathMatchers <- readPathMatchers runLog
                 let settings =
                         setInstallShutdownHandler (onShutdown runLog) $
@@ -47,7 +50,7 @@ main = do
                                 setLogger (\req st _ -> runLog $ logRequest req st) $
                                     setPort port defaultSettings
 
-                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir)
+                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir apiUrl)
 
 readPathMatchers :: RunLogger () -> IO PathMatchers
 readPathMatchers runLog =

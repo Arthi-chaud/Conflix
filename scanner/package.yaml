@@ -65,7 +65,11 @@ library:
   source-dirs: src
   dependencies:
     - aeson
+    - containers
     - directory
+    - extra
+    - http-conduit
+    - http-client
     - swagger2
     - uuid
 

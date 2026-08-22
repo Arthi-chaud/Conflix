@@ -36,6 +36,8 @@ library
       Conflix.Scanner.Path.PathSpec.Parser
       Conflix.Scanner.Path.PathSpec.Type
       Conflix.Scanner.Path.UnparsedPathMatcher
+      Conflix.Scanner.Resources.Api.Dto
+      Conflix.Scanner.Resources.Api.IO
       Conflix.Scanner.Resources.Api.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
@@ -85,8 +87,12 @@ library
     , base >=4.7 && <5
     , bytestring
     , conflix-common
+    , containers
     , directory
+    , extra
     , filepath
+    , http-client
+    , http-conduit
     , megaparsec
     , microlens
     , microlens-mtl

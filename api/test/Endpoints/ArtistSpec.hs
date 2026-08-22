@@ -4,6 +4,8 @@ module Endpoints.ArtistSpec (spec) where
 
 import Conflix.Api.Db.Models
 import Data.Aeson (Value (Null), (.:))
+import qualified Data.ByteString.Char8 as BS
+import qualified Data.Text as T
 import qualified Data.UUID as UUID
 import Lens.Micro
 import Models
@@ -83,3 +85,12 @@ spec = withApp defaultRepo $ do
                 liftSpec $ length items `shouldBe` 2
                 items !! 0 `shouldBeArtistModel` firstArtist
                 items !! 1 `shouldBeArtistModel` secondArtist
+
+        describe "Filter" $ do
+            it "Artist Name" $ do
+                artist <- artist2 <$> getState
+                res <- get ("/artists?name=" <> BS.pack (T.unpack artist.name))
+                statusShouldBe200 res
+                items <- decodeJSONResArray res
+                liftSpec $ length items `shouldBe` 1
+                items !! 0 `shouldBeArtistModel` artist

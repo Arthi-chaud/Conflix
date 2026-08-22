@@ -14,6 +14,7 @@ data State = MkState
     , taskRunner :: TaskRunner
     , thumbnailJobRunner :: ThumbnailJobRunner
     , videoDir :: FilePath
+    , apiUrl :: String
     }
 
 getLogger :: State -> forall a. LogT IO a -> IO a

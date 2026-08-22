@@ -33,7 +33,7 @@ $(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageInclude ["artist", "poster
 data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show)
 $(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageSortingKey ["name", "release_date", "add_date"])
 
-newtype PackageFilter = Filter {artist :: Maybe UUID} deriving (Eq, Show, Generic, ToSchema)
+data PackageFilter = Filter {artist :: Maybe UUID, name :: Maybe T.Text} deriving (Eq, Show, Generic, ToSchema)
 
 instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
     toModel (Db.Package{..}, poster, banner, artist) = Package{..}
