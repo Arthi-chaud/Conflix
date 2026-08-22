@@ -1,7 +1,7 @@
 module Conflix.Scanner.Resources.Logger.IO (loggerIO) where
 
-import Conflix.Common.Logger
-import Conflix.Scanner.Resources.Logger.Type (Logger (Logger))
+import Conflix.Common.Logger as Common
+import Conflix.Scanner.Resources.Logger.Type as Resource
 
-loggerIO :: RunLogger () -> Logger IO
-loggerIO runLogger = Logger $ \lvl msg obj -> runLogger $ logMessage lvl msg (object obj)
+loggerIO :: Common.Logger -> Resource.Logger IO
+loggerIO = Logger
