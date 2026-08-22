@@ -8,10 +8,11 @@ import Conflix.Api.Db.Setup
 import qualified Conflix.Api.Endpoints as Endpoints
 import Conflix.Api.ImageProcessor (killImageProcessor, newImageProcessor)
 import Conflix.Common.Image
-import Conflix.Common.Logger (LogLevel (LogAttention), RunLogger)
+import Conflix.Common.Logger
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
-import Log.Logger
+import qualified Log
+import Log.Logger (mkLogger, shutdownLogger)
 import Log.Monad (runLogT)
 import Seed.Db
 import Servant
@@ -24,8 +25,8 @@ withApp seed tests = do
     beforeAll
         ( do
             logger' <- mkLogger "" (const $ pure ())
-            let runLog :: RunLogger a
-                runLog = runLogT "" logger' LogAttention
+            let runLog :: Logger
+                runLog lvl txt data_ = runLogT "" logger' LogAttention (Log.logMessage lvl txt (Log.object data_))
             pool <- createDbPool
             applyMigrations runLog pool
             repo <- seedDb pool seed

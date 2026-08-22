@@ -40,41 +40,39 @@ main = do
     when (null videoDir) $ fail "Env var 'LIBRARY_ROOT' is empty"
     apiUrl <- getEnv "API_URL"
     when (null apiUrl) $ fail "Env var 'API_URL' is empty"
-    withStdoutLogger "Scanner" logLevel $ \runLog -> do
-        withJobRunner runLog $ \taskRunner -> do
-            withJobRunner runLog $ \thumbnailJobRunner -> do
-                pathMatchers <- readPathMatchers runLog
+    withStdoutLogger "Scanner" logLevel $ \logMsg -> do
+        withJobRunner logMsg $ \taskRunner -> do
+            withJobRunner logMsg $ \thumbnailJobRunner -> do
+                pathMatchers <- readPathMatchers logMsg
                 let settings =
-                        setInstallShutdownHandler (onShutdown runLog) $
-                            setBeforeMainLoop (runLog (logInfo "Scanner is ready" (object ["port" .= port]))) $
-                                setLogger (\req st _ -> runLog $ logRequest req st) $
+                        setInstallShutdownHandler (onShutdown logMsg) $
+                            setBeforeMainLoop (logMsg LogInfo "Scanner is ready" ["port" .= port]) $
+                                setLogger (\req st _ -> logRequest req st logMsg) $
                                     setPort port defaultSettings
 
-                runSettings settings (app $ MkState runLog pathMatchers taskRunner thumbnailJobRunner videoDir apiUrl)
+                runSettings settings (app $ MkState logMsg pathMatchers taskRunner thumbnailJobRunner videoDir apiUrl)
 
-readPathMatchers :: RunLogger () -> IO PathMatchers
-readPathMatchers runLog =
+readPathMatchers :: Logger -> IO PathMatchers
+readPathMatchers logMsg =
     pathMatchersFromEnv >>= \case
         Left err -> do
-            runLog (logAttention_ err)
+            logMsg LogAttention err []
             fail "Failed to parse path specs"
         Right matchers ->
             matchers <$ do
-                runLog $ logInfo_ "Parsed env var successfully"
+                logMsg LogInfo "Parsed env var successfully" []
                 forM_ matchers.globs $ \glob ->
-                    runLog
-                        $ logTrace
-                            "Found glob"
-                        $ object
-                            [ "value" .= show glob.pattern_
-                            , "type" .= show glob.type_
-                            ]
+                    logMsg
+                        LogTrace
+                        "Found glob"
+                        [ "value" .= show glob.pattern_
+                        , "type" .= show glob.type_
+                        ]
 
                 forM_ matchers.pathSpecs $ \spec ->
-                    runLog
-                        $ logTrace
-                            "Found path spec"
-                        $ object
-                            [ "value" .= show spec.pathSpec.ast
-                            , "type" .= show spec.pathSpec.type_
-                            ]
+                    logMsg
+                        LogTrace
+                        "Found path spec"
+                        [ "value" .= show spec.pathSpec.ast
+                        , "type" .= show spec.pathSpec.type_
+                        ]

@@ -61,12 +61,12 @@ data ImageProcessorHandle = MkImageProcessorHandle
     , outputChan :: Chan (Either ImageProcessorError Model.Image)
     }
 
-withImageProcessor :: RunLogger () -> Pool -> DbLock -> FilePath -> (ImageProcessorHandle -> IO ()) -> IO ()
+withImageProcessor :: Logger -> Pool -> DbLock -> FilePath -> (ImageProcessorHandle -> IO ()) -> IO ()
 withImageProcessor runLog pool lock imgDir action = do
     imgProc <- newImageProcessor runLog pool lock imgDir
     finally (action imgProc) $ killImageProcessor imgProc
 
-newImageProcessor :: RunLogger () -> Pool -> DbLock -> FilePath -> IO ImageProcessorHandle
+newImageProcessor :: Logger -> Pool -> DbLock -> FilePath -> IO ImageProcessorHandle
 newImageProcessor runLog pool lock imgDir = do
     inChan <- newChan
     outChan <- newChan
@@ -93,11 +93,16 @@ data ImageProcessorState = MkImageProcessorState
     { dbPool :: Pool
     , dbLock :: DbLock
     , imgDir :: FilePath
-    , runLog :: RunLogger ()
+    , logger :: Logger
     }
 
 newtype ImageProcessor a = MkImageProcessor {runProcessor :: ExceptT ImageProcessorError (ReaderT ImageProcessorState IO) a}
     deriving newtype (Functor, Applicative, Monad, MonadIO)
+
+instance MonadLog ImageProcessor where
+    logMessage lvl txt extraData = do
+        MkImageProcessorState{logger} <- ask
+        liftIO $ logger lvl txt extraData
 
 instance MonadReader ImageProcessorState ImageProcessor where
     ask = MkImageProcessor ask
@@ -105,12 +110,12 @@ instance MonadReader ImageProcessorState ImageProcessor where
 
 instance MonadDb ImageProcessor where
     withDb stmt = do
-        MkImageProcessorState{dbPool, runLog} <- ask
+        MkImageProcessorState{dbPool} <- ask
         eRes <- liftIO $ runStatement dbPool stmt
         case eRes of
             Right res -> pure res
             Left err -> do
-                liftIO $ runLog $ logAttention "An error occured with the DB when processing image" $ object ["error" .= show err]
+                logAttention "An error occured with the DB when processing image" ["error" .= show err]
                 throw $ MkDbError $ show err
 
 instance MonadLockDb ImageProcessor where
@@ -129,7 +134,7 @@ instance MonadError ImageProcessorError ImageProcessor where
 processImage :: ImageUpload -> ImageProcessor Model.Image
 processImage ImageUpload{..} = do
     MkImageProcessorState{..} <- ask
-    runLog_ $ logTrace_ "Start decoding image"
+    logTrace_ "Start decoding image"
 
     exists <- case resourceType of
         ImageTarget.Artist -> isResourceId artistSchema (.uuid) resourceId
@@ -138,14 +143,11 @@ processImage ImageUpload{..} = do
         ImageTarget.Package -> isResourceId packageSchema (.uuid) resourceId
         ImageTarget.Chapter -> isResourceId chapterSchema (.uuid) resourceId
     unless exists $ do
-        runLog_ $
-            logAttention
-                "Could not find resource to link image to"
-                ( object
-                    [ "resource_id" .= resourceId
-                    , "resource_type" .= show resourceType
-                    ]
-                )
+        logAttention
+            "Could not find resource to link image to"
+            [ "resource_id" .= resourceId
+            , "resource_type" .= show resourceType
+            ]
         throwError (ResourceNotFound resourceType)
 
     fileRow <- case filePath of
@@ -159,13 +161,13 @@ processImage ImageUpload{..} = do
     dynimg <- case decodeJpeg (toStrict image) of
         -- TODO: Remove previous image if any
         Left err -> do
-            runLog_ $ logAttention "Failed to decode image" $ object ["error" .= err]
+            logAttention "Failed to decode image" ["error" .= err]
             maybe (pure ()) (deleteFile . (.uuid)) fileRow
             throwError (ImageDecodingError $ T.pack err)
         Right dynimg -> pure dynimg
 
     withLockedDb $ do
-        runLog_ $ logTrace_ "Image decoded"
+        logTrace_ "Image decoded"
         img <- newImage imageType ((.pk) <$> fileRow)
         let destDir = imgDir
         let imgModel = toModel img
@@ -176,11 +178,11 @@ processImage ImageUpload{..} = do
         case mErr of
             Nothing -> pure ()
             Just err -> do
-                runLog_ $ logTrace "Failed to persist image" $ object ["error" .= show err]
+                logTrace "Failed to persist image" ["error" .= show err]
                 deleteImage img.uuid
                 maybe (pure ()) (deleteFile . (.uuid)) fileRow
                 throwError (OtherError $ T.pack $ show err)
-        runLog_ $ logTrace_ "Image persisted on the disk"
+        logTrace_ "Image persisted on the disk"
         let imgPkRel = nullify $ lit img.pk
         case (resourceType, imageType) of
             (ImageTarget.Artist, _) -> update artistSchema (.uuid) (\a -> a{imagePk = imgPkRel}) resourceId
@@ -192,12 +194,8 @@ processImage ImageUpload{..} = do
             (ImageTarget.Package, _) -> error "The impossible happened"
         let img' = computeStats imgModel dynimg
         void (updateImage img')
-        runLog_ $ logTrace_ "Image attached to resource"
+        logTrace_ "Image attached to resource"
         return imgModel
-  where
-    runLog_ action = do
-        MkImageProcessorState{runLog} <- ask
-        liftIO $ runLog action
 
 computeStats :: Model.Image -> DynamicImage -> Model.Image
 computeStats img dynimg =

@@ -31,10 +31,10 @@ import Servant.API.ContentTypes
 import Servant.Swagger
 import System.Posix (Handler (Catch), installHandler, sigINT)
 
-onShutdown :: RunLogger () -> IO () -> IO ()
-onShutdown runLog action = void $ installHandler sigINT (Catch go) Nothing
+onShutdown :: Logger -> IO () -> IO ()
+onShutdown logMsg action = void $ installHandler sigINT (Catch go) Nothing
   where
-    go = runLog (logAttention_ "Shutting down...") >> action
+    go = logMsg LogAttention "Shutting down..." [] >> action
 
 errorFormatters :: ErrorFormatters
 errorFormatters =
@@ -57,16 +57,16 @@ errorFormatters =
                         , errHeaders = [("Content-Type", BS.toStrict ctypeH)]
                         }
 
-logRequest :: Request -> Status -> LogT IO ()
-logRequest req st =
-    logTrace
+logRequest :: Request -> Status -> Logger -> IO ()
+logRequest req st logMsg =
+    logMsg
+        LogTrace
         (decodeUtf8Lenient $ rawPathInfo req)
-        $ object
-            [ "method" .= decodeUtf8Lenient (requestMethod req)
-            , "query" .= decodeUtf8Lenient (rawQueryString req)
-            , "status" .= scientific (fromIntegral $ statusCode st) 0
-            , "agent" .= maybe Null (String . decodeUtf8Lenient) (requestHeaderUserAgent req)
-            ]
+        [ "method" .= decodeUtf8Lenient (requestMethod req)
+        , "query" .= decodeUtf8Lenient (rawQueryString req)
+        , "status" .= scientific (fromIntegral $ statusCode st) 0
+        , "agent" .= maybe Null (String . decodeUtf8Lenient) (requestHeaderUserAgent req)
+        ]
 
 -- TODO: When the server is run in prod, specify to swagger the base path
 swaggerDoc :: forall endpoints. (HasSwagger endpoints) => Text -> Swagger
