@@ -23,7 +23,7 @@ module Conflix.Common.Logger (
 
     -- * Helpers
     (.=),
-    object,
+    Pair,
 ) where
 
 import Control.Monad.IO.Class
