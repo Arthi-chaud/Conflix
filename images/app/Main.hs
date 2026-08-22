@@ -29,11 +29,11 @@ main = do
     logLevel <- readEnvMinLogLevel
     imgDir <- readEnvImgDir
     checkImgDir imgDir True
-    withStdoutLogger "Images" logLevel $ \runLog -> do
+    withStdoutLogger "Images" logLevel $ \logMsg -> do
         let settings =
-                setInstallShutdownHandler (onShutdown runLog) $
-                    setBeforeMainLoop (runLog (logInfo "Image Server is ready" (object ["port" .= port]))) $
-                        setLogger (\req st _ -> runLog $ logRequest req st) $
+                setInstallShutdownHandler (onShutdown logMsg) $
+                    setBeforeMainLoop (logMsg LogInfo "Image Server is ready" ["port" .= port]) $
+                        setLogger (\req st _ -> logRequest req st logMsg) $
                             setPort port defaultSettings
 
         runSettings settings (app $ State imgDir)
