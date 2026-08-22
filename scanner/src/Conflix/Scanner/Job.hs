@@ -20,7 +20,7 @@ module Conflix.Scanner.Job (
     getQueue,
 ) where
 
-import Conflix.Common.Logger (LogLevel (LogInfo), MonadLog (logMessage), RunLogger)
+import Conflix.Common.Logger (LogLevel (LogInfo), Logger, MonadLog (logMessage))
 import Control.Concurrent
 import Control.Exception
 import Control.Monad
@@ -78,8 +78,8 @@ data JobRunner = JobRunner
     , runnerThreadId :: ThreadId
     }
 
-newJobRunner :: RunLogger () -> IO JobRunner
-newJobRunner runLogger = do
+newJobRunner :: Logger -> IO JobRunner
+newJobRunner logger = do
     queueState <- newMVar []
     queueChan <- newChan
     currentJob <- newMVar Nothing
@@ -89,7 +89,7 @@ newJobRunner runLogger = do
             taskRunner
                 queueChan
                 currentJob
-                runLogger
+                logger
                 onFinish
     return $ JobRunner{..}
 
@@ -98,9 +98,9 @@ destroyJobRunner tr = do
     modifyMVar_ tr.currentJob (const $ pure Nothing)
     killThread tr.runnerThreadId
 
-withJobRunner :: RunLogger () -> (JobRunner -> IO ()) -> IO ()
-withJobRunner runLogger action = do
-    tr <- newJobRunner runLogger
+withJobRunner :: Logger -> (JobRunner -> IO ()) -> IO ()
+withJobRunner logger action = do
+    tr <- newJobRunner logger
     action tr `finally` destroyJobRunner tr
 
 -- | Only adds task to queue if not already in there, otherwise move task to the end
@@ -119,20 +119,20 @@ getCurrentJob tr = readMVar tr.currentJob
 getQueue :: JobRunner -> IO [Job IO]
 getQueue tr = readMVar tr.queueState
 
-taskRunner :: Chan (Job IO) -> MVar (Maybe (Job IO, JobProgress)) -> RunLogger () -> IO () -> IO ()
-taskRunner queue progressHandle runLogger after = do
+taskRunner :: Chan (Job IO) -> MVar (Maybe (Job IO, JobProgress)) -> Logger -> IO () -> IO ()
+taskRunner queue progressHandle logger after = do
     task <- readChan queue
-    runLogger $ logMessage LogInfo "Running task" $ object ["name" .= task.name]
+    logger LogInfo "Running task" ["name" .= task.name]
     modifyMVar_ progressHandle (pure . const (Just (task, initJobProgress)))
     task.run (\f -> modifyMVar_ progressHandle $ pure . fmap (second f)) `finally` do
         processedFileCount <-
             readMVar progressHandle <&> \case
                 Nothing -> 0
                 Just (_, progress) -> fromMaybe 0 progress._processedCount
-        runLogger $
-            logMessage LogInfo "Task ended" $
-                object
-                    ["name" .= task.name, "files processed" .= processedFileCount]
+        logger
+            LogInfo
+            "Task ended"
+            ["name" .= task.name, "files processed" .= processedFileCount]
         modifyMVar_ progressHandle (pure . const Nothing)
         after
-    taskRunner queue progressHandle runLogger after
+    taskRunner queue progressHandle logger after

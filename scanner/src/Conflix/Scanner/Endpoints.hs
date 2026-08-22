@@ -74,14 +74,15 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
         return $ TasksQueueResponse currentResponse ((.name) <$> pending)
     doScan = do
         st <- ask
+        let ioLogger = loggerIO st.logger
         doTask $
             scanTask
                 st.videoDir
                 st.pathMatchers
                 st.videoDir
-                st.logger
+                ioLogger
                 fileSystemIO
-                (apiIO st.logger st.apiUrl)
+                (apiIO ioLogger st.apiUrl)
                 (jobRunnerIO st.thumbnailJobRunner)
     doTask task = do
         st <- ask
