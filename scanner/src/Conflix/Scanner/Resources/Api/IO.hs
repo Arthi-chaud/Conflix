@@ -21,65 +21,78 @@ instance FromJSON ReturnedResource where
     parseJSON = withObject "API Object" $ \o -> ReturnedResource <$> o .: "id"
 
 apiIO :: Logger IO -> ApiUrl -> Api IO
-apiIO logger apiUrl = Api{..}
+apiIO logger apiUrl =
+    Api
+        { submitMetadata = submitMetadata_ apiUrl logger
+        , submitImage = submitImage_ apiUrl logger
+        , getArtistIdByName = getArtistIdByName_ apiUrl logger
+        , getPackageIdByName = getPackageIdByName_ apiUrl logger
+        }
+
+getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
+getArtistIdByName_ apiUrl logger artistName = do
+    initReq <- parseRequest (apiUrl <> "/artists")
+    let req = setRequestQueryString [("name", Just $ T.encodeUtf8 artistName)] initReq
+    withJSONRequest @[ReturnedResource] logger req $
+        \case
+            (item : _) -> return $ Just item.uuid
+            _ -> Nothing <$ logSearchError
   where
-    getArtistIdByName artistName = do
-        initReq <- parseRequest (apiUrl <> "/artists")
-        let req = setRequestQueryString [("name", Just $ T.encodeUtf8 artistName)] initReq
-        withJSONRequest @[ReturnedResource] req $
-            \case
-                (item : _) -> return $ Just item.uuid
-                _ ->
-                    Nothing
-                        <$ logger.logMessage LogAttention "Failed to find artist by name" ["artist name" .= artistName]
+    logSearchError = logger.logMessage LogAttention "Failed to find artist by name" ["artist name" .= artistName]
 
-    getPackageIdByName artistId packageName = do
-        initReq <- parseRequest (apiUrl <> "/packages")
-        let req = setRequestQueryString [("name", Just $ T.encodeUtf8 packageName), ("artist", Just $ UUID.toASCIIBytes artistId)] initReq
-        withJSONRequest @[ReturnedResource] req $
-            \case
-                (item : _) -> return $ Just item.uuid
-                _ ->
-                    Nothing
-                        <$ logger.logMessage LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
+getPackageIdByName_ :: ApiUrl -> Logger IO -> UUID.UUID -> T.Text -> IO (Maybe UUID.UUID)
+getPackageIdByName_ apiUrl logger artistId packageName = do
+    initReq <- parseRequest (apiUrl <> "/packages")
+    let req =
+            setRequestQueryString
+                [("name", Just $ T.encodeUtf8 packageName), ("artist", Just $ UUID.toASCIIBytes artistId)]
+                initReq
+    withJSONRequest @[ReturnedResource] logger req $
+        \case
+            (item : _) -> return $ Just item.uuid
+            _ -> Nothing <$ logSearchError
+  where
+    logSearchError = logger.logMessage LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
 
-    submitMetadata dto = do
-        initReq <- parseRequest (apiUrl <> "/register")
-        let req = setRequestBodyJSON dto.toValue initReq{method = "POST"}
-        withJSONRequest req (pure . Just)
+submitMetadata_ :: forall b. (FromJSON b) => ApiUrl -> Logger IO -> MetadataDto -> IO (Maybe b)
+submitMetadata_ apiUrl logger dto = do
+    initReq <- parseRequest (apiUrl <> "/register")
+    let req = setRequestBodyJSON dto.toValue initReq{method = "POST"}
+    withJSONRequest logger req (pure . Just)
 
-    submitImage ImageUploadDto{..} = do
-        initReq <- parseRequest (apiUrl <> "/images")
-        req <- formDataBody formData initReq{method = "POST"}
-        void $ withJSONRequest @Object req (const $ pure (Just ()))
-      where
-        formData = partFile "image" (T.unpack sourceFilePath) : textFields
-        textFields = Map.foldrWithKey (\fieldName fieldValue -> (partBS fieldName (T.encodeUtf8 fieldValue) :)) [] form
+submitImage_ :: ApiUrl -> Logger IO -> ImageUploadDto -> IO ()
+submitImage_ apiUrl logger ImageUploadDto{..} = do
+    initReq <- parseRequest (apiUrl <> "/images")
+    req <- formDataBody formData initReq{method = "POST"}
+    void $ withJSONRequest @Object logger req (const $ pure (Just ()))
+  where
+    formData = partFile "image" (T.unpack sourceFilePath) : textFields
+    textFields = Map.foldrWithKey (\fieldName fieldValue -> (partBS fieldName (T.encodeUtf8 fieldValue) :)) [] form
 
-    withJSONRequest :: (FromJSON a) => Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
-    withJSONRequest req action = do
-        res <- httpJSONEither req
-        case getResponseBody res of
-            Left parseError ->
-                Nothing
-                    <$ logger.logMessage
-                        LogAttention
-                        "Failed to parse API response"
-                        ["error" .= displayException parseError, "status_code" .= getResponseStatusCode res]
-            Right json -> do
-                if getResponseStatusCode res /= 201
-                    then
-                        Nothing
-                            <$ logger.logMessage
-                                LogAttention
-                                "Failed to push metadata to API"
-                                ["error" .= json]
-                    else do
-                        case Aeson.parseEither parseJSON json of
-                            Right responseDto -> action responseDto
-                            Left parseError -> do
-                                Nothing
-                                    <$ logger.logMessage
-                                        LogAttention
-                                        "Failed to parse registration response"
-                                        ["error" .= parseError]
+withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
+withJSONRequest logger req action = do
+    res <- httpJSONEither req
+    case getResponseBody res of
+        Left parseError -> Nothing <$ logJsonParseError parseError res
+        Right json -> do
+            if getResponseStatusCode res /= 201
+                then Nothing <$ logPushError json
+                else case Aeson.parseEither parseJSON json of
+                    Right responseDto -> action responseDto
+                    Left parseError -> Nothing <$ logResponseParseError parseError
+  where
+    logJsonParseError parseError res =
+        logger.logMessage
+            LogAttention
+            "Failed to parse API response"
+            ["error" .= displayException parseError, "status_code" .= getResponseStatusCode res]
+    logPushError json =
+        logger.logMessage
+            LogAttention
+            "Failed to push metadata to API"
+            ["error" .= json]
+    logResponseParseError parseError =
+        logger.logMessage
+            LogAttention
+            "Failed to parse registration response"
+            ["error" .= parseError]
