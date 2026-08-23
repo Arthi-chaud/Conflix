@@ -22,7 +22,7 @@ import Servant
 type API =
     SwaggerTag "File"
         :> "files"
-        :> ( ( "filter-known"
+        :> ( ( "filter-unknown"
                 :> Summary "Filter a list of filepath. Returns the ones that are not known"
                 :> ReqBody '[JSON] [Text]
                 :> Get '[JSON] [Text]
