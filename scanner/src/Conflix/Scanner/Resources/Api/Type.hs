@@ -13,7 +13,14 @@ data Api m = Api
         T.Text ->
         m (Maybe UUID)
     , submitImage :: ImageUploadDto -> m ()
+    , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
     }
 
 apiNoop :: (Applicative m) => Api m
-apiNoop = Api (\_ -> pure Nothing) (\_ -> pure Nothing) (\_ _ -> pure Nothing) (const $ pure ())
+apiNoop =
+    Api
+        (\_ -> pure Nothing)
+        (\_ -> pure Nothing)
+        (\_ _ -> pure Nothing)
+        (const $ pure ())
+        (const $ pure Nothing)

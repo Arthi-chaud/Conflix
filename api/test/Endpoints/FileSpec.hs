@@ -66,7 +66,7 @@ spec = do
                 res <-
                     request
                         methodGet
-                        "/files/filter-known"
+                        "/files/filter-unknown"
                         [("Content-Type", "application/json")]
                         (encode $ file.path : unknownPaths)
                 statusShouldBe200 res

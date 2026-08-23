@@ -20,7 +20,7 @@ module Conflix.Scanner.Job (
     getQueue,
 ) where
 
-import Conflix.Common.Logger (LogLevel (LogInfo), Logger, MonadLog (logMessage))
+import Conflix.Common.Logger (LogLevel (LogInfo), Logger)
 import Control.Concurrent
 import Control.Exception
 import Control.Monad
