@@ -82,7 +82,7 @@ withJSONRequest logger req action = do
     case getResponseBody res of
         Left parseError -> Nothing <$ logJsonParseError parseError res
         Right json -> do
-            if getResponseStatusCode res /= 201
+            if getResponseStatusCode res >= 400
                 then Nothing <$ logPushError json
                 else case Aeson.parseEither parseJSON json of
                     Right responseDto -> action responseDto
