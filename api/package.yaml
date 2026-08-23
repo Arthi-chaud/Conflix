@@ -73,6 +73,7 @@ library:
   source-dirs: src
   dependencies:
     - base64
+    - filepath
     - hasql
     - hasql-pool
     - hasql-migration

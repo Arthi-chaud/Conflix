@@ -108,6 +108,21 @@ spec = withApp defaultRepo $ do
             obj <- decodeJSONResObject res
             obj .: "error" `shouldParse` fmtRegistrationError FileAlreadyExists
             statusShouldBe409 res
+
+        it "path is relative" $ do
+            let dto = RegistrationDTO defaultPackage defaultFile{DTO.path = "../a/b/c"} (Reg.Movie defaultMovie)
+            res <- runRegister dto
+            obj <- decodeJSONResObject res
+            obj .: "error" `shouldParse` fmtRegistrationError InvalidFilePath
+            statusShouldBe409 res
+
+        it "path contains \"..\"" $ do
+            let dto = RegistrationDTO defaultPackage defaultFile{DTO.path = "/a/../c"} (Reg.Movie defaultMovie)
+            res <- runRegister dto
+            obj <- decodeJSONResObject res
+            obj .: "error" `shouldParse` fmtRegistrationError InvalidFilePath
+            statusShouldBe409 res
+
         it "movie name already used for artist" $ do
             existingMovie <- artist1Movie1 <$> getState
             existingArtist <- artist1 <$> getState

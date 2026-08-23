@@ -32,13 +32,14 @@ import Data.Time (UTCTime)
 import Data.UUID (UUID)
 import GHC.Generics
 
-data RegistrationError = FileAlreadyExists | ExtraAlreadyExists | MovieAlreadyExists
+data RegistrationError = FileAlreadyExists | InvalidFilePath | ExtraAlreadyExists | MovieAlreadyExists
 
 fmtRegistrationError :: RegistrationError -> Text
 fmtRegistrationError = \case
     FileAlreadyExists -> "A file with this path is already registered"
     MovieAlreadyExists -> "A movie with that name is already registered for that artist"
     ExtraAlreadyExists -> "An extra with that name is already registered for that package"
+    InvalidFilePath -> "The file path must be absolute"
 
 data RegistrationDTO = RegistrationDTO
     { package :: PackageDTO

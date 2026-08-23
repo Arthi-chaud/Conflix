@@ -10,10 +10,12 @@ import Conflix.Api.Repos.File (createFile)
 import Control.Monad
 import Control.Monad.Except
 import Control.Monad.IO.Class
+import Data.List (isInfixOf)
 import Data.Maybe
-import Data.Text
+import qualified Data.Text as T
 import Data.UUID
 import Rel8
+import System.FilePath
 
 newtype Registration m a = MkRegistration (ExceptT RegistrationError m a) deriving newtype (Functor, Applicative, Monad, MonadIO)
 
@@ -33,6 +35,7 @@ runRegistration (MkRegistration action) = runExceptT action
 
 register :: (MonadLockDb m, MonadDb m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
 register dto = withLockedDb $ runRegistration $ do
+    guardFilePathIsAbsolute dto.file
     guardUniqueMovieName dto
     guardUniqueExtraName dto
     file <- do
@@ -106,7 +109,7 @@ createExtra dto package artist file =
                     , returning = Returning (.uuid)
                     }
 
-resolveArtist :: (MonadDb m) => Text -> m (Artist Result, Bool)
+resolveArtist :: (MonadDb m) => T.Text -> m (Artist Result, Bool)
 resolveArtist aName = withDb $ run1 $ do
     newArtist <-
         insert $
@@ -181,3 +184,10 @@ guardUniqueExtraName (RegistrationDTO (PackageDTO _ pName _) _ (Reg.Extra (Extra
         return e.uuid
     when extraExists $ throwError ExtraAlreadyExists
 guardUniqueExtraName _ = pure ()
+
+guardFilePathIsAbsolute :: (Monad m) => FileDTO -> Registration m ()
+guardFilePathIsAbsolute dto =
+    when (isRelative fp || "/../" `isInfixOf` fp) $
+        throwError InvalidFilePath
+  where
+    fp = T.unpack dto.path
