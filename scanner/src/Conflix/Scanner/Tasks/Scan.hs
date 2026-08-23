@@ -3,6 +3,7 @@ module Conflix.Scanner.Tasks.Scan (scanTask) where
 import Conflix.Scanner.Metadata
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
+import Conflix.Scanner.Path.Internal (Path)
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
@@ -16,7 +17,6 @@ import Control.Monad.Reader
 import Data.Either
 import Data.Functor
 import Data.Functor.Identity
-import Data.List.Extra (dropPrefix)
 import Data.Maybe (catMaybes, fromMaybe)
 import qualified Data.Text as T
 import Data.UUID
@@ -38,13 +38,13 @@ scanTask ::
     Task m
 scanTask dataPath pm rootDir runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     let jobProgress = JobProgress jobProgressHandle
-    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api rootDir pm jrunner jobProgress
+    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner jobProgress
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
-    , rootVideoDir :: FilePath
+    , rootVideoDir :: Path
     , pathMatchers :: PathMatchers
     , _thumbnailJobs :: ThumbnailJobRunnerResource m
     , progress :: JobProgress m
@@ -55,33 +55,32 @@ type Scan m = ReaderT (ScanState m) m
 collectAndPush :: (Monad m) => FilePath -> Scan m ()
 collectAndPush dataPath = do
     (files, dirs) <- dirContent dataPath
-    -- TODO: Filter out files that are already in DB
     unless (any isDotIgnoreFile files) $ do
         st <- ask
         let pm = st.pathMatchers
-
-        fileMetadatas <- fmap catMaybes $ forM (filterOutIgnoredFiles files pm) $ \strFilename -> do
-            let fileName = dropPrefix "/" $ dropPrefix st.rootVideoDir strFilename
-            case parseMetadata pm.pathSpecs (T.pack fileName) of
-                Just metadata -> do
-                    lift $ st.logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= takeFileName fileName]
-                    return $ Just (set filePath (pure $ T.pack strFilename) metadata)
-                Nothing -> do
-                    lift $ st.logger.logMessage LogTrace "Failed to extract metadata" ["file" .= takeFileName fileName]
-                    return Nothing
+        -- TODO: Log error
+        filesToScan <-
+            fromMaybe []
+                <$> lift (filterUnscannedFiles st.api (filterOutIgnoredFiles files pm))
+        fileMetadatas <- fmap catMaybes $ forM filesToScan $ \strAbsoluteFilePath -> do
+            let absoluteFilePath = T.pack strAbsoluteFilePath
+            let relativeFilePath = case T.stripPrefix st.rootVideoDir absoluteFilePath of
+                    Nothing -> absoluteFilePath -- TODO: Should fail?
+                    Just path -> fromMaybe path (T.stripPrefix "/" path)
+            case parseMetadata pm.pathSpecs relativeFilePath of
+                Just metadata ->
+                    -- NOTE: we store absolute paths in api
+                    Just (set filePath (pure absoluteFilePath) metadata)
+                        <$ lift (logParseSuccess st.logger relativeFilePath)
+                Nothing -> Nothing <$ lift (logParseFail st.logger relativeFilePath)
 
         let (images, videos) = toEitherMetadata fileMetadatas
         forM_ videos $ \videoMetadata -> do
             let metadata = either Movie Extra videoMetadata
             whenJust (toRegistrationDto metadata) $ \dto -> do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
-                    lift $ do
-                        st.logger.logMessage LogInfo "File scanned successfully" $
-                            either
-                                (\m -> ["movie" .= runIdentity (m ^. name)])
-                                (\e -> ["extra" .= runIdentity (e ^. name)])
-                                videoMetadata
-                        st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
+                    lift $ logScanSuccess st.logger videoMetadata
+                    lift $ st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
                     queueThumbnailJobs metadata response.videoId (runIdentity $ metadata ^. filePath)
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
@@ -101,6 +100,15 @@ collectAndPush dataPath = do
                     whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId -> do
                         let dto = imageMetadataToImageUploadDto img pId
                         lift $ st.api.submitImage dto
+  where
+    logParseSuccess logger fileName = logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= fileName]
+    logParseFail logger fileName = logger.logMessage LogTrace "Failed to extract metadata" ["file" .= fileName]
+    logScanSuccess logger videoMetadata =
+        logger.logMessage LogInfo "File scanned successfully" $
+            either
+                (\m -> ["movie" .= runIdentity (m ^. name)])
+                (\e -> ["extra" .= runIdentity (e ^. name)])
+                videoMetadata
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
 filterOutIgnoredFiles files pm =
@@ -110,6 +118,20 @@ filterOutIgnoredFiles files pm =
         ignoreGlobs
   where
     ignoreGlobs = filter ((== IgnorePath) . (.type_)) pm.globs
+
+filterUnscannedFiles :: (Monad m) => Api m -> [FilePath] -> m (Maybe [FilePath])
+filterUnscannedFiles api paths = case splitAt 25 paths of
+    (files, []) -> do
+        unknownFiles <- api.filterUnknownPaths (T.pack <$> files)
+        return $ fmap T.unpack <$> unknownFiles
+    (files, rest) ->
+        liftA2
+            ( curry $ \case
+                (Just left, Just right) -> Just $ (T.unpack <$> left) ++ right
+                _ -> Nothing
+            )
+            (api.filterUnknownPaths (T.pack <$> files))
+            (filterUnscannedFiles api rest)
 
 isDotIgnoreFile :: FilePath -> Bool
 isDotIgnoreFile = (== ".ignore") . takeFileName

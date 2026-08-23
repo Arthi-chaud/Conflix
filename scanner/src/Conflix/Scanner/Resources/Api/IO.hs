@@ -27,6 +27,7 @@ apiIO logger apiUrl =
         , submitImage = submitImage_ apiUrl logger
         , getArtistIdByName = getArtistIdByName_ apiUrl logger
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
+        , filterUnknownPaths = filterUnknownPaths_ apiUrl logger
         }
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
@@ -68,6 +69,12 @@ submitImage_ apiUrl logger ImageUploadDto{..} = do
   where
     formData = partFile "image" (T.unpack sourceFilePath) : textFields
     textFields = Map.foldrWithKey (\fieldName fieldValue -> (partBS fieldName (T.encodeUtf8 fieldValue) :)) [] form
+
+filterUnknownPaths_ :: ApiUrl -> Logger IO -> [T.Text] -> IO (Maybe [T.Text])
+filterUnknownPaths_ apiUrl logger filePaths = do
+    initReq <- parseRequest (apiUrl <> "/files/filter-unknown")
+    let req = setRequestBodyJSON filePaths initReq
+    withJSONRequest logger req pure
 
 withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
 withJSONRequest logger req action = do
