@@ -6,6 +6,7 @@ import Conflix.Common.Swagger
 import Conflix.Scanner.App
 import Conflix.Scanner.Job
 import Conflix.Scanner.Resources.Api.IO (apiIO)
+import Conflix.Scanner.Resources.Ffmpeg.IO
 import Conflix.Scanner.Resources.FileSystem.IO
 import Conflix.Scanner.Resources.JobRunner.IO
 import Conflix.Scanner.Resources.Logger.IO
@@ -83,6 +84,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
                 ioLogger
                 fileSystemIO
                 (apiIO ioLogger st.apiUrl)
+                (ffmpegIO ioLogger)
                 (jobRunnerIO st.videoProcessor)
     doTask task = do
         st <- ask

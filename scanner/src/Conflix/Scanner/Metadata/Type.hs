@@ -30,6 +30,8 @@ module Conflix.Scanner.Metadata.Type (
     Partial (..),
 
     -- * Either
+    EitherVideoMetadataF,
+    EitherImageMetadataF,
     EitherVideoMetadata,
     EitherImageMetadata,
     toEitherMetadata,
