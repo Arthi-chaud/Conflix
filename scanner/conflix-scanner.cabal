@@ -39,6 +39,8 @@ library
       Conflix.Scanner.Resources.Api.Dto
       Conflix.Scanner.Resources.Api.IO
       Conflix.Scanner.Resources.Api.Type
+      Conflix.Scanner.Resources.Ffmpeg.IO
+      Conflix.Scanner.Resources.Ffmpeg.Type
       Conflix.Scanner.Resources.FileSystem.IO
       Conflix.Scanner.Resources.FileSystem.Type
       Conflix.Scanner.Resources.JobProgress.IO
@@ -90,6 +92,7 @@ library
     , directory
     , extra
     , filepath
+    , haskell-ffprobe
     , http-client
     , http-conduit
     , megaparsec
