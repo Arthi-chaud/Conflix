@@ -50,9 +50,8 @@ library
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Scan
       Conflix.Scanner.Tasks.Type
-      Conflix.Scanner.Thumbnail.ExtractChaptersThumbnails
-      Conflix.Scanner.Thumbnail.ExtractThumbnail
-      Conflix.Scanner.Thumbnail.Type
+      Conflix.Scanner.VideoProcessor.Process
+      Conflix.Scanner.VideoProcessor.Type
   other-modules:
       Paths_conflix_scanner
   autogen-modules:

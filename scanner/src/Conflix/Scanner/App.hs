@@ -3,7 +3,7 @@ module Conflix.Scanner.App (AppM, State (..)) where
 import Conflix.Common.Logger
 import Conflix.Scanner.Path (PathMatchers)
 import Conflix.Scanner.Tasks.Type
-import Conflix.Scanner.Thumbnail.Type
+import Conflix.Scanner.VideoProcessor.Type (VideoProcessorJobRunner)
 import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Servant
@@ -12,7 +12,7 @@ data State = MkState
     { logger :: Logger
     , pathMatchers :: PathMatchers
     , taskRunner :: TaskRunner
-    , thumbnailJobRunner :: ThumbnailJobRunner
+    , videoProcessor :: VideoProcessorJobRunner
     , videoDir :: FilePath
     , apiUrl :: String
     }
