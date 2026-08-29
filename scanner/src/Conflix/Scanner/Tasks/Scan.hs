@@ -8,8 +8,10 @@ import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
+import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Type
+import Conflix.Scanner.VideoProcessor.Process (processVideo)
 import Conflix.Scanner.VideoProcessor.Type (VideoProcessorJobRunnerResource)
 import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
@@ -19,7 +21,6 @@ import Data.Functor
 import Data.Functor.Identity
 import Data.Maybe (catMaybes, fromMaybe)
 import qualified Data.Text as T
-import Data.UUID
 import Lens.Micro
 import System.FilePath
 import System.FilePath.Glob (match)
@@ -81,7 +82,7 @@ collectAndPush dataPath = do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
                     lift $ logScanSuccess st.logger videoMetadata
                     lift $ st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
-                    queueThumbnailJobs metadata response.videoId (runIdentity $ metadata ^. filePath)
+                    lift $ addToQueue st.videoProcessor $ processVideo videoMetadata response.videoId
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
         -- This is because we need to make sure that the resource related to the image (artist/package)
@@ -149,15 +150,3 @@ dirContent dataPath = do
                             Just File -> Just $ Left fullPath
                             Just Dir -> Just $ Right fullPath
                             _ -> Nothing
-
-queueThumbnailJobs :: (Monad m) => Metadata -> UUID -> T.Text -> Scan m ()
-queueThumbnailJobs _metadata _videoId _filePath = pure ()
-
--- st <- ask
--- case metadata of
---     -- TODO:
---     (Extra e) -> lift $ addToQueue st.thumbnailJobs extractThumbnail
---     (Movie m) -> lift $ do
---         addToQueue st.thumbnailJobs extractThumbnail
---         addToQueue st.thumbnailJobs extractChaptersThumbnails
---     _ -> pure ()

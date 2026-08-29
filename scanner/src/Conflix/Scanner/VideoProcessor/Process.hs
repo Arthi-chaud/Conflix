@@ -1,8 +1,9 @@
 module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 
 import Conflix.Scanner.Job (Job (Job))
-import Conflix.Scanner.VideoProcessor.Type (VideoProcessorTask)
-import Control.Applicative (Alternative)
+import Conflix.Scanner.Metadata
+import Conflix.Scanner.VideoProcessor.Type
+import Data.UUID
 
 -- | The name of the task doesn't really say what processing is.
 -- It does the following:
@@ -11,7 +12,7 @@ import Control.Applicative (Alternative)
 -- - If the video is a movie, POST chapters to api
 -- - For each chapter, extract a thumbnail and POST it
 -- - POST the video's thumbnail
-processVideo :: (Alternative m) => VideoProcessorTask m
-processVideo = Job "Process video file" $ \_ -> pure ()
+processVideo :: (Applicative m) => EitherVideoMetadata -> UUID -> VideoProcessorTask m
+processVideo _ _ = Job "Process video file" $ \_ -> pure ()
 
 -- TODO: Use opencv to get better thumbnails
