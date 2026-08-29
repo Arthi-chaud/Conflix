@@ -5,6 +5,13 @@
 
 packages:
 - completed:
+    hackage: haskell-ffprobe-0.1.0.3@sha256:910fa565652b9b634260c07cba2d4aaa9c45d779a526e963ab54e5c1af7269e6,2580
+    pantry-tree:
+      sha256: 81705ac2e9f9c36bd568de619a653fcdb50ccbc34e1ac5cc3e99a3675b52a95b
+      size: 1163
+  original:
+    hackage: haskell-ffprobe-0.1.0.3
+- completed:
     hackage: rel8-1.7.0.0@sha256:8007f7aa1173fee39c3dc54b45c3f22bcfaf0b1db8c09176c96b24dce232ac06,6346
     pantry-tree:
       sha256: 9ba293f338029e9825139d165463b0b3e768c689806f569687cb2281c858f1f8

@@ -6,6 +6,7 @@ import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.Internal (Path)
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
+import Conflix.Scanner.Resources.Ffmpeg.Type (Ffmpeg)
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
@@ -35,11 +36,12 @@ scanTask ::
     Logger m ->
     FileSystem m ->
     Api m ->
+    Ffmpeg m ->
     VideoProcessorJobRunnerResource m ->
     Task m
-scanTask dataPath pm rootDir runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
+scanTask dataPath pm rootDir runLog fs api ffmpeg jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     let jobProgress = JobProgress jobProgressHandle
-    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner jobProgress
+    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner ffmpeg jobProgress
 
 data ScanState m = ScanState
     { logger :: Logger m
@@ -48,6 +50,7 @@ data ScanState m = ScanState
     , rootVideoDir :: Path
     , pathMatchers :: PathMatchers
     , videoProcessor :: VideoProcessorJobRunnerResource m
+    , ffmpeg :: Ffmpeg m
     , progress :: JobProgress m
     }
 
@@ -82,7 +85,7 @@ collectAndPush dataPath = do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
                     lift $ logScanSuccess st.logger videoMetadata
                     lift $ st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
-                    lift $ addToQueue st.videoProcessor $ processVideo videoMetadata response.videoId
+                    lift $ addToQueue st.videoProcessor $ processVideo st.ffmpeg videoMetadata response.videoId
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
         -- This is because we need to make sure that the resource related to the image (artist/package)
