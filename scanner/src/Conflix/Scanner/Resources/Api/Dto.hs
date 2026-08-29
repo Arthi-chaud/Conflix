@@ -68,11 +68,13 @@ data RegistrationResponse = RegistrationResponse
     , videoArtistId :: UUID
     , videoId :: UUID
     , packageId :: UUID
+    , fileId :: UUID
     }
 
 instance FromJSON RegistrationResponse where
     parseJSON = withObject "RegistrationResponse" $ \o -> do
         videoId <- o .: "video_id"
+        fileId <- o .: "file_id"
         packageId <- do
             pA <- o .: "package"
             pA .: "id"

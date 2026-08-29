@@ -15,8 +15,16 @@ import Data.UUID
 -- - If the video is a movie, POST chapters to api
 -- - For each chapter, extract a thumbnail and POST it
 -- - POST the video's thumbnail
-processVideo :: (Monad m) => Ffmpeg m -> EitherVideoMetadata -> UUID -> VideoProcessorTask m
-processVideo ffmpeg metadata _ = Job "Process video file" $ \_ -> do
+processVideo ::
+    (Monad m) =>
+    Ffmpeg m ->
+    EitherVideoMetadata ->
+    -- | Video ID
+    UUID ->
+    -- | File ID
+    UUID ->
+    VideoProcessorTask m
+processVideo ffmpeg metadata videoId fileId = Job "Process video file" $ \_ -> do
     mffData <- ffmpeg.runFfprobe (runIdentity $ either (._filePath) (._filePath) metadata)
     whenJust mffData $ \ffData -> do
         -- TODO: get stats, POST to API
