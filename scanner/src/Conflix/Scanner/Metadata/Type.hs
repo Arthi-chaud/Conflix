@@ -227,10 +227,13 @@ instance Partial MetadataF where
 type PartialMetadata = MetadataF Maybe
 type Metadata = MetadataF Identity
 
-type EitherVideoMetadata f = Either (MovieMetadataF f) (ExtraMetadataF f)
-type EitherImageMetadata f = Either (ImageMetadataF f) (AvatarMetadataF f)
+type EitherVideoMetadataF f = Either (MovieMetadataF f) (ExtraMetadataF f)
+type EitherVideoMetadata = EitherVideoMetadataF Identity
 
-toEitherMetadata :: [MetadataF f] -> ([EitherImageMetadata f], [EitherVideoMetadata f])
+type EitherImageMetadataF f = Either (ImageMetadataF f) (AvatarMetadataF f)
+type EitherImageMetadata = EitherImageMetadataF Identity
+
+toEitherMetadata :: [MetadataF f] -> ([EitherImageMetadataF f], [EitherVideoMetadataF f])
 toEitherMetadata =
     foldr
         ( \case
