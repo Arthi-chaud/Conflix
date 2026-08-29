@@ -10,7 +10,7 @@ import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Type
-import Conflix.Scanner.Thumbnail.Type
+import Conflix.Scanner.VideoProcessor.Type (VideoProcessorJobRunnerResource)
 import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
 import Control.Monad.Reader
@@ -34,7 +34,7 @@ scanTask ::
     Logger m ->
     FileSystem m ->
     Api m ->
-    ThumbnailJobRunnerResource m ->
+    VideoProcessorJobRunnerResource m ->
     Task m
 scanTask dataPath pm rootDir runLog fs api jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     let jobProgress = JobProgress jobProgressHandle
@@ -46,7 +46,7 @@ data ScanState m = ScanState
     , api :: Api m
     , rootVideoDir :: Path
     , pathMatchers :: PathMatchers
-    , _thumbnailJobs :: ThumbnailJobRunnerResource m
+    , videoProcessor :: VideoProcessorJobRunnerResource m
     , progress :: JobProgress m
     }
 

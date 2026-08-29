@@ -83,7 +83,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
                 ioLogger
                 fileSystemIO
                 (apiIO ioLogger st.apiUrl)
-                (jobRunnerIO st.thumbnailJobRunner)
+                (jobRunnerIO st.videoProcessor)
     doTask task = do
         st <- ask
         liftIO $ addJobToQueue st.taskRunner task
