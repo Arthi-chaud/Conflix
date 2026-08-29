@@ -68,6 +68,7 @@ library:
     - containers
     - directory
     - extra
+    - haskell-ffprobe
     - http-conduit
     - http-client
     - swagger2
