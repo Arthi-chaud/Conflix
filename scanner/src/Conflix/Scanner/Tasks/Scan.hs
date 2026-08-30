@@ -85,7 +85,7 @@ collectAndPush dataPath = do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
                     lift $ logScanSuccess st.logger videoMetadata
                     lift $ st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
-                    lift $ addToQueue st.videoProcessor $ processVideo st.ffmpeg videoMetadata response.videoId
+                    lift $ addToQueue st.videoProcessor $ processVideo st.api st.ffmpeg st.logger videoMetadata response.videoId response.fileId
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
         -- This is because we need to make sure that the resource related to the image (artist/package)

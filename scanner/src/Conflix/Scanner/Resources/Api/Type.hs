@@ -14,7 +14,10 @@ data Api m = Api
         m (Maybe UUID)
     , submitImage :: ImageUploadDto -> m ()
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
+    , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
     }
+
+-- \| Success or fail
 
 apiNoop :: (Applicative m) => Api m
 apiNoop =
@@ -24,3 +27,4 @@ apiNoop =
         (\_ _ -> pure Nothing)
         (const $ pure ())
         (const $ pure Nothing)
+        (\_ _ -> pure False)
