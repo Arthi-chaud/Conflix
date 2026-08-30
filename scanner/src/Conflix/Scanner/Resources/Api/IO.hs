@@ -7,6 +7,7 @@ import Control.Exception (Exception (displayException))
 import Control.Monad
 import Data.Aeson.Types as Aeson
 import qualified Data.Map as Map
+import Data.Maybe (fromMaybe)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 import qualified Data.UUID as UUID
@@ -28,6 +29,7 @@ apiIO logger apiUrl =
         , getArtistIdByName = getArtistIdByName_ apiUrl logger
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
         , filterUnknownPaths = filterUnknownPaths_ apiUrl logger
+        , submitVideoFileStats = submitVideoFileStats_ apiUrl logger
         }
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
@@ -76,6 +78,12 @@ filterUnknownPaths_ apiUrl logger filePaths = do
     let req = setRequestBodyJSON filePaths initReq
     withJSONRequest logger req pure
 
+submitVideoFileStats_ :: ApiUrl -> Logger IO -> UUID.UUID -> VideoFileStatsDto -> IO Bool
+submitVideoFileStats_ apiUrl logger fileId dto = do
+    initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
+    let req = setRequestBodyJSON dto initReq{method = "PUT"}
+    fromMaybe False <$> withJSONRequest @Object logger req (const $ pure $ Just True)
+
 withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
 withJSONRequest logger req action = do
     res <- httpJSONEither req
@@ -96,7 +104,7 @@ withJSONRequest logger req action = do
     logPushError json =
         logger.logMessage
             LogAttention
-            "Failed to push metadata to API"
+            "Invalid or bad request"
             ["error" .= json]
     logResponseParseError parseError =
         logger.logMessage

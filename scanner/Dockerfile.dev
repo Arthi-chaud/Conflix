@@ -3,8 +3,16 @@ FROM haskell:9.8.4-slim-bullseye
 RUN stack install --resolver lts-23.28 ghcid
 
 RUN apt update -y && apt install --no-install-recommends -y \
+	wget \
 	libpcre3-dev \
     liblzma-dev 
+
+# NOTE: Big security risk and not cross platform
+# TODO: Bump debian to be able to get ffmpeg v7 ootb
+RUN wget https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz && \
+	tar -xf ffmpeg-release-amd64-static.tar.xz && \
+	cp ffmpeg-*-amd64-static/ff* /usr/local/bin/ && \
+	chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe
 
 WORKDIR /app
 

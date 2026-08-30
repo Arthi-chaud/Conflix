@@ -8,6 +8,10 @@ module Conflix.Scanner.Resources.Api.Dto (
     avatarMetadataToImageUploadDto,
     imageMetadataToImageUploadDto,
     ImageUploadDto (..),
+
+    -- * Video stats
+    VideoFileStatsDto (..),
+    VideoQuality (..),
 ) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
@@ -18,6 +22,7 @@ import qualified Data.Map as Map
 import qualified Data.Text as T
 import Data.UUID
 import qualified Data.UUID as UUID
+import GHC.Generics
 import Lens.Micro
 
 newtype MetadataDto = MetadataDto {toValue :: Value}
@@ -119,3 +124,29 @@ imageMetadataToImageUploadDto metadata packageId = ImageUploadDto{..}
                 )
             , ("image_path", sourceFilePath)
             ]
+
+data VideoFileStatsDto = VideoFileStatsDto
+    { duration :: Int
+    , quality :: Maybe VideoQuality
+    }
+    deriving stock (Generic)
+
+instance ToJSON VideoFileStatsDto
+
+data VideoQuality
+    = K8
+    | K4
+    | K2
+    | P1080
+    | P720
+    | P576
+    | P480
+    | P360
+    | P240
+    deriving (Eq, Show)
+
+instance ToJSON VideoQuality where
+    toJSON q = String $ T.pack $ case show q of
+        'K' : ps -> ps ++ "k"
+        'P' : ps -> ps ++ "p"
+        _ -> error "Invalid quality"

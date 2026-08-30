@@ -1,12 +1,22 @@
+{-# LANGUAGE MultiWayIf #-}
+
 module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 
 import Conflix.Scanner.Job (Job (Job))
 import Conflix.Scanner.Metadata
+import Conflix.Scanner.Resources.Api.Dto
+import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type
+import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.VideoProcessor.Type
 import Control.Monad.Extra (whenJust)
 import Control.Monad.Identity (Identity (runIdentity))
+import Data.List (find)
+import qualified Data.Text as T
 import Data.UUID
+import FFProbe as FF
+import qualified FFProbe.Data.Format as FFF
+import qualified FFProbe.Data.Stream as FFS
 
 -- | The name of the task doesn't really say what processing is.
 -- It does the following:
@@ -17,19 +27,52 @@ import Data.UUID
 -- - POST the video's thumbnail
 processVideo ::
     (Monad m) =>
+    Api m ->
     Ffmpeg m ->
+    Logger m ->
     EitherVideoMetadata ->
     -- | Video ID
     UUID ->
     -- | File ID
     UUID ->
     VideoProcessorTask m
-processVideo ffmpeg metadata videoId fileId = Job "Process video file" $ \_ -> do
-    mffData <- ffmpeg.runFfprobe (runIdentity $ either (._filePath) (._filePath) metadata)
+processVideo api ffmpeg logger metadata _ fileId = Job "Process video file" $ \_ -> do
+    let videoFilePath = runIdentity $ either (._filePath) (._filePath) metadata
+        videoFileName = T.takeWhileEnd (/= '/') videoFilePath
+    mffData <- ffmpeg.runFfprobe videoFilePath
     whenJust mffData $ \ffData -> do
-        -- TODO: get stats, POST to API
+        let stats = getStats ffData
+        api.submitVideoFileStats fileId stats
+            >>= logStatsPostOutcome logger videoFileName
         -- TODO: Get thumbnail, POST it
         -- TODO: when movie, process chapters from ffprobe
         pure ()
+
+getStats :: FFProbeData -> VideoFileStatsDto
+getStats ffData = VideoFileStatsDto{..}
+  where
+    duration = floor $ FFF.duration $ FF.format ffData
+    quality =
+        firstVideoStream >>= FFS.height >>= \w ->
+            if
+                | w >= 7680 -> Just K8
+                | w >= 2160 -> Just K4
+                | w >= 1440 -> Just K2
+                | w >= 1080 -> Just P1080
+                | w >= 720 -> Just P720
+                | w >= 576 -> Just P576
+                | w >= 480 -> Just P480
+                | w >= 360 -> Just P360
+                | w >= 240 -> Just P240
+                | otherwise -> Nothing
+    firstVideoStream =
+        find
+            (\s -> FFS.streamType s == FFS.VideoStream)
+            (FF.streams ffData)
+
+logStatsPostOutcome :: Logger m -> T.Text -> Bool -> m ()
+logStatsPostOutcome logger fp = \case
+    True -> logger.logMessage LogInfo "Submitted file stats" ["file" .= fp]
+    False -> logger.logMessage LogAttention "Failed to submit file stats" ["file" .= fp]
 
 -- TODO: Use opencv to get better thumbnails
