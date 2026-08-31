@@ -15,6 +15,7 @@ data Api m = Api
     , submitImage :: ImageUploadDto -> m ()
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
     , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
+    , submitChapter :: ChapterDto -> m (Maybe UUID)
     }
 
 -- \| Success or fail
@@ -28,3 +29,4 @@ apiNoop =
         (const $ pure ())
         (const $ pure Nothing)
         (\_ _ -> pure False)
+        (\_ -> pure Nothing)

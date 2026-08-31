@@ -13,6 +13,9 @@ module Conflix.Scanner.Resources.Api.Dto (
     -- * Video stats
     VideoFileStatsDto (..),
     VideoQuality (..),
+
+    -- * Chapter
+    ChapterDto (..),
 ) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
@@ -98,7 +101,7 @@ data ImageUploadDto = ImageUploadDto
     , sourceFile :: Either T.Text ByteString
     }
 
-data ImageUploadTarget = Artist | Package | Movie | Extra
+data ImageUploadTarget = Artist | Package | Movie | Extra | Chapter
 
 avatarMetadataToImageUploadDto :: AvatarMetadata -> UUID -> ImageUploadDto
 avatarMetadataToImageUploadDto metadata artistId = ImageUploadDto{..}
@@ -141,3 +144,18 @@ instance ToJSON VideoQuality where
         'K' : ps -> ps ++ "k"
         'P' : ps -> ps ++ "p"
         _ -> error "Invalid quality"
+
+data ChapterDto = ChapterDto
+    { name :: T.Text
+    , startTime :: Int
+    , endTime :: Int
+    , movieId :: UUID
+    }
+instance ToJSON ChapterDto where
+    toJSON c =
+        object
+            [ "name" .= c.name
+            , "start_time" .= c.startTime
+            , "end_time" .= c.endTime
+            , "movie_id" .= c.movieId
+            ]

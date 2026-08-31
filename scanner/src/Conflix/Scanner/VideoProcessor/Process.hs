@@ -9,12 +9,15 @@ import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.VideoProcessor.Type
+import Control.Monad
 import Control.Monad.Extra (whenJust, whenJustM)
 import Control.Monad.Identity (Identity (runIdentity))
+import Data.Either (isLeft)
 import Data.List (find)
 import qualified Data.Text as T
 import Data.UUID
 import FFProbe as FF
+import qualified FFProbe.Data.Chapter as FFC
 import qualified FFProbe.Data.Format as FFF
 import qualified FFProbe.Data.Stream as FFS
 
@@ -39,6 +42,7 @@ processVideo ::
 processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file" $ \_ -> do
     let videoFilePath = runIdentity $ either (._filePath) (._filePath) metadata
         videoFileName = T.takeWhileEnd (/= '/') videoFilePath
+        isMovie = isLeft metadata
     mffData <- ffmpeg.runFfprobe videoFilePath
     whenJust mffData $ \ffData -> do
         let stats = getStats ffData
@@ -53,8 +57,27 @@ processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file
                     , imageType = Thumbnail
                     }
                 )
-        -- TODO: when movie, process chapters from ffprobe
-        pure ()
+        when isMovie $ forM_ (chapters ffData) $ \chapter -> do
+            let chapterTitle = maybe "Unknown Chapter" T.pack $ FFC.title chapter
+            let dto = ChapterDto chapterTitle (floor $ FFC.startTime chapter) (floor $ FFC.endTime chapter) videoId
+            api.submitChapter dto >>= \case
+                Nothing -> logChapterCreationFailure chapterTitle logger
+                Just chapterId -> do
+                    logChapterCreationSuccess chapterTitle logger
+                    whenJustM
+                        ( ffmpeg.extractThumbnail
+                            videoFilePath
+                            (floor $ FFC.startTime chapter, floor $ FFC.endTime chapter)
+                        )
+                        $ \thumbnail -> do
+                            api.submitImage
+                                ( ImageUploadDto
+                                    { targetId = chapterId
+                                    , targetType = Dto.Chapter
+                                    , sourceFile = Right thumbnail
+                                    , imageType = Thumbnail
+                                    }
+                                )
 
 getStats :: FFProbeData -> VideoFileStatsDto
 getStats ffData = VideoFileStatsDto{..}
@@ -82,5 +105,11 @@ logStatsPostOutcome :: Logger m -> T.Text -> Bool -> m ()
 logStatsPostOutcome logger fp = \case
     True -> logger.logMessage LogInfo "Submitted file stats" ["file" .= fp]
     False -> logger.logMessage LogAttention "Failed to submit file stats" ["file" .= fp]
+
+logChapterCreationFailure :: T.Text -> Logger m -> m ()
+logChapterCreationFailure chapterName logger = logger.logMessage LogAttention "Failed to save chapter" ["chapter" .= chapterName]
+
+logChapterCreationSuccess :: T.Text -> Logger m -> m ()
+logChapterCreationSuccess chapterName logger = logger.logMessage LogInfo "Saved chapter" ["chapter" .= chapterName]
 
 -- TODO: Use opencv to get better thumbnails
