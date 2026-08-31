@@ -59,7 +59,7 @@ instance ToJSON CurrentTaskResponse
 instance ToSchema CurrentTaskResponse
 
 tasksEndpoints :: ServerT TasksEndpoints AppM
-tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
+tasksEndpoints = getQueueStatus :<|> doScan :<|> doClean
   where
     getQueueStatus = do
         st <- ask
@@ -86,6 +86,15 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doTask cleanTask
                 (apiIO ioLogger st.apiUrl)
                 (ffmpegIO ioLogger)
                 (jobRunnerIO st.videoProcessor)
+
+    doClean = do
+        st <- ask
+        let ioLogger = loggerIO st.logger
+        doTask $
+            cleanTask
+                (apiIO ioLogger st.apiUrl)
+                fileSystemIO
+                ioLogger
     doTask task = do
         st <- ask
         liftIO $ addJobToQueue st.taskRunner task

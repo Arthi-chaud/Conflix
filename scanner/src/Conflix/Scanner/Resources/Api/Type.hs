@@ -16,9 +16,9 @@ data Api m = Api
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
     , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
     , submitChapter :: ChapterDto -> m (Maybe UUID)
+    , getFiles :: Page -> m [File]
+    , deleteFile :: UUID -> m ()
     }
-
--- \| Success or fail
 
 apiNoop :: (Applicative m) => Api m
 apiNoop =
@@ -30,3 +30,5 @@ apiNoop =
         (const $ pure Nothing)
         (\_ _ -> pure False)
         (\_ -> pure Nothing)
+        (\_ -> pure [])
+        (const $ pure ())
