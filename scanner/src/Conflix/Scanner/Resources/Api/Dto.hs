@@ -16,6 +16,12 @@ module Conflix.Scanner.Resources.Api.Dto (
 
     -- * Chapter
     ChapterDto (..),
+
+    -- * File
+    File (..),
+
+    -- * Pagination
+    Page (..),
 ) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
@@ -159,3 +165,13 @@ instance ToJSON ChapterDto where
             , "end_time" .= c.endTime
             , "movie_id" .= c.movieId
             ]
+
+newtype Page = Page {pageIndex :: Int}
+
+data File = File {uuid :: UUID, path :: T.Text}
+
+instance FromJSON File where
+    parseJSON = withObject "File" $ \o ->
+        File
+            <$> o .: "id"
+            <*> o .: "path"

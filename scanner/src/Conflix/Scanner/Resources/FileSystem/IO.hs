@@ -5,7 +5,7 @@ import Control.Exception (catch)
 import System.Directory (doesDirectoryExist, doesFileExist, listDirectory)
 
 fileSystemIO :: FileSystem IO
-fileSystemIO = FileSystem getFileType_ getDirContent_
+fileSystemIO = FileSystem getFileType_ getDirContent_ fileExists_
 
 getDirContent_ :: FilePath -> IO [FilePath]
 getDirContent_ fp =
@@ -21,3 +21,6 @@ getFileType_ fp = do
         (True, _) -> Just File
         (_, True) -> Just Dir
         _ -> Nothing
+
+fileExists_ :: FilePath -> IO Bool
+fileExists_ fp = catch @IOError (doesFileExist fp) (const $ pure False)

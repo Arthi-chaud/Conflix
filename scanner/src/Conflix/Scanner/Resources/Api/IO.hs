@@ -32,6 +32,8 @@ apiIO logger apiUrl =
         , filterUnknownPaths = filterUnknownPaths_ apiUrl logger
         , submitVideoFileStats = submitVideoFileStats_ apiUrl logger
         , submitChapter = submitChapter_ apiUrl logger
+        , getFiles = getFiles_ apiUrl logger
+        , deleteFile = deleteFile_ apiUrl logger
         }
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
@@ -118,6 +120,17 @@ submitVideoFileStats_ apiUrl logger fileId dto = do
     initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
     let req = setRequestBodyJSON dto initReq{method = "PUT"}
     fromMaybe False <$> withJSONRequest @Object logger req (const $ pure $ Just True)
+
+getFiles_ :: ApiUrl -> Logger IO -> Page -> IO [File]
+getFiles_ apiUrl logger (Page pageIdx) = do
+    req <- parseRequest (apiUrl <> "/files?take=20&skip=" <> show (pageIdx * 30))
+    fromMaybe [] <$> withJSONRequest logger req pure
+
+deleteFile_ :: ApiUrl -> Logger IO -> UUID -> IO ()
+deleteFile_ apiUrl logger fileId = do
+    initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
+    let req = initReq{method = "DELETE"}
+    void $ withJSONRequest @Object logger req (const $ pure $ Just ())
 
 withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
 withJSONRequest logger req action = do
