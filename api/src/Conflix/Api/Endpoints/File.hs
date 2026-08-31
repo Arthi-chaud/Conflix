@@ -14,10 +14,19 @@ import Conflix.Common.Swagger
 import Control.Monad
 import Control.Monad.IO.Class
 import Control.Monad.Reader
+import Data.Aeson (ToJSON)
+import Data.Swagger (ToSchema)
 import Data.Text (Text)
+import qualified Data.Text as T
 import Data.Text.Encoding.Base64.URL (decodeBase64Untyped)
 import Data.UUID
+import GHC.Generics
 import Servant
+
+newtype FileDeletionResponse = FileDeletionResponse {message :: T.Text} deriving stock (Generic)
+
+instance ToJSON FileDeletionResponse
+instance ToSchema FileDeletionResponse
 
 type API =
     SwaggerTag "File"
@@ -33,7 +42,7 @@ type API =
                      )
                 :<|> ( Capture "id" UUID
                         :> Summary "Delete a file"
-                        :> DeleteNoContent
+                        :> Delete '[JSON] FileDeletionResponse
                      )
                 :<|> ( FilterQueryParam FileFilter
                         :> PaginationQueryParam
@@ -55,7 +64,7 @@ getFile =
         Just file -> pure file
         _ -> throwError $ mkError NotFound "File not found"
 
-deleteFile :: UUID -> AppM NoContent
+deleteFile :: UUID -> AppM FileDeletionResponse
 deleteFile fileUuid = do
     Repo.getImageByFileId fileUuid >>= \case
         Nothing -> pure ()
@@ -63,7 +72,8 @@ deleteFile fileUuid = do
             Repo.deleteImage i.uuid
             st <- ask
             liftIO $ deleteImageDir st.imageDir i.uuid
-    NoContent <$ Repo.deleteFile fileUuid
+    Repo.deleteFile fileUuid
+    return $ FileDeletionResponse "File deleted"
 
 getFiles :: FileFilter -> PaginationParam -> AppM [File]
 getFiles ffilter page = case ffilter.directory of
