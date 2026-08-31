@@ -7,11 +7,11 @@ RUN apt update -y && apt install --no-install-recommends -y \
 	libpcre3-dev \
     liblzma-dev 
 
-# NOTE: Big security risk and not cross platform
 # TODO: Bump debian to be able to get ffmpeg v7 ootb
-RUN wget https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz && \
-	tar -xf ffmpeg-release-amd64-static.tar.xz && \
-	cp ffmpeg-*-amd64-static/ff* /usr/local/bin/ && \
+RUN export ARCH=`dpkg --print-architecture`; \
+	wget https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-$ARCH-static.tar.xz && \
+	tar -xf ffmpeg-release-$ARCH-static.tar.xz && \
+	cp ffmpeg-*-$ARCH-static/ff* /usr/local/bin/ && \
 	chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe
 
 WORKDIR /app
