@@ -4,12 +4,12 @@ module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 
 import Conflix.Scanner.Job (Job (Job))
 import Conflix.Scanner.Metadata
-import Conflix.Scanner.Resources.Api.Dto
+import Conflix.Scanner.Resources.Api.Dto as Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.VideoProcessor.Type
-import Control.Monad.Extra (whenJust)
+import Control.Monad.Extra (whenJust, whenJustM)
 import Control.Monad.Identity (Identity (runIdentity))
 import Data.List (find)
 import qualified Data.Text as T
@@ -36,7 +36,7 @@ processVideo ::
     -- | File ID
     UUID ->
     VideoProcessorTask m
-processVideo api ffmpeg logger metadata _ fileId = Job "Process video file" $ \_ -> do
+processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file" $ \_ -> do
     let videoFilePath = runIdentity $ either (._filePath) (._filePath) metadata
         videoFileName = T.takeWhileEnd (/= '/') videoFilePath
     mffData <- ffmpeg.runFfprobe videoFilePath
@@ -44,7 +44,15 @@ processVideo api ffmpeg logger metadata _ fileId = Job "Process video file" $ \_
         let stats = getStats ffData
         api.submitVideoFileStats fileId stats
             >>= logStatsPostOutcome logger videoFileName
-        -- TODO: Get thumbnail, POST it
+        whenJustM (ffmpeg.extractThumbnail videoFilePath (0, stats.duration)) $ \thumbnail ->
+            api.submitImage
+                ( ImageUploadDto
+                    { targetId = videoId
+                    , targetType = either (const Dto.Movie) (const Dto.Extra) metadata
+                    , sourceFile = Right thumbnail
+                    , imageType = Thumbnail
+                    }
+                )
         -- TODO: when movie, process chapters from ffprobe
         pure ()
 

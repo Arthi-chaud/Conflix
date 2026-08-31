@@ -1,12 +1,12 @@
 module Conflix.Scanner.Resources.Api.IO (apiIO) where
 
+import Conflix.Scanner.Metadata.Type (ImageType (..))
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Control.Exception (Exception (displayException))
 import Control.Monad
 import Data.Aeson.Types as Aeson
-import qualified Data.Map as Map
 import Data.Maybe (fromMaybe)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
@@ -69,8 +69,34 @@ submitImage_ apiUrl logger ImageUploadDto{..} = do
     req <- formDataBody formData initReq{method = "POST"}
     void $ withJSONRequest @Object logger req (const $ pure (Just ()))
   where
-    formData = partFile "image" (T.unpack sourceFilePath) : textFields
-    textFields = Map.foldrWithKey (\fieldName fieldValue -> (partBS fieldName (T.encodeUtf8 fieldValue) :)) [] form
+    formData = fileField : textFields
+    fileField = case sourceFile of
+        Left fp -> partFile "image" (T.unpack fp)
+        Right bs -> partFileRequestBody "image" "dummy.jpeg" $ RequestBodyBS bs
+    textFields =
+        foldr
+            (\(fieldName, fieldValue) -> (partBS fieldName (T.encodeUtf8 fieldValue) :))
+            []
+            ( [
+                  ( "resource_type"
+                  , case targetType of
+                        Artist -> "artist"
+                        Package -> "package"
+                        Movie -> "movie"
+                        Extra -> "extra"
+                  )
+              , ("resource_id", UUID.toText targetId)
+              ,
+                  ( "image_type"
+                  , case imageType of
+                        Banner -> "banner"
+                        Poster -> "poster"
+                        Thumbnail -> "thumbnail"
+                        ArtistAvatar -> "avatar"
+                  )
+              ]
+                ++ either (pure . ("image_path",)) (const []) sourceFile
+            )
 
 filterUnknownPaths_ :: ApiUrl -> Logger IO -> [T.Text] -> IO (Maybe [T.Text])
 filterUnknownPaths_ apiUrl logger filePaths = do

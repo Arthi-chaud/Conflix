@@ -132,7 +132,7 @@ taskRunner queue progressHandle logger after = do
         logger
             LogInfo
             "Task ended"
-            ["name" .= task.name, "files processed" .= processedFileCount]
+            (("name" .= task.name) : (["files processed" .= processedFileCount | processedFileCount > 0]))
         modifyMVar_ progressHandle (pure . const Nothing)
         after
     taskRunner queue progressHandle logger after
