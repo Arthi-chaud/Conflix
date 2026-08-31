@@ -7,11 +7,7 @@ CREATE TABLE IF NOT EXISTS "images" (
     "blurhash" varchar(40),
     "aspect_ratio" double precision,
     "colors" integer [],
-    CONSTRAINT "image_id_unique" UNIQUE("id"),
-    CONSTRAINT "image_aspect_ratio_pos" CHECK (
-        0 < "images"."aspect_ratio"
-        AND "images"."aspect_ratio" <= 1
-    )
+    CONSTRAINT "image_id_unique" UNIQUE("id")
 );
 
 CREATE INDEX IF NOT EXISTS "images_id_index" ON "images"("id");
