@@ -8,6 +8,7 @@ import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type (Ffmpeg)
 import Conflix.Scanner.Resources.FileSystem.Type
+import qualified Conflix.Scanner.Resources.FileSystem.Type as FS
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
 import Conflix.Scanner.Resources.Logger.Type
@@ -40,6 +41,7 @@ scanTask ::
     VideoProcessorJobRunnerResource m ->
     Task m
 scanTask dataPath pm rootDir runLog fs api ffmpeg jrunner = mkTask "Scan" $ \jobProgressHandle -> do
+    jobProgressHandle (processedCount ?~ 0)
     let jobProgress = JobProgress jobProgressHandle
     runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner ffmpeg jobProgress
 
@@ -84,7 +86,7 @@ collectAndPush dataPath = do
             whenJust (toRegistrationDto metadata) $ \dto -> do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
                     lift $ logScanSuccess st.logger videoMetadata
-                    lift $ st.progress.update (processedCount %~ fmap (+ 1) . Just . fromMaybe 0)
+                    lift $ st.progress.update (processedCount %~ fmap succ)
                     lift $ addToQueue st.videoProcessor $ processVideo st.api st.ffmpeg st.logger videoMetadata response.videoId response.fileId
         forM_ dirs collectAndPush
         -- NOTE: We process images after the files and subdirs of the cwd.
@@ -97,6 +99,7 @@ collectAndPush dataPath = do
                 whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId -> do
                     let dto = avatarMetadataToImageUploadDto avatr aId
                     lift $ st.api.submitImage dto
+                    lift $ st.progress.update (processedCount %~ fmap succ)
             Left img -> do
                 let Identity pName = img ^. (package . M.name)
                     Identity aName = img ^. (package . artistName)
@@ -104,6 +107,7 @@ collectAndPush dataPath = do
                     whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId -> do
                         let dto = imageMetadataToImageUploadDto img pId
                         lift $ st.api.submitImage dto
+                        lift $ st.progress.update (processedCount %~ fmap succ)
   where
     logParseSuccess logger fileName = logger.logMessage LogTrace "Extracted metadata successfully" ["file" .= fileName]
     logParseFail logger fileName = logger.logMessage LogTrace "Failed to extract metadata" ["file" .= fileName]
@@ -150,6 +154,6 @@ dirContent dataPath = do
                 \entry ->
                     let fullPath = dataPath </> entry
                      in fs.getFileType fullPath <&> \case
-                            Just File -> Just $ Left fullPath
-                            Just Dir -> Just $ Right fullPath
+                            Just FS.File -> Just $ Left fullPath
+                            Just FS.Dir -> Just $ Right fullPath
                             _ -> Nothing
