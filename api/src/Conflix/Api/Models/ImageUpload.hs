@@ -31,7 +31,7 @@ data ImageUpload = ImageUpload
 
 data ImageUploadTarget = Artist | Extra | Package | Movie | Chapter deriving (Eq, Show)
 
-deriveFromHttpApiDataAndParamSchemaForEnum ''ImageUploadTarget ["artist", "extra", "package", "movie"]
+deriveFromHttpApiDataAndParamSchemaForEnum ''ImageUploadTarget ["artist", "extra", "package", "movie", "chapter"]
 
 maxImageSize :: Int64
 maxImageSize = 10 * 1000000
