@@ -7,20 +7,34 @@ import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Conflix.Scanner.Tasks.Type
 import Control.Monad
+import Data.List (isSuffixOf)
 import qualified Data.Text as T
 import Lens.Micro
 
-cleanTask :: (Monad m) => Api m -> FileSystem m -> Logger m -> Task m
-cleanTask api fs logger = mkTask "Clean" $ \updateProgress -> do
+cleanTask ::
+    (Monad m) =>
+    FilePath ->
+    -- | The root video dir
+    Api m ->
+    FileSystem m ->
+    Logger m ->
+    Task m
+cleanTask rootDir api fs logger = mkTask "Clean" $ \updateProgress -> do
     updateProgress (processedCount ?~ 0)
-    foreachRegisteredFile api $ \file -> do
-        fileDoesExist <- fs.fileExists (T.unpack file.path)
-        unless fileDoesExist $ do
-            api.deleteFile file.uuid
-            logDeletion file.path
-            updateProgress (processedCount %~ fmap succ)
+    foreachRegisteredFile api $ \file ->
+        if not (fileIsInRoot file.path)
+            then logFileOutsideRootWarning file.path
+            else do
+                fileDoesExist <- fs.fileExists (T.unpack file.path)
+                unless fileDoesExist $ do
+                    api.deleteFile file.uuid
+                    logDeletion file.path
+                    updateProgress (processedCount %~ fmap succ)
   where
+    rootDirWithSlash = T.pack $ if "/" `isSuffixOf` rootDir then rootDir else rootDir ++ "/"
     logDeletion fp = logger.logMessage LogInfo "Deleting file from api" ["file" .= fp]
+    fileIsInRoot fp = rootDirWithSlash `T.isPrefixOf` fp
+    logFileOutsideRootWarning fp = logger.logMessage LogAttention "Ignoring file outside root dir" ["file" .= fp]
 
 foreachRegisteredFile :: (Monad m) => Api m -> (File -> m ()) -> m ()
 foreachRegisteredFile api action = go 0
