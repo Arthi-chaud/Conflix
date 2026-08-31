@@ -92,6 +92,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doClean
         let ioLogger = loggerIO st.logger
         doTask $
             cleanTask
+                st.videoDir
                 (apiIO ioLogger st.apiUrl)
                 fileSystemIO
                 ioLogger
