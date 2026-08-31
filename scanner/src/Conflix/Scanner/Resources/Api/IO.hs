@@ -10,6 +10,7 @@ import Data.Aeson.Types as Aeson
 import Data.Maybe (fromMaybe)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
+import Data.UUID (UUID)
 import qualified Data.UUID as UUID
 import Network.HTTP.Client
 import Network.HTTP.Client.MultipartFormData
@@ -30,6 +31,7 @@ apiIO logger apiUrl =
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
         , filterUnknownPaths = filterUnknownPaths_ apiUrl logger
         , submitVideoFileStats = submitVideoFileStats_ apiUrl logger
+        , submitChapter = submitChapter_ apiUrl logger
         }
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
@@ -56,6 +58,12 @@ getPackageIdByName_ apiUrl logger artistId packageName = do
             _ -> Nothing <$ logSearchError
   where
     logSearchError = logger.logMessage LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
+
+submitChapter_ :: ApiUrl -> Logger IO -> ChapterDto -> IO (Maybe UUID)
+submitChapter_ apiUrl logger dto = do
+    initReq <- parseRequest (apiUrl <> "/chapters")
+    let req = setRequestBodyJSON dto initReq{method = "POST"}
+    withJSONRequest @ReturnedResource logger req (\c -> pure $ Just c.uuid)
 
 submitMetadata_ :: forall b. (FromJSON b) => ApiUrl -> Logger IO -> MetadataDto -> IO (Maybe b)
 submitMetadata_ apiUrl logger dto = do
@@ -84,6 +92,7 @@ submitImage_ apiUrl logger ImageUploadDto{..} = do
                         Package -> "package"
                         Movie -> "movie"
                         Extra -> "extra"
+                        Chapter -> "chapter"
                   )
               , ("resource_id", UUID.toText targetId)
               ,

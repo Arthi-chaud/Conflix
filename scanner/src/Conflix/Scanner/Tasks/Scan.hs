@@ -98,7 +98,7 @@ collectAndPush dataPath = do
                     let dto = avatarMetadataToImageUploadDto avatr aId
                     lift $ st.api.submitImage dto
             Left img -> do
-                let Identity pName = img ^. (package . name)
+                let Identity pName = img ^. (package . M.name)
                     Identity aName = img ^. (package . artistName)
                 whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
                     whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId -> do
@@ -110,8 +110,8 @@ collectAndPush dataPath = do
     logScanSuccess logger videoMetadata =
         logger.logMessage LogInfo "File scanned successfully" $
             either
-                (\m -> ["movie" .= runIdentity (m ^. name)])
-                (\e -> ["extra" .= runIdentity (e ^. name)])
+                (\m -> ["movie" .= runIdentity (m ^. M.name)])
+                (\e -> ["extra" .= runIdentity (e ^. M.name)])
                 videoMetadata
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
