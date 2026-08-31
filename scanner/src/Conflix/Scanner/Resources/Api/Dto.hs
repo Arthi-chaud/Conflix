@@ -8,6 +8,7 @@ module Conflix.Scanner.Resources.Api.Dto (
     avatarMetadataToImageUploadDto,
     imageMetadataToImageUploadDto,
     ImageUploadDto (..),
+    ImageUploadTarget (..),
 
     -- * Video stats
     VideoFileStatsDto (..),
@@ -15,13 +16,12 @@ module Conflix.Scanner.Resources.Api.Dto (
 ) where
 
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
-import Conflix.Scanner.Metadata.Type
+import Conflix.Scanner.Metadata.Type as M
 import Control.Monad.Identity
 import Data.Aeson
-import qualified Data.Map as Map
+import Data.ByteString (ByteString)
 import qualified Data.Text as T
 import Data.UUID
-import qualified Data.UUID as UUID
 import GHC.Generics
 import Lens.Micro
 
@@ -30,7 +30,7 @@ newtype MetadataDto = MetadataDto {toValue :: Value}
 toRegistrationDto :: Metadata -> Maybe MetadataDto
 toRegistrationDto metadata = do
     video <- case metadata of
-        Extra extra ->
+        M.Extra extra ->
             Just $
                 object
                     [ "name" .= extra._name
@@ -46,7 +46,7 @@ toRegistrationDto metadata = do
                         Performance -> "performance"
                         OtherExtra -> "other"
                     ]
-        Movie movie ->
+        M.Movie movie ->
             Just $
                 object
                     [ "name" .= movie._name
@@ -92,38 +92,29 @@ instance FromJSON RegistrationResponse where
         return RegistrationResponse{..}
 
 data ImageUploadDto = ImageUploadDto
-    { form :: Map.Map T.Text T.Text
-    , sourceFilePath :: T.Text
+    { targetType :: ImageUploadTarget
+    , targetId :: UUID
+    , imageType :: ImageType
+    , sourceFile :: Either T.Text ByteString
     }
+
+data ImageUploadTarget = Artist | Package | Movie | Extra
 
 avatarMetadataToImageUploadDto :: AvatarMetadata -> UUID -> ImageUploadDto
 avatarMetadataToImageUploadDto metadata artistId = ImageUploadDto{..}
   where
-    Identity sourceFilePath = metadata._filePath
-    form =
-        Map.fromList
-            [ ("resource_type", "artist")
-            , ("resource_id", UUID.toText artistId)
-            , ("image_type", "avatar")
-            , ("image_path", sourceFilePath)
-            ]
+    Identity sourceFile = Left <$> metadata._filePath
+    targetType = Artist
+    targetId = artistId
+    imageType = ArtistAvatar
 
 imageMetadataToImageUploadDto :: ImageMetadata -> UUID -> ImageUploadDto
 imageMetadataToImageUploadDto metadata packageId = ImageUploadDto{..}
   where
-    Identity sourceFilePath = metadata._filePath
-    form =
-        Map.fromList
-            [ ("resource_type", "package")
-            , ("resource_id", UUID.toText packageId)
-            ,
-                ( "image_type"
-                , case metadata._type_ of
-                    Banner -> "banner"
-                    Poster -> "poster"
-                )
-            , ("image_path", sourceFilePath)
-            ]
+    Identity sourceFile = Left <$> metadata._filePath
+    targetType = Package
+    targetId = packageId
+    imageType = metadata._type_
 
 data VideoFileStatsDto = VideoFileStatsDto
     { duration :: Int

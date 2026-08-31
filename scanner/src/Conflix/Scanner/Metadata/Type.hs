@@ -169,7 +169,7 @@ data ImageMetadataF f = ImageMetadataF
     , _type_ :: ImageType
     }
 
-data ImageType = Banner | Poster
+data ImageType = Banner | Poster | Thumbnail | ArtistAvatar
 
 type PartialImageMetadata = ImageMetadataF Maybe
 type ImageMetadata = ImageMetadataF Identity

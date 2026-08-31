@@ -1,6 +1,6 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
-import Conflix.Scanner.Metadata
+import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.Internal (Path)
@@ -80,7 +80,7 @@ collectAndPush dataPath = do
 
         let (images, videos) = toEitherMetadata fileMetadatas
         forM_ videos $ \videoMetadata -> do
-            let metadata = either Movie Extra videoMetadata
+            let metadata = either M.Movie M.Extra videoMetadata
             whenJust (toRegistrationDto metadata) $ \dto -> do
                 whenJustM (lift $ st.api.submitMetadata dto) $ \response -> do
                     lift $ logScanSuccess st.logger videoMetadata

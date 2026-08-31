@@ -71,6 +71,7 @@ library:
     - haskell-ffprobe
     - http-conduit
     - http-client
+    - process
     - swagger2
     - uuid
 

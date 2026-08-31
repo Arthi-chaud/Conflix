@@ -101,6 +101,7 @@ library
     , microlens-th
     , mtl
     , pcre-heavy
+    , process
     , servant
     , servant-server
     , servant-swagger
