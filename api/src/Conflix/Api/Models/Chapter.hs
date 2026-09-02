@@ -12,10 +12,10 @@ import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist (Artist)
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Movie
-import Data.Aeson (ToJSON, toJSON)
 import Data.Int
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
@@ -36,16 +36,16 @@ data Chapter = Chapter
 $(deriveRecordSerialiser ''Chapter "chapter")
 
 data ChapterInclude = ChapterThumbnail | ChapterMovie | ChapterArtist deriving (Eq, Ord, Bounded, Enum)
-instance ToJSON ChapterInclude where
-    toJSON = \case
+instance StrEnum ChapterInclude where
+    toString = \case
         ChapterThumbnail -> "thumbnail"
         ChapterMovie -> "movie"
         ChapterArtist -> "artist"
 $(deriveEnumParser ''ChapterInclude)
 
 data ChapterSortingKey = ChapterName | ChapterStartTime deriving (Eq, Show, Bounded, Enum)
-instance ToJSON ChapterSortingKey where
-    toJSON = \case
+instance StrEnum ChapterSortingKey where
+    toString = \case
         ChapterName -> "name"
         ChapterStartTime -> "start_time"
 $(deriveEnumParser ''ChapterSortingKey)

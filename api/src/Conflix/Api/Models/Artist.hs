@@ -1,13 +1,14 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE UndecidableInstances #-}
 
 module Conflix.Api.Models.Artist (Artist (..), ArtistFilter (..), ArtistSortingKey (..), ArtistInclude (..)) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable (Includeable (NotIncluded))
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Aeson
 import Data.Swagger
 import qualified Data.Text as T
 import Data.Time
@@ -23,17 +24,19 @@ data Artist = Artist
     deriving (Show, Generic)
 $(deriveRecordSerialiser ''Artist "artist")
 
-newtype ArtistFilter = Filter {name :: Maybe T.Text} deriving (Eq, Show, Generic, ToSchema)
+newtype ArtistFilter = Filter {name :: Maybe T.Text}
+    deriving stock (Eq, Show, Generic)
+    deriving (ToSchema)
 
 data ArtistInclude = ArtistImage deriving (Eq, Ord, Bounded, Enum)
-instance ToJSON ArtistInclude where
-    toJSON = \case
+instance StrEnum ArtistInclude where
+    toString = \case
         ArtistImage -> "image"
 $(deriveEnumParser ''ArtistInclude)
 
 data ArtistSortingKey = ArtistName | ArtistAddDate deriving (Eq, Show, Bounded, Enum)
-instance ToJSON ArtistSortingKey where
-    toJSON = \case
+instance StrEnum ArtistSortingKey where
+    toString = \case
         ArtistName -> "name"
         ArtistAddDate -> "add_date"
 $(deriveEnumParser ''ArtistSortingKey)

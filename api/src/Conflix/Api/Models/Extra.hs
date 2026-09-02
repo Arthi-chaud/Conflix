@@ -14,10 +14,10 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable (Includeable)
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package (Package)
-import Data.Aeson (ToJSON, toJSON)
 import Data.Int
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
@@ -39,8 +39,8 @@ data Extra = Extra
     }
     deriving (Generic)
 
-instance ToJSON ExtraType where
-    toJSON = \case
+instance StrEnum ExtraType where
+    toString = \case
         Trailer -> "trailer"
         Interview -> "interview"
         BehindTheScenes -> "behind_the_scenes"
@@ -50,13 +50,13 @@ instance ToJSON ExtraType where
         Performance -> "performance"
         OtherExtra -> "other"
 
-$(deriveEnumSchema ''ExtraType)
+$(deriveEnumSerialiser ''ExtraType)
 $(deriveEnumParser ''ExtraType)
 $(deriveRecordSerialiser ''Extra "extra")
 
 data ExtraInclude = ExtraThumbnail | ExtraPackage | ExtraArtist | ExtraFile deriving stock (Eq, Ord, Bounded, Enum)
-instance ToJSON ExtraInclude where
-    toJSON = \case
+instance StrEnum ExtraInclude where
+    toString = \case
         ExtraThumbnail -> "thumbnail"
         ExtraPackage -> "package"
         ExtraArtist -> "artist"
@@ -64,8 +64,8 @@ instance ToJSON ExtraInclude where
 $(deriveEnumParser ''ExtraInclude)
 
 data ExtraSortingKey = ExtraName | ExtraAddDate | ExtraIndex deriving stock (Eq, Show, Bounded, Enum)
-instance ToJSON ExtraSortingKey where
-    toJSON = \case
+instance StrEnum ExtraSortingKey where
+    toString = \case
         ExtraName -> "name"
         ExtraAddDate -> "add_date"
         ExtraIndex -> "index"

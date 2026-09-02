@@ -6,9 +6,9 @@ import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist
 import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Aeson
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
 import Data.Time
@@ -29,16 +29,16 @@ data Package = Package
 $(deriveRecordSerialiser ''Package "package")
 
 data PackageInclude = PackageArtist | PackagePoster | PackageBanner deriving (Eq, Ord, Bounded, Enum)
-instance ToJSON PackageInclude where
-    toJSON = \case
+instance StrEnum PackageInclude where
+    toString = \case
         PackageArtist -> "artist"
         PackagePoster -> "poster"
         PackageBanner -> "banner"
 $(deriveEnumParser ''PackageInclude)
 
 data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show, Bounded, Enum)
-instance ToJSON PackageSortingKey where
-    toJSON = \case
+instance StrEnum PackageSortingKey where
+    toString = \case
         PackageName -> "name"
         PackageReleaseDate -> "release_date"
         PackageAddDate -> "add_date"

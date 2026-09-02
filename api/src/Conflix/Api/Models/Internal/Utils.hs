@@ -3,7 +3,7 @@ module Conflix.Api.Models.Internal.Utils (
     dropPrefix,
 
     -- * Enums
-    deriveEnumSchema,
+    deriveEnumSerialiser,
     deriveEnumParser,
 
     -- * Records
@@ -12,13 +12,14 @@ module Conflix.Api.Models.Internal.Utils (
 ) where
 
 import Conflix.Api.Models.Includeable
+import qualified Conflix.Api.Models.Internal.Enum as Enum
 import Control.Monad
 import Data.Aeson
 import Data.Aeson.Key
 import Data.Aeson.TH as Aeson
 import Data.Function
 import Data.Functor
-import Data.List (isPrefixOf, singleton)
+import Data.List (isPrefixOf)
 import qualified Data.Swagger as Swagger
 import qualified Data.Swagger.Schema as Schema
 import qualified Data.Text as T
@@ -131,11 +132,12 @@ deriveRecordParser tyName fieldPrefix = do
             ]
     return $ schemaInstance : fromJson
 
--- | Derives an instance for 'ToSchema', using the 'Bounded' and 'Enum' instances of the enum data type
-deriveEnumSchema :: Name -> DecsQ
-deriveEnumSchema tyName =
-    singleton
-        <$> instanceD
+-- | Derives an instance for 'ToJSON' and 'ToSchema', using the 'StrEnum', 'Bounded' and 'Enum' instances of the enum data type
+deriveEnumSerialiser :: Name -> DecsQ
+deriveEnumSerialiser tyName = do
+    toJson <- [d|instance ToJSON $(conT tyName) where toJSON = String . Enum.toString|]
+    toSchema <-
+        instanceD
             (pure [])
             [t|Schema.ToSchema $(conT tyName)|]
             [ funD
@@ -148,12 +150,13 @@ deriveEnumSchema tyName =
                                 Swagger.NamedSchema (Just $(litE $ StringL $ nameBase tyName)) $
                                     mempty
                                         & Swagger.type_ ?~ Swagger.SwaggerString
-                                        & Swagger.enum_ ?~ map toJSON ([minBound .. maxBound] :: [$(conT tyName)])
+                                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
                             |]
                     )
                     []
                 ]
             ]
+    return $ toSchema : toJson
 
 -- | Derive an instance of 'ParamSchema', 'FromHttpApiData' and 'FromJSON' for enum
 deriveEnumParser :: Name -> DecsQ
@@ -164,7 +167,7 @@ deriveEnumParser tyName = do
                 toParamSchema _ =
                     mempty
                         & Swagger.type_ ?~ Swagger.SwaggerString
-                        & Swagger.enum_ ?~ map toJSON ([minBound .. maxBound] :: [$(conT tyName)])
+                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
             |]
     fromJson <-
         instanceD
@@ -201,11 +204,8 @@ deriveEnumParser tyName = do
     parser argName errWrapper =
         [|
             let
-                valToStr = \case
-                    String txt -> txt
-                    _ -> error "Expected serialised enum value to be a string"
                 enumVals = ([minBound .. maxBound] :: [$(conT tyName)])
-                enumMap = map (valToStr . toJSON) enumVals `zip` enumVals
+                enumMap = map Enum.toString enumVals `zip` enumVals
              in
                 maybe
                     ($errWrapper ("Invalid value for " <> $(litE $ stringL $ nameBase tyName) <> ":" <> $(varE argName)))

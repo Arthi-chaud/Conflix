@@ -3,8 +3,8 @@
 
 module Conflix.Api.Models.Sort (Sort (..), SortOrder (..), toOrder, SortKey (..)) where
 
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.Utils
-import Data.Aeson
 import Data.Kind (Type)
 import GHC.Generics
 import qualified Rel8 as R
@@ -16,13 +16,13 @@ toOrder = \case
     Asc -> R.asc
     Desc -> R.desc
 
-instance ToJSON SortOrder where
-    toJSON = \case
+instance StrEnum SortOrder where
+    toString = \case
         Asc -> "asc"
         Desc -> "desc"
 
 deriveEnumParser ''SortOrder
-deriveEnumSchema ''SortOrder
+deriveEnumSerialiser ''SortOrder
 
 data Sort k = Sort {sortBy :: k, order :: SortOrder} deriving (Eq, Show)
 

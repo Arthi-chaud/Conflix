@@ -17,6 +17,7 @@ module Conflix.Api.Models.Image (
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Db.Models.Image (ImageType (..))
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson (ToJSON (toJSON))
@@ -77,13 +78,13 @@ data Image = Image
     }
     deriving (Show, Generic)
 
-instance ToJSON ImageType where
-    toJSON = \case
+instance StrEnum ImageType where
+    toString = \case
         Poster -> "poster"
         Banner -> "banner"
         Thumbnail -> "thumbnail"
         Avatar -> "avatar"
-$(deriveEnumSchema ''ImageType)
+$(deriveEnumSerialiser ''ImageType)
 $(deriveEnumParser ''ImageType)
 $(deriveRecordSerialiser ''Image "image")
 

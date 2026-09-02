@@ -57,6 +57,7 @@ library
       Conflix.Api.Models.Image
       Conflix.Api.Models.ImageUpload
       Conflix.Api.Models.Includeable
+      Conflix.Api.Models.Internal.Enum
       Conflix.Api.Models.Internal.FromDbToModel
       Conflix.Api.Models.Internal.Utils
       Conflix.Api.Models.Movie

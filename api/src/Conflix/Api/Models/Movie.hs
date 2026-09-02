@@ -14,10 +14,10 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable
+import Conflix.Api.Models.Internal.Enum (StrEnum (toString))
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package
-import Data.Aeson (ToJSON (..))
 import Data.Swagger (ToSchema (..))
 import Data.Swagger.Schema ()
 import qualified Data.Text as T
@@ -38,20 +38,20 @@ data Movie = Movie
     }
     deriving (Generic)
 
-instance ToJSON MovieType where
-    toJSON = \case
+instance StrEnum MovieType where
+    toString = \case
         Concert -> "concert"
         Documentary -> "documentary"
         RealMovie -> "movie"
         OtherMovieType -> "other"
 
-$(deriveEnumSchema ''MovieType)
+$(deriveEnumSerialiser ''MovieType)
 $(deriveEnumParser ''MovieType)
 $(deriveRecordSerialiser ''Movie "movie")
 
 data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord, Bounded, Enum)
-instance ToJSON MovieInclude where
-    toJSON = \case
+instance StrEnum MovieInclude where
+    toString = \case
         MovieThumbnail -> "thumbnail"
         MoviePackage -> "package"
         MovieArtist -> "artist"
@@ -59,8 +59,8 @@ instance ToJSON MovieInclude where
 $(deriveEnumParser ''MovieInclude)
 
 data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show, Bounded, Enum)
-instance ToJSON MovieSortingKey where
-    toJSON = \case
+instance StrEnum MovieSortingKey where
+    toString = \case
         MovieName -> "name"
         MovieAddDate -> "add_date"
 $(deriveEnumParser ''MovieSortingKey)
