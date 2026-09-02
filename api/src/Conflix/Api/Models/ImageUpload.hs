@@ -5,7 +5,8 @@ module Conflix.Api.Models.ImageUpload (ImageUpload (..), ImageUploadTarget (..))
 
 import Conflix.Api.Db.Models (ImageType (..))
 import Conflix.Api.Models.Image ()
-import Conflix.Api.Models.Internal.Utils (deriveFromHttpApiDataAndParamSchemaForEnum)
+import Conflix.Api.Models.Internal.Utils
+import Data.Aeson
 import Data.Bifunctor
 import Data.ByteString.Lazy (ByteString)
 import qualified Data.ByteString.Lazy as BS
@@ -29,9 +30,11 @@ data ImageUpload = ImageUpload
     }
     deriving (Eq, Show)
 
-data ImageUploadTarget = Artist | Extra | Package | Movie | Chapter deriving (Eq, Show)
+data ImageUploadTarget = Artist | Extra | Package | Movie | Chapter deriving stock (Eq, Show, Bounded, Enum)
 
-deriveFromHttpApiDataAndParamSchemaForEnum ''ImageUploadTarget ["artist", "extra", "package", "movie", "chapter"]
+instance ToJSON ImageUploadTarget where
+    toJSON = String . T.pack . toSnakeCase . show
+deriveEnumParser ''ImageUploadTarget
 
 maxImageSize :: Int64
 maxImageSize = 10 * 1000000

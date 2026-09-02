@@ -17,6 +17,7 @@ import Conflix.Api.Models.Includeable (Includeable)
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package (Package)
+import Data.Aeson (ToJSON, toJSON)
 import Data.Int
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
@@ -38,26 +39,37 @@ data Extra = Extra
     }
     deriving (Generic)
 
-$(deriveToJSONAndSchemaForEnum ''ExtraType)
-$( deriveFromHttpApiDataAndParamSchemaForEnum
-    ''ExtraType
-    [ "trailer"
-    , "interview"
-    , "behind_the_scenes"
-    , "music_video"
-    , "alternate_view"
-    , "backdrops"
-    , "performance"
-    , "other"
-    ]
- )
-$(deriveToJSONAndSchemaForRecord ''Extra "extra")
+instance ToJSON ExtraType where
+    toJSON = \case
+        Trailer -> "trailer"
+        Interview -> "interview"
+        BehindTheScenes -> "behind_the_scenes"
+        MusicVideo -> "music_video"
+        AlternateView -> "alternate_view"
+        Backdrops -> "backdrops"
+        Performance -> "performance"
+        OtherExtra -> "other"
 
-data ExtraInclude = ExtraThumbnail | ExtraPackage | ExtraArtist | ExtraFile deriving (Eq, Ord)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ExtraInclude ["thumbnail", "package", "artist", "file"])
+$(deriveEnumSchema ''ExtraType)
+$(deriveEnumParser ''ExtraType)
+$(deriveRecordSerialiser ''Extra "extra")
 
-data ExtraSortingKey = ExtraName | ExtraAddDate | ExtraIndex deriving (Eq, Show)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ExtraSortingKey ["name", "add_date", "index"])
+data ExtraInclude = ExtraThumbnail | ExtraPackage | ExtraArtist | ExtraFile deriving stock (Eq, Ord, Bounded, Enum)
+instance ToJSON ExtraInclude where
+    toJSON = \case
+        ExtraThumbnail -> "thumbnail"
+        ExtraPackage -> "package"
+        ExtraArtist -> "artist"
+        ExtraFile -> "file"
+$(deriveEnumParser ''ExtraInclude)
+
+data ExtraSortingKey = ExtraName | ExtraAddDate | ExtraIndex deriving stock (Eq, Show, Bounded, Enum)
+instance ToJSON ExtraSortingKey where
+    toJSON = \case
+        ExtraName -> "name"
+        ExtraAddDate -> "add_date"
+        ExtraIndex -> "index"
+$(deriveEnumParser ''ExtraSortingKey)
 
 data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType} deriving (Eq, Show, Generic, ToSchema)
 

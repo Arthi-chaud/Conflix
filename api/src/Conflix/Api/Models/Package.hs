@@ -8,6 +8,7 @@ import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
+import Data.Aeson
 import Data.Swagger (ToSchema)
 import qualified Data.Text as T
 import Data.Time
@@ -25,13 +26,23 @@ data Package = Package
     }
     deriving stock (Generic)
 
-$(deriveToJSONAndSchemaForRecord ''Package "package")
+$(deriveRecordSerialiser ''Package "package")
 
-data PackageInclude = PackageArtist | PackagePoster | PackageBanner deriving (Eq, Ord)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageInclude ["artist", "poster", "banner"])
+data PackageInclude = PackageArtist | PackagePoster | PackageBanner deriving (Eq, Ord, Bounded, Enum)
+instance ToJSON PackageInclude where
+    toJSON = \case
+        PackageArtist -> "artist"
+        PackagePoster -> "poster"
+        PackageBanner -> "banner"
+$(deriveEnumParser ''PackageInclude)
 
-data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''PackageSortingKey ["name", "release_date", "add_date"])
+data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show, Bounded, Enum)
+instance ToJSON PackageSortingKey where
+    toJSON = \case
+        PackageName -> "name"
+        PackageReleaseDate -> "release_date"
+        PackageAddDate -> "add_date"
+$(deriveEnumParser ''PackageSortingKey)
 
 data PackageFilter = Filter {artist :: Maybe UUID, name :: Maybe T.Text} deriving (Eq, Show, Generic, ToSchema)
 

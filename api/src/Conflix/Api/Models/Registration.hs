@@ -83,12 +83,12 @@ data MovieDTO = MovieDTO
     }
     deriving stock (Generic)
 
-deriveFromJSONAndSchemaForRecord ''FileDTO ""
-deriveFromJSONAndSchemaForRecord ''ExtraDTO ""
-deriveFromJSONAndSchemaForRecord ''MovieDTO ""
-deriveFromJSONAndSchemaForRecord ''PackageDTO ""
+deriveRecordParser ''FileDTO ""
+deriveRecordParser ''ExtraDTO ""
+deriveRecordParser ''MovieDTO ""
+deriveRecordParser ''PackageDTO ""
 deriving instance ToSchema VideoDTO
-deriveFromJSONAndSchemaForRecord ''RegistrationDTO ""
+deriveRecordParser ''RegistrationDTO ""
 
 instance FromJSON VideoDTO where
     parseJSON o = (Movie <$> parseJSON o) <|> (Extra <$> parseJSON o)
@@ -108,5 +108,5 @@ data RegistrationResponse = RegistrationResponse
     }
     deriving stock (Generic)
 
-deriveToJSONAndSchemaForRecord ''RegisteredItem ""
-deriveToJSONAndSchemaForRecord ''RegistrationResponse ""
+deriveRecordSerialiser ''RegisteredItem ""
+deriveRecordSerialiser ''RegistrationResponse ""

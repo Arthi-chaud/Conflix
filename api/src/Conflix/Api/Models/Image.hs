@@ -77,9 +77,15 @@ data Image = Image
     }
     deriving (Show, Generic)
 
-$(deriveToJSONAndSchemaForEnum ''ImageType)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ImageType ["poster", "banner", "avatar", "thumbnail"])
-$(deriveToJSONAndSchemaForRecord ''Image "image")
+instance ToJSON ImageType where
+    toJSON = \case
+        Poster -> "poster"
+        Banner -> "banner"
+        Thumbnail -> "thumbnail"
+        Avatar -> "avatar"
+$(deriveEnumSchema ''ImageType)
+$(deriveEnumParser ''ImageType)
+$(deriveRecordSerialiser ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
     toModel image@Db.Image{uuid = uuid, aspectRatio = aspectRatio} = Image{..}

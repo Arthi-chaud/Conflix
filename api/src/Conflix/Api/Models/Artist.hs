@@ -7,6 +7,7 @@ import Conflix.Api.Models.Image
 import Conflix.Api.Models.Includeable (Includeable (NotIncluded))
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
+import Data.Aeson
 import Data.Swagger
 import qualified Data.Text as T
 import Data.Time
@@ -20,15 +21,22 @@ data Artist = Artist
     , image :: Includeable (Maybe Image)
     }
     deriving (Show, Generic)
-$(deriveToJSONAndSchemaForRecord ''Artist "artist")
+$(deriveRecordSerialiser ''Artist "artist")
 
 newtype ArtistFilter = Filter {name :: Maybe T.Text} deriving (Eq, Show, Generic, ToSchema)
 
-data ArtistInclude = ArtistImage deriving (Eq, Ord)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistInclude ["image"])
+data ArtistInclude = ArtistImage deriving (Eq, Ord, Bounded, Enum)
+instance ToJSON ArtistInclude where
+    toJSON = \case
+        ArtistImage -> "image"
+$(deriveEnumParser ''ArtistInclude)
 
-data ArtistSortingKey = ArtistName | ArtistAddDate deriving (Eq, Show)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ArtistSortingKey ["name", "add_date"])
+data ArtistSortingKey = ArtistName | ArtistAddDate deriving (Eq, Show, Bounded, Enum)
+instance ToJSON ArtistSortingKey where
+    toJSON = \case
+        ArtistName -> "name"
+        ArtistAddDate -> "add_date"
+$(deriveEnumParser ''ArtistSortingKey)
 
 instance FromDbToModel (Db.Artist Db.Result, Includeable (Maybe Image)) Artist where
     toModel (Db.Artist{name = n, ..}, image) = Artist{name = n, ..}

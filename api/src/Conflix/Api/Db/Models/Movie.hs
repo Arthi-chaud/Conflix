@@ -10,7 +10,8 @@ import Data.UUID
 import GHC.Generics
 import Rel8
 
-data MovieType = Concert | Documentary | RealMovie | OtherMovieType deriving (Eq, Show, Generic)
+data MovieType = Concert | Documentary | RealMovie | OtherMovieType
+    deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
 
 makeDBEnum ''MovieType "movie_type" ["concert", "documentary", "movie", "other"]
 
