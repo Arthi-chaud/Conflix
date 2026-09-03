@@ -14,10 +14,12 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable
+import Conflix.Api.Models.Internal.Enum (StrEnum (toString))
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package
-import Data.Swagger (ToSchema)
+import Data.Swagger (ToSchema (..))
+import Data.Swagger.Schema ()
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -36,15 +38,32 @@ data Movie = Movie
     }
     deriving (Generic)
 
-$(deriveToJSONAndSchemaForEnum ''MovieType)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieType ["concert", "documentary", "movie", "other"])
-$(deriveToJSONAndSchemaForRecord ''Movie "movie")
+instance StrEnum MovieType where
+    toString = \case
+        Concert -> "concert"
+        Documentary -> "documentary"
+        RealMovie -> "movie"
+        OtherMovieType -> "other"
 
-data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieInclude ["thumbnail", "package", "artist", "file"])
+$(deriveEnumSerialiser ''MovieType)
+$(deriveEnumParser ''MovieType)
+$(deriveRecordSerialiser ''Movie "movie")
 
-data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''MovieSortingKey ["name", "add_date"])
+data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord, Bounded, Enum)
+instance StrEnum MovieInclude where
+    toString = \case
+        MovieThumbnail -> "thumbnail"
+        MoviePackage -> "package"
+        MovieArtist -> "artist"
+        MovieFile -> "file"
+$(deriveEnumParser ''MovieInclude)
+
+data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show, Bounded, Enum)
+instance StrEnum MovieSortingKey where
+    toString = \case
+        MovieName -> "name"
+        MovieAddDate -> "add_date"
+$(deriveEnumParser ''MovieSortingKey)
 
 data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType} deriving (Eq, Show, Generic, ToSchema)
 

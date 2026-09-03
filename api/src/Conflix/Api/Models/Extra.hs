@@ -14,6 +14,7 @@ import Conflix.Api.Models.Artist
 import Conflix.Api.Models.File
 import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.Includeable (Includeable)
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package (Package)
@@ -38,26 +39,37 @@ data Extra = Extra
     }
     deriving (Generic)
 
-$(deriveToJSONAndSchemaForEnum ''ExtraType)
-$( deriveFromHttpApiDataAndParamSchemaForEnum
-    ''ExtraType
-    [ "trailer"
-    , "interview"
-    , "behind_the_scenes"
-    , "music_video"
-    , "alternate_view"
-    , "backdrops"
-    , "performance"
-    , "other"
-    ]
- )
-$(deriveToJSONAndSchemaForRecord ''Extra "extra")
+instance StrEnum ExtraType where
+    toString = \case
+        Trailer -> "trailer"
+        Interview -> "interview"
+        BehindTheScenes -> "behind_the_scenes"
+        MusicVideo -> "music_video"
+        AlternateView -> "alternate_view"
+        Backdrops -> "backdrops"
+        Performance -> "performance"
+        OtherExtra -> "other"
 
-data ExtraInclude = ExtraThumbnail | ExtraPackage | ExtraArtist | ExtraFile deriving (Eq, Ord)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ExtraInclude ["thumbnail", "package", "artist", "file"])
+$(deriveEnumSerialiser ''ExtraType)
+$(deriveEnumParser ''ExtraType)
+$(deriveRecordSerialiser ''Extra "extra")
 
-data ExtraSortingKey = ExtraName | ExtraAddDate | ExtraIndex deriving (Eq, Show)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ExtraSortingKey ["name", "add_date", "index"])
+data ExtraInclude = ExtraThumbnail | ExtraPackage | ExtraArtist | ExtraFile deriving stock (Eq, Ord, Bounded, Enum)
+instance StrEnum ExtraInclude where
+    toString = \case
+        ExtraThumbnail -> "thumbnail"
+        ExtraPackage -> "package"
+        ExtraArtist -> "artist"
+        ExtraFile -> "file"
+$(deriveEnumParser ''ExtraInclude)
+
+data ExtraSortingKey = ExtraName | ExtraAddDate | ExtraIndex deriving stock (Eq, Show, Bounded, Enum)
+instance StrEnum ExtraSortingKey where
+    toString = \case
+        ExtraName -> "name"
+        ExtraAddDate -> "add_date"
+        ExtraIndex -> "index"
+$(deriveEnumParser ''ExtraSortingKey)
 
 data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType} deriving (Eq, Show, Generic, ToSchema)
 

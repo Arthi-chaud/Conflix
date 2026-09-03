@@ -17,6 +17,7 @@ module Conflix.Api.Models.Image (
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Db.Models.Image (ImageType (..))
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson (ToJSON (toJSON))
@@ -77,9 +78,15 @@ data Image = Image
     }
     deriving (Show, Generic)
 
-$(deriveToJSONAndSchemaForEnum ''ImageType)
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''ImageType ["poster", "banner", "avatar", "thumbnail"])
-$(deriveToJSONAndSchemaForRecord ''Image "image")
+instance StrEnum ImageType where
+    toString = \case
+        Poster -> "poster"
+        Banner -> "banner"
+        Thumbnail -> "thumbnail"
+        Avatar -> "avatar"
+$(deriveEnumSerialiser ''ImageType)
+$(deriveEnumParser ''ImageType)
+$(deriveRecordSerialiser ''Image "image")
 
 instance FromDbToModel (Db.Image Db.Result) Image where
     toModel image@Db.Image{uuid = uuid, aspectRatio = aspectRatio} = Image{..}

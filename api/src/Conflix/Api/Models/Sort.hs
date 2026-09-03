@@ -3,21 +3,26 @@
 
 module Conflix.Api.Models.Sort (Sort (..), SortOrder (..), toOrder, SortKey (..)) where
 
+import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.Utils
 import Data.Kind (Type)
-import Data.Swagger
 import GHC.Generics
 import qualified Rel8 as R
 
-data SortOrder = Asc | Desc deriving (Eq, Show, Generic)
+data SortOrder = Asc | Desc deriving (Eq, Show, Bounded, Enum, Generic)
 
 toOrder :: (R.DBOrd a) => SortOrder -> R.Order (R.Expr a)
 toOrder = \case
     Asc -> R.asc
     Desc -> R.desc
 
-$(deriveFromHttpApiDataAndParamSchemaForEnum ''SortOrder ["asc", "desc"])
-instance ToSchema SortOrder
+instance StrEnum SortOrder where
+    toString = \case
+        Asc -> "asc"
+        Desc -> "desc"
+
+deriveEnumParser ''SortOrder
+deriveEnumSerialiser ''SortOrder
 
 data Sort k = Sort {sortBy :: k, order :: SortOrder} deriving (Eq, Show)
 

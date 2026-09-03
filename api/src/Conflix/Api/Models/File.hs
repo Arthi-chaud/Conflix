@@ -28,7 +28,7 @@ data File = File
     }
     deriving (Generic)
 
-$(deriveToJSONAndSchemaForRecord ''File "")
+$(deriveRecordSerialiser ''File "")
 
 data UpdateFile = UpdateFile
     { quality :: Maybe VideoQuality
@@ -37,7 +37,7 @@ data UpdateFile = UpdateFile
     deriving stock (Generic)
     deriving (FromJSON)
 
-$(deriveToJSONAndSchemaForRecord ''UpdateFile "")
+$(deriveRecordSerialiser ''UpdateFile "")
 
 newtype FileFilter = Filter {directory :: Maybe Text} deriving (Eq, Show, Generic)
 

@@ -1,14 +1,18 @@
 module Conflix.Api.Models.Internal.Utils (
     toSnakeCase,
     dropPrefix,
-    deriveToJSONAndSchemaForRecord,
-    deriveFromJSONAndSchemaForRecord,
-    deriveToJSONAndSchemaForEnum,
-    deriveFromHttpApiDataAndParamSchemaForEnum,
+
+    -- * Enums
+    deriveEnumSerialiser,
+    deriveEnumParser,
+
+    -- * Records
+    deriveRecordSerialiser,
+    deriveRecordParser,
 ) where
 
-import Conflix.Api.Internal.TH (getConNames)
 import Conflix.Api.Models.Includeable
+import qualified Conflix.Api.Models.Internal.Enum as Enum
 import Control.Monad
 import Data.Aeson
 import Data.Aeson.Key
@@ -16,11 +20,13 @@ import Data.Aeson.TH as Aeson
 import Data.Function
 import Data.Functor
 import Data.List (isPrefixOf)
-import Data.Swagger
+import qualified Data.Swagger as Swagger
 import qualified Data.Swagger.Schema as Schema
+import qualified Data.Text as T
 import Language.Haskell.TH
 import Language.Haskell.TH.Datatype
 import Lens.Micro
+import Servant (FromHttpApiData)
 import qualified Servant
 
 toSnakeCase :: String -> String
@@ -33,8 +39,11 @@ uuidToId s = s
 dropPrefix :: String -> String -> String
 dropPrefix pfix s = if pfix `isPrefixOf` s then drop (length pfix) s else s
 
-deriveToJSONAndSchemaForRecord :: Name -> String -> DecsQ
-deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
+-- | Derive an instance of 'ToJSON' and 'ToSchema' for record.
+--
+-- The string argument is the field prefix to remove when serialising
+deriveRecordSerialiser :: Name -> String -> DecsQ
+deriveRecordSerialiser tyName fieldPrefix = do
     DatatypeInfo
         { datatypeCons = [ConstructorInfo{constructorFields = fsTypes, constructorName = c, constructorVariant = RecordConstructor fsNames}]
         } <-
@@ -96,89 +105,11 @@ deriveToJSONAndSchemaForRecord tyName fieldPrefix = do
             ]
     return [schemaInstance, toJson]
 
-deriveToJSONAndSchemaForEnum :: Name -> DecsQ
-deriveToJSONAndSchemaForEnum tyName = do
-    toJson <- deriveToJSON defaultOptions{Aeson.constructorTagModifier = toSnakeCase} tyName
-    schemaInstance <-
-        instanceD
-            (pure [])
-            [t|Schema.ToSchema $(conT tyName)|]
-            [ funD
-                'Schema.declareNamedSchema
-                [ clause
-                    []
-                    ( normalB
-                        [|
-                            Schema.genericDeclareNamedSchema $
-                                Schema.defaultSchemaOptions{Schema.constructorTagModifier = toSnakeCase}
-                            |]
-                    )
-                    []
-                ]
-            ]
-    return $ schemaInstance : toJson
-
-deriveFromHttpApiDataAndParamSchemaForEnum :: Name -> [String] -> DecsQ
-deriveFromHttpApiDataAndParamSchemaForEnum tyName enumStr = do
-    pSchema <-
-        [d|
-            instance ToParamSchema $(conT tyName) where
-                toParamSchema _ =
-                    mempty
-                        & ( type_
-                                ?~ SwaggerString
-                          )
-                        & ( enum_
-                                ?~ $(listE $ litE . stringL <$> enumStr)
-                          )
-            |]
-    cons <- getConNames tyName
-    let parser n e =
-            caseE
-                (varE n)
-                ( ( (cons `zip` enumStr) <&> \(con, str) ->
-                        match
-                            (litP $ stringL str)
-                            (normalB [|pure $(conE con)|])
-                            []
-                  )
-                    ++ [match wildP (normalB [|$e "Unknown value"|]) []]
-                )
-
-    fromJson <-
-        instanceD
-            (pure [])
-            [t|FromJSON $(conT tyName)|]
-            [ funD
-                'parseJSON
-                [ clause
-                    []
-                    ( normalB $
-                        lamCaseE
-                            [ let varName = mkName "a" in match (conP 'String [varP varName]) (normalB $ parser varName [|fail|]) []
-                            , match wildP (normalB [|fail "Expected a string"|]) []
-                            ]
-                    )
-                    []
-                ]
-            ]
-    httpDataParser <-
-        instanceD
-            (pure [])
-            [t|Servant.FromHttpApiData $(conT tyName)|]
-            [ funD
-                'Servant.parseQueryParam
-                [ let argName = mkName "a"
-                   in clause
-                        [varP argName]
-                        (normalB $ parser argName [|Left|])
-                        []
-                ]
-            ]
-    return $ httpDataParser : fromJson : pSchema
-
-deriveFromJSONAndSchemaForRecord :: Name -> String -> DecsQ
-deriveFromJSONAndSchemaForRecord tyName fieldPrefix = do
+-- | Derive an instance of 'FromJSON' and 'ToSchema' for record.
+--
+-- The string argument is the field prefix in the ADT
+deriveRecordParser :: Name -> String -> DecsQ
+deriveRecordParser tyName fieldPrefix = do
     fromJson <- deriveFromJSON defaultOptions{Aeson.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix fieldPrefix} tyName
     schemaInstance <- do
         proxy <- newName "proxy"
@@ -200,3 +131,84 @@ deriveFromJSONAndSchemaForRecord tyName fieldPrefix = do
                 ]
             ]
     return $ schemaInstance : fromJson
+
+-- | Derives an instance for 'ToJSON' and 'ToSchema', using the 'StrEnum', 'Bounded' and 'Enum' instances of the enum data type
+deriveEnumSerialiser :: Name -> DecsQ
+deriveEnumSerialiser tyName = do
+    toJson <- [d|instance ToJSON $(conT tyName) where toJSON = String . Enum.toString|]
+    toSchema <-
+        instanceD
+            (pure [])
+            [t|Schema.ToSchema $(conT tyName)|]
+            [ funD
+                'Schema.declareNamedSchema
+                [ clause
+                    [wildP]
+                    ( normalB
+                        [|
+                            pure $
+                                Swagger.NamedSchema (Just $(litE $ StringL $ nameBase tyName)) $
+                                    mempty
+                                        & Swagger.type_ ?~ Swagger.SwaggerString
+                                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
+                            |]
+                    )
+                    []
+                ]
+            ]
+    return $ toSchema : toJson
+
+-- | Derive an instance of 'ParamSchema', 'FromHttpApiData' and 'FromJSON' for enum
+deriveEnumParser :: Name -> DecsQ
+deriveEnumParser tyName = do
+    paramSchema <-
+        [d|
+            instance Swagger.ToParamSchema $(conT tyName) where
+                toParamSchema _ =
+                    mempty
+                        & Swagger.type_ ?~ Swagger.SwaggerString
+                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
+            |]
+    fromJson <-
+        instanceD
+            (pure [])
+            [t|FromJSON $(conT tyName)|]
+            [ funD
+                'parseJSON
+                [ clause
+                    []
+                    ( normalB $
+                        lamCaseE
+                            [ let varName = mkName "a" in match (conP 'String [varP varName]) (normalB $ parser varName [|fail . T.unpack|]) []
+                            , match wildP (normalB [|fail $ "Expected a string when parsing " ++ $(litE $ stringL $ nameBase tyName) ++ " enum"|]) []
+                            ]
+                    )
+                    []
+                ]
+            ]
+    httpDataParser <-
+        instanceD
+            (pure [])
+            [t|Servant.FromHttpApiData $(conT tyName)|]
+            [ funD
+                'Servant.parseQueryParam
+                [ let argName = mkName "strEnum"
+                   in clause
+                        [varP argName]
+                        (normalB $ parser argName [|Left|])
+                        []
+                ]
+            ]
+    return $ httpDataParser : fromJson : paramSchema
+  where
+    parser argName errWrapper =
+        [|
+            let
+                enumVals = ([minBound .. maxBound] :: [$(conT tyName)])
+                enumMap = map Enum.toString enumVals `zip` enumVals
+             in
+                maybe
+                    ($errWrapper ("Invalid value for " <> $(litE $ stringL $ nameBase tyName) <> ":" <> $(varE argName)))
+                    pure
+                    (lookup $(varE argName) enumMap)
+            |]
