@@ -1,5 +1,6 @@
 module Main (main) where
 
+import Conflix.Common.Env
 import Conflix.Common.Logger
 import Conflix.Common.Port
 import Conflix.Common.Server
@@ -15,7 +16,6 @@ import Control.Monad.Reader
 import Network.Wai.Handler.Warp
 import Servant
 import Servant.Swagger.UI
-import System.Environment (getEnv)
 
 type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints
 
@@ -36,10 +36,8 @@ main :: IO ()
 main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
-    videoDir <- getEnv "LIBRARY_ROOT"
-    when (null videoDir) $ fail "Env var 'LIBRARY_ROOT' is empty"
-    apiUrl <- getEnv "API_URL"
-    when (null apiUrl) $ fail "Env var 'API_URL' is empty"
+    videoDir <- getEnvNotNull "LIBRARY_ROOT"
+    apiUrl <- getEnvNotNull "API_URL"
     withStdoutLogger "Scanner" logLevel $ \logMsg -> do
         withJobRunner logMsg $ \taskRunner -> do
             withJobRunner logMsg $ \thumbnailJobRunner -> do

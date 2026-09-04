@@ -22,6 +22,7 @@ source-repository head
 library
   exposed-modules:
       Conflix.Common.BuildInfo
+      Conflix.Common.Env
       Conflix.Common.Image
       Conflix.Common.Logger
       Conflix.Common.Port

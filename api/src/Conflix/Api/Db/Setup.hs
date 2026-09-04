@@ -7,6 +7,7 @@ module Conflix.Api.Db.Setup (
     applyMigrations,
 ) where
 
+import Conflix.Common.Env (getEnvNotNull)
 import Conflix.Common.Logger
 import Control.Exception
 import Control.Monad
@@ -17,7 +18,6 @@ import Hasql.Migration
 import Hasql.Pool (Pool, acquire, release, use)
 import Hasql.Pool.Config as Pool
 import Hasql.Transaction.Sessions
-import System.Environment (getEnv)
 
 createDbPool :: IO Pool
 createDbPool = acquire (Pool.settings [Pool.dynamicConnectionSettings readEnvDbSettings])
@@ -54,4 +54,4 @@ readEnvDbSettings = do
     db <- getEnvText "POSTGRES_DB"
     return $ DBConn.settings hostname 5432 user pw db
   where
-    getEnvText s = BS.pack <$> getEnv s
+    getEnvText s = BS.pack <$> getEnvNotNull s
