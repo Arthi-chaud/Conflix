@@ -9,16 +9,16 @@ module Conflix.Common.Image (
     ImageQuality (..),
 ) where
 
+import Conflix.Common.Env
 import Control.Exception.Base (SomeException, try)
 import Control.Monad
 import Data.List (isSuffixOf)
 import Data.UUID
 import GHC.Generics
 import System.Directory
-import System.Environment (getEnv)
 
 readEnvImgDir :: IO FilePath
-readEnvImgDir = getEnv "IMG_DIR"
+readEnvImgDir = getEnvNotNull "IMG_DIR"
 
 checkImgDir ::
     -- | The path to the image directory

@@ -67,6 +67,7 @@ readEnvMinLogLevel :: IO LogLevel
 readEnvMinLogLevel = do
     logLevelS <- getEnv "LOG_LEVEL"
     case logLevelS of
+        Just "" -> return Log.defaultLogLevel
         Just "0" -> return LogTrace
         Just "1" -> return LogInfo
         Just "2" -> return LogAttention
