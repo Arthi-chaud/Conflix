@@ -23,6 +23,6 @@ instance (MonadDb m) => MonadDb (ExceptT e m) where
 runStatement :: Pool -> Statement () a -> IO (Either UsageError a)
 runStatement dbPool stmt = use dbPool $ transaction Serializable Write $ statement () stmt
 
-newtype DbError = MkDbError String deriving (Show)
+newtype DbError = MkDbError String deriving stock (Show)
 
 instance Exception DbError

@@ -26,7 +26,7 @@ data File = File
     , duration :: Maybe Int64
     , registeredAt :: UTCTime
     }
-    deriving (Generic)
+    deriving stock (Generic)
 
 $(deriveRecordSerialiser ''File "")
 
@@ -35,11 +35,12 @@ data UpdateFile = UpdateFile
     , duration :: Maybe Int64
     }
     deriving stock (Generic)
-    deriving (FromJSON)
+
+instance FromJSON UpdateFile
 
 $(deriveRecordSerialiser ''UpdateFile "")
 
-newtype FileFilter = Filter {directory :: Maybe Text} deriving (Eq, Show, Generic)
+newtype FileFilter = Filter {directory :: Maybe Text} deriving stock (Eq, Show, Generic)
 
 instance ToSchema FileFilter where
     declareNamedSchema _ = do

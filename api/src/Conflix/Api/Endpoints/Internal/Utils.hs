@@ -1,6 +1,3 @@
-{-# LANGUAGE DeriveAnyClass #-}
-{-# LANGUAGE DerivingStrategies #-}
-
 module Conflix.Api.Endpoints.Internal.Utils (
     SortQueryParam,
     SortParam (..),
@@ -29,14 +26,20 @@ import Servant.QueryParam.TypeLevel
 data KeepPrefixExp :: Symbol -> Exp Symbol
 type instance Eval (KeepPrefixExp sym) = sym
 
-data SortParam k = SortParam {sort_by :: Maybe k, order :: Maybe SortOrder} deriving (Eq, Show, Generic, ToSchema)
+data SortParam k = SortParam {sort_by :: Maybe k, order :: Maybe SortOrder} deriving stock (Eq, Show, Generic)
+instance (ToSchema k) => ToSchema (SortParam k)
 
 toSort :: SortParam k -> k -> Sort k
 toSort (SortParam key o) k = Sort (fromMaybe k key) (fromMaybe Asc o)
 
 type SortQueryParam key = RecordParam KeepPrefixExp (SortParam key)
 
-data PaginationParam = PaginationParam {take :: Maybe Word, skip :: Maybe Word} deriving (Eq, Show, Generic, ToSchema)
+data PaginationParam = PaginationParam
+    { take :: Maybe Word
+    , skip :: Maybe Word
+    }
+    deriving stock (Eq, Show, Generic)
+instance ToSchema PaginationParam
 
 toPagination :: PaginationParam -> Pagination
 toPagination (PaginationParam mtake mskip) = Pagination (fromMaybe defaultPageSize mtake) (fromMaybe 0 mskip)

@@ -37,7 +37,7 @@ data Extra = Extra
     , artist :: Includeable Artist
     , file :: Includeable File
     }
-    deriving (Generic)
+    deriving stock (Generic)
 
 instance StrEnum ExtraType where
     toString = \case
@@ -71,7 +71,9 @@ instance StrEnum ExtraSortingKey where
         ExtraIndex -> "index"
 $(deriveEnumParser ''ExtraSortingKey)
 
-data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType} deriving (Eq, Show, Generic, ToSchema)
+data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType}
+    deriving stock (Eq, Show, Generic)
+instance ToSchema ExtraFilter
 
 instance FromDbToModel (Db.Extra Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Extra where
     toModel (extra, thumbnail, package, artist, file) = Extra{..}

@@ -9,7 +9,7 @@ import Data.Kind (Type)
 import GHC.Generics
 import qualified Rel8 as R
 
-data SortOrder = Asc | Desc deriving (Eq, Show, Bounded, Enum, Generic)
+data SortOrder = Asc | Desc deriving stock (Eq, Show, Bounded, Enum, Generic)
 
 toOrder :: (R.DBOrd a) => SortOrder -> R.Order (R.Expr a)
 toOrder = \case
@@ -24,7 +24,7 @@ instance StrEnum SortOrder where
 deriveEnumParser ''SortOrder
 deriveEnumSerialiser ''SortOrder
 
-data Sort k = Sort {sortBy :: k, order :: SortOrder} deriving (Eq, Show)
+data Sort k = Sort {sortBy :: k, order :: SortOrder} deriving stock (Eq, Show)
 
 class SortKey a where
     type Table a :: (Type -> Type) -> Type

@@ -36,7 +36,7 @@ data Movie = Movie
     , artist :: Includeable Artist
     , file :: Includeable File
     }
-    deriving (Generic)
+    deriving stock (Generic)
 
 instance StrEnum MovieType where
     toString = \case
@@ -49,7 +49,7 @@ $(deriveEnumSerialiser ''MovieType)
 $(deriveEnumParser ''MovieType)
 $(deriveRecordSerialiser ''Movie "movie")
 
-data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving (Eq, Ord, Bounded, Enum)
+data MovieInclude = MovieThumbnail | MoviePackage | MovieArtist | MovieFile deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum MovieInclude where
     toString = \case
         MovieThumbnail -> "thumbnail"
@@ -58,14 +58,16 @@ instance StrEnum MovieInclude where
         MovieFile -> "file"
 $(deriveEnumParser ''MovieInclude)
 
-data MovieSortingKey = MovieName | MovieAddDate deriving (Eq, Show, Bounded, Enum)
+data MovieSortingKey = MovieName | MovieAddDate deriving stock (Eq, Show, Bounded, Enum)
 instance StrEnum MovieSortingKey where
     toString = \case
         MovieName -> "name"
         MovieAddDate -> "add_date"
 $(deriveEnumParser ''MovieSortingKey)
 
-data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType} deriving (Eq, Show, Generic, ToSchema)
+data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType}
+    deriving stock (Eq, Show, Generic)
+instance ToSchema MovieFilter
 
 instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Movie where
     toModel (movie, thumbnail, package, artist, file) = Movie{..}

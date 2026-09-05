@@ -20,7 +20,7 @@ import Servant.Swagger
 --
 -- Note: Copied from this comment: https://github.com/haskell-servant/servant-swagger/issues/73#issuecomment-417821140
 data SwaggerTag (name :: Symbol)
-    deriving (Typeable)
+    deriving stock (Typeable)
 
 instance (HasServer api ctx) => HasServer (SwaggerTag name :> api) ctx where
     type ServerT (SwaggerTag name :> api) m = ServerT api m

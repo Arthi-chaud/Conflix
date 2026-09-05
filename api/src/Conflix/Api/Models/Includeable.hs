@@ -11,7 +11,7 @@ import qualified Data.Text as T
 import GHC.Generics
 import Servant
 
-data Includeable a = NotIncluded | Included a deriving (Eq, Show, Functor, Generic)
+data Includeable a = NotIncluded | Included a deriving stock (Eq, Show, Functor, Generic)
 
 fromMaybe :: Maybe a -> Includeable a
 fromMaybe = \case

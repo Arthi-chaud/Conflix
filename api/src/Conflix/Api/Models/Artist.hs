@@ -21,20 +21,21 @@ data Artist = Artist
     , registeredAt :: UTCTime
     , image :: Includeable (Maybe Image)
     }
-    deriving (Show, Generic)
+    deriving stock (Show, Generic)
 $(deriveRecordSerialiser ''Artist "artist")
 
 newtype ArtistFilter = Filter {name :: Maybe T.Text}
     deriving stock (Eq, Show, Generic)
-    deriving (ToSchema)
 
-data ArtistInclude = ArtistImage deriving (Eq, Ord, Bounded, Enum)
+instance ToSchema ArtistFilter
+
+data ArtistInclude = ArtistImage deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum ArtistInclude where
     toString = \case
         ArtistImage -> "image"
 $(deriveEnumParser ''ArtistInclude)
 
-data ArtistSortingKey = ArtistName | ArtistAddDate deriving (Eq, Show, Bounded, Enum)
+data ArtistSortingKey = ArtistName | ArtistAddDate deriving stock (Eq, Show, Bounded, Enum)
 instance StrEnum ArtistSortingKey where
     toString = \case
         ArtistName -> "name"

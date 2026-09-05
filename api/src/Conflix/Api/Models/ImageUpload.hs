@@ -28,7 +28,7 @@ data ImageUpload = ImageUpload
     , image :: ByteString
     , filePath :: Maybe T.Text
     }
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 data ImageUploadTarget = Artist | Extra | Package | Movie | Chapter deriving stock (Eq, Show, Bounded, Enum)
 

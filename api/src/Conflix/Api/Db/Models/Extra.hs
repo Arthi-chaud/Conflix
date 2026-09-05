@@ -19,7 +19,7 @@ data ExtraType
     | Backdrops
     | Performance
     | OtherExtra
-    deriving (Eq, Show, Bounded, Prelude.Enum, Generic)
+    deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
 
 makeDBEnum
     ''ExtraType

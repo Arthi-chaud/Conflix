@@ -143,7 +143,7 @@ data VideoQuality
     | P480
     | P360
     | P240
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 instance ToJSON VideoQuality where
     toJSON q = String $ T.pack $ case show q of

@@ -11,7 +11,7 @@ import qualified Data.Text as T
 data UnparsedPathMatcherType
     = Glob !GlobMatcherType
     | Spec !PathSpecType
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 data UnparsedPathMatcher = UnparsedPathMatcher
     { envVar :: EnvVarName
