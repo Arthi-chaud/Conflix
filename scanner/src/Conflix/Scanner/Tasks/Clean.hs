@@ -5,6 +5,7 @@ import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.Logger.Type
+import Conflix.Scanner.RootVideoDir (RootVideoDir)
 import Conflix.Scanner.Tasks.Type
 import Control.Monad
 import Data.List (isSuffixOf)
@@ -13,8 +14,7 @@ import Lens.Micro
 
 cleanTask ::
     (Monad m) =>
-    FilePath ->
-    -- | The root video dir
+    RootVideoDir ->
     Api m ->
     FileSystem m ->
     Logger m ->

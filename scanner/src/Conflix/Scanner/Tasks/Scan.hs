@@ -1,5 +1,6 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
+import Conflix.Scanner.FilePath
 import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
@@ -12,6 +13,7 @@ import qualified Conflix.Scanner.Resources.FileSystem.Type as FS
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
 import Conflix.Scanner.Resources.Logger.Type
+import Conflix.Scanner.RootVideoDir (RootVideoDir)
 import Conflix.Scanner.Tasks.Type
 import Conflix.Scanner.VideoProcessor.Process (processVideo)
 import Conflix.Scanner.VideoProcessor.Type (VideoProcessorJobRunnerResource)
@@ -24,8 +26,8 @@ import Data.Functor.Identity
 import Data.Maybe (catMaybes, fromMaybe)
 import qualified Data.Text as T
 import Lens.Micro
-import System.FilePath
 import System.FilePath.Glob (match)
+import Prelude hiding (FilePath)
 
 scanTask ::
     (Monad m) =>
@@ -33,7 +35,7 @@ scanTask ::
     FilePath ->
     PathMatchers ->
     -- | Root dir
-    FilePath ->
+    RootVideoDir ->
     Logger m ->
     FileSystem m ->
     Api m ->
@@ -43,13 +45,13 @@ scanTask ::
 scanTask dataPath pm rootDir runLog fs api ffmpeg jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     jobProgressHandle (processedCount ?~ 0)
     let jobProgress = JobProgress jobProgressHandle
-    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner ffmpeg jobProgress
+    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api rootDir pm jrunner ffmpeg jobProgress
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
-    , rootVideoDir :: Path
+    , rootVideoDir :: RootVideoDir
     , pathMatchers :: PathMatchers
     , videoProcessor :: VideoProcessorJobRunnerResource m
     , ffmpeg :: Ffmpeg m
