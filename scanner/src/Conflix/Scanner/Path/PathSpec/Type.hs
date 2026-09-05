@@ -18,16 +18,16 @@ data FilePathSpecType
     | ArtistAvatarPath
     | PackagePosterPath
     | PackageBannerPath
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 data DirectoryPathSpecType
     = PackagePath
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 data PathSpecType
     = Directory DirectoryPathSpecType
     | File FilePathSpecType
-    deriving (Eq, Show)
+    deriving stock (Eq, Show)
 
 data PathSpecAst
     = Optional !PathSpecAst
@@ -60,7 +60,7 @@ data PathSpecMetadata
     | ExtraType
     | ExtraIndex
     | AvatarArtist
-    deriving (Eq, Show, Bounded, Enum)
+    deriving stock (Eq, Show, Bounded, Enum)
 
 instance Semigroup PathSpecAst where
     (<>) = And

@@ -14,7 +14,7 @@ import GHC.Generics
 import Rel8
 
 data ImageType = Poster | Banner | Avatar | Thumbnail
-    deriving (Eq, Show, Bounded, Prelude.Enum, Generic)
+    deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
 
 makeDBEnum ''ImageType "image_type" ["poster", "banner", "avatar", "thumbnail"]
 

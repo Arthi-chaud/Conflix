@@ -1,6 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Models.Package (Package (..), PackageSortingKey (..), PackageInclude (..), PackageFilter (..)) where
+module Conflix.Api.Models.Package (
+    Package (..),
+    PackageSortingKey (..),
+    PackageInclude (..),
+    PackageFilter (..),
+) where
 
 import qualified Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Artist
@@ -28,7 +33,11 @@ data Package = Package
 
 $(deriveRecordSerialiser ''Package "package")
 
-data PackageInclude = PackageArtist | PackagePoster | PackageBanner deriving (Eq, Ord, Bounded, Enum)
+data PackageInclude
+    = PackageArtist
+    | PackagePoster
+    | PackageBanner
+    deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum PackageInclude where
     toString = \case
         PackageArtist -> "artist"
@@ -36,7 +45,11 @@ instance StrEnum PackageInclude where
         PackageBanner -> "banner"
 $(deriveEnumParser ''PackageInclude)
 
-data PackageSortingKey = PackageName | PackageReleaseDate | PackageAddDate deriving (Eq, Show, Bounded, Enum)
+data PackageSortingKey
+    = PackageName
+    | PackageReleaseDate
+    | PackageAddDate
+    deriving stock (Eq, Show, Bounded, Enum)
 instance StrEnum PackageSortingKey where
     toString = \case
         PackageName -> "name"
@@ -44,7 +57,12 @@ instance StrEnum PackageSortingKey where
         PackageAddDate -> "add_date"
 $(deriveEnumParser ''PackageSortingKey)
 
-data PackageFilter = Filter {artist :: Maybe UUID, name :: Maybe T.Text} deriving (Eq, Show, Generic, ToSchema)
+data PackageFilter = Filter
+    { artist :: Maybe UUID
+    , name :: Maybe T.Text
+    }
+    deriving stock (Eq, Show, Generic)
+instance ToSchema PackageFilter
 
 instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
     toModel (Db.Package{..}, poster, banner, artist) = Package{..}

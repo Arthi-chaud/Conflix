@@ -51,7 +51,7 @@ data JobProgress = JobProgress
     , _processedCount :: Maybe Word32
     -- ^ Number of processed items so far
     }
-    deriving (Generic)
+    deriving stock (Generic)
 
 instance ToJSON JobProgress where
     toEncoding =

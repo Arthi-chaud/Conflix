@@ -52,7 +52,7 @@ instance ToSchema ImageColor where
                     & example ?~ "0xffffff"
                     & description ?~ "One prominent color from an image"
 
-newtype Blurhash = Blurhash {toText :: T.Text} deriving (Show)
+newtype Blurhash = Blurhash {toText :: T.Text} deriving stock (Show)
 
 unsafeToBlurhash :: T.Text -> Blurhash
 unsafeToBlurhash = Blurhash
@@ -76,7 +76,7 @@ data Image = Image
     , aspectRatio :: Maybe Double
     , colors :: Maybe ImageColors
     }
-    deriving (Show, Generic)
+    deriving stock (Show, Generic)
 
 instance StrEnum ImageType where
     toString = \case

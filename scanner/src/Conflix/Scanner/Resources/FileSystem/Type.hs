@@ -1,6 +1,6 @@
 module Conflix.Scanner.Resources.FileSystem.Type (FileSystem (..), FileType (..), fileSystemNoop) where
 
-data FileType = Dir | File deriving (Eq, Show)
+data FileType = Dir | File deriving stock (Eq, Show)
 
 data FileSystem m = FileSystem
     { getFileType :: FilePath -> m (Maybe FileType)

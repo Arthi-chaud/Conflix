@@ -35,7 +35,7 @@ data Chapter = Chapter
 
 $(deriveRecordSerialiser ''Chapter "chapter")
 
-data ChapterInclude = ChapterThumbnail | ChapterMovie | ChapterArtist deriving (Eq, Ord, Bounded, Enum)
+data ChapterInclude = ChapterThumbnail | ChapterMovie | ChapterArtist deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum ChapterInclude where
     toString = \case
         ChapterThumbnail -> "thumbnail"
@@ -43,14 +43,16 @@ instance StrEnum ChapterInclude where
         ChapterArtist -> "artist"
 $(deriveEnumParser ''ChapterInclude)
 
-data ChapterSortingKey = ChapterName | ChapterStartTime deriving (Eq, Show, Bounded, Enum)
+data ChapterSortingKey = ChapterName | ChapterStartTime deriving stock (Eq, Show, Bounded, Enum)
 instance StrEnum ChapterSortingKey where
     toString = \case
         ChapterName -> "name"
         ChapterStartTime -> "start_time"
 $(deriveEnumParser ''ChapterSortingKey)
 
-data ChapterFilter = Filter {movie :: Maybe UUID, artist :: Maybe UUID} deriving (Eq, Show, Generic, ToSchema)
+data ChapterFilter = Filter {movie :: Maybe UUID, artist :: Maybe UUID} deriving stock (Eq, Show, Generic)
+
+instance ToSchema ChapterFilter
 
 instance FromDbToModel (Db.Chapter Db.Result, Includeable (Maybe Image), Includeable Movie, Includeable Artist) Chapter where
     toModel (Db.Chapter{..}, thumbnail, movie, artist) = Chapter{..}

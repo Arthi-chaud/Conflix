@@ -80,7 +80,7 @@ data IndexResponse = IndexResponse
     { message :: String
     , version :: String
     }
-    deriving (Eq, Show, Generic)
+    deriving stock (Eq, Show, Generic)
 
 instance ToJSON IndexResponse
 instance ToSchema IndexResponse where

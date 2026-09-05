@@ -16,7 +16,7 @@ data VideoQuality
     | P360
     | P240
     | OtherVideoQuality
-    deriving (Eq, Show, Generic)
+    deriving stock (Eq, Show, Generic)
 
 makeDBEnum
     ''VideoQuality
