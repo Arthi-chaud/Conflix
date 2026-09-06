@@ -6,13 +6,16 @@ import Conflix.Common.Port
 import Conflix.Common.Server
 import Conflix.Scanner.App
 import qualified Conflix.Scanner.Endpoints as Conflix
+import qualified Conflix.Scanner.FilePath as FilePath
 import Conflix.Scanner.Job (withJobRunner)
 import Conflix.Scanner.Path
 import Conflix.Scanner.Path.GlobMatcher
 import Conflix.Scanner.Path.PathSpec.Compiled
 import Conflix.Scanner.Path.PathSpec.Type
+import Conflix.Scanner.RootVideoDir
 import Control.Monad
 import Control.Monad.Reader
+import qualified Data.Text as T
 import Network.Wai.Handler.Warp
 import Servant
 import Servant.Swagger.UI
@@ -36,7 +39,9 @@ main :: IO ()
 main = do
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
-    videoDir <- getEnvNotNull "LIBRARY_ROOT"
+    videoDir <-
+        getEnvNotNull "LIBRARY_ROOT"
+            >>= either fail (pure . fromFilePath) . FilePath.fromText . T.pack
     apiUrl <- getEnvNotNull "API_URL"
     withStdoutLogger "Scanner" logLevel $ \logMsg -> do
         withJobRunner logMsg $ \taskRunner -> do
