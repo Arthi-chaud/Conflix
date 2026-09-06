@@ -28,7 +28,7 @@ spec = do
         describe "Delete one" $ do
             it "Should delete file " $ do
                 file <- file1 <$> getState
-                delete ("/files/" <> UUID.toASCIIBytes file.uuid) `shouldRespondWith` 200
+                delete ("/files/" <> UUID.toASCIIBytes file.uuid) `shouldRespondWith` 204
                 get ("/files/" <> UUID.toASCIIBytes file.uuid) `shouldRespondWith` 404
 
     withApp defaultRepo $ do

@@ -9,7 +9,7 @@ type API =
     SwaggerTag "Housekeeping"
         :> "housekeeping"
         :> Summary "Run housekeeping tasks"
-        :> Post '[JSON] ()
+        :> PostNoContent
 
 endpoints :: ServerT API AppM
-endpoints = runHousekeeping
+endpoints = NoContent <$ runHousekeeping
