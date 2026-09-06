@@ -10,6 +10,7 @@ import Conflix.Scanner.Resources.Ffmpeg.IO
 import Conflix.Scanner.Resources.FileSystem.IO
 import Conflix.Scanner.Resources.JobRunner.IO
 import Conflix.Scanner.Resources.Logger.IO
+import Conflix.Scanner.RootVideoDir (RootVideoDir (toFilePath))
 import Conflix.Scanner.Tasks.Clean
 import Conflix.Scanner.Tasks.Scan
 import Control.Monad.IO.Class
@@ -78,7 +79,7 @@ tasksEndpoints = getQueueStatus :<|> doScan :<|> doClean
         let ioLogger = loggerIO st.logger
         doTask $
             scanTask
-                st.videoDir
+                st.videoDir.toFilePath
                 st.pathMatchers
                 st.videoDir
                 ioLogger

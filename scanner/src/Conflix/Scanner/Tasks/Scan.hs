@@ -1,9 +1,10 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
+import Conflix.Scanner.FilePath
+import qualified Conflix.Scanner.FilePath as FilePath
 import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path (PathMatchers (..), parseMetadata)
 import Conflix.Scanner.Path.GlobMatcher
-import Conflix.Scanner.Path.Internal (Path)
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type (Ffmpeg)
@@ -12,6 +13,7 @@ import qualified Conflix.Scanner.Resources.FileSystem.Type as FS
 import Conflix.Scanner.Resources.JobProgress.Type
 import Conflix.Scanner.Resources.JobRunner.Type (JobRunner (addToQueue))
 import Conflix.Scanner.Resources.Logger.Type
+import Conflix.Scanner.RootVideoDir
 import Conflix.Scanner.Tasks.Type
 import Conflix.Scanner.VideoProcessor.Process (processVideo)
 import Conflix.Scanner.VideoProcessor.Type (VideoProcessorJobRunnerResource)
@@ -24,8 +26,11 @@ import Data.Functor.Identity
 import Data.Maybe (catMaybes, fromMaybe)
 import qualified Data.Text as T
 import Lens.Micro
-import System.FilePath
 import System.FilePath.Glob (match)
+import System.IO.Unsafe (unsafePerformIO)
+import System.OsPath
+import qualified System.OsPath as OsPath
+import Prelude hiding (FilePath)
 
 scanTask ::
     (Monad m) =>
@@ -33,7 +38,7 @@ scanTask ::
     FilePath ->
     PathMatchers ->
     -- | Root dir
-    FilePath ->
+    RootVideoDir ->
     Logger m ->
     FileSystem m ->
     Api m ->
@@ -43,13 +48,13 @@ scanTask ::
 scanTask dataPath pm rootDir runLog fs api ffmpeg jrunner = mkTask "Scan" $ \jobProgressHandle -> do
     jobProgressHandle (processedCount ?~ 0)
     let jobProgress = JobProgress jobProgressHandle
-    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api (T.pack rootDir) pm jrunner ffmpeg jobProgress
+    runReaderT (collectAndPush dataPath) $ ScanState runLog fs api rootDir pm jrunner ffmpeg jobProgress
 
 data ScanState m = ScanState
     { logger :: Logger m
     , fileSystem :: FileSystem m
     , api :: Api m
-    , rootVideoDir :: Path
+    , rootVideoDir :: RootVideoDir
     , pathMatchers :: PathMatchers
     , videoProcessor :: VideoProcessorJobRunnerResource m
     , ffmpeg :: Ffmpeg m
@@ -64,21 +69,18 @@ collectAndPush dataPath = do
     unless (any isDotIgnoreFile files) $ do
         st <- ask
         let pm = st.pathMatchers
-        -- TODO: Log error
-        filesToScan <-
-            fromMaybe []
-                <$> lift (filterUnscannedFiles st.api (filterOutIgnoredFiles files pm))
-        fileMetadatas <- fmap catMaybes $ forM filesToScan $ \strAbsoluteFilePath -> do
-            let absoluteFilePath = T.pack strAbsoluteFilePath
-            let relativeFilePath = case T.stripPrefix st.rootVideoDir absoluteFilePath of
-                    Nothing -> absoluteFilePath -- TODO: Should fail?
-                    Just path -> fromMaybe path (T.stripPrefix "/" path)
-            case parseMetadata pm.pathSpecs relativeFilePath of
-                Just metadata ->
-                    -- NOTE: we store absolute paths in api
-                    Just (set filePath (pure absoluteFilePath) metadata)
-                        <$ lift (logParseSuccess st.logger relativeFilePath)
-                Nothing -> Nothing <$ lift (logParseFail st.logger relativeFilePath)
+        filesToScan <- lift (filterUnscannedFiles st.api (filterOutIgnoredFiles files pm))
+        fileMetadatas <- fmap catMaybes $ forM filesToScan $ \absoluteFilePath -> do
+            let relativeFilePath = FilePath.makeRelative st.rootVideoDir.toFilePath absoluteFilePath
+            case liftA2 (,) (FilePath.toText relativeFilePath) (FilePath.toText absoluteFilePath) of
+                Left err -> Nothing <$ lift (logFilePathToTextFailure st.logger absoluteFilePath err)
+                Right (relativeFilePathTxt, absoluteFilePathTxt) -> do
+                    case parseMetadata pm.pathSpecs relativeFilePathTxt of
+                        Just metadata ->
+                            -- NOTE: we store absolute paths in api
+                            Just (set filePath (pure absoluteFilePathTxt) metadata)
+                                <$ lift (logParseSuccess st.logger relativeFilePathTxt)
+                        Nothing -> Nothing <$ lift (logParseFail st.logger relativeFilePathTxt)
 
         let (images, videos) = toEitherMetadata fileMetadatas
         forM_ videos $ \videoMetadata -> do
@@ -120,29 +122,34 @@ collectAndPush dataPath = do
 
 filterOutIgnoredFiles :: [FilePath] -> PathMatchers -> [FilePath]
 filterOutIgnoredFiles files pm =
-    foldr
-        (\glob -> filter (not . match glob.pattern_))
-        files
-        ignoreGlobs
+    let resStrs =
+            foldr
+                (\glob -> filter (not . match glob.pattern_))
+                filePathsTxts
+                ignoreGlobs
+     in rights (FilePath.fromText . T.pack <$> resStrs)
   where
+    filePathsTxts = T.unpack <$> rights (FilePath.toText <$> files)
     ignoreGlobs = filter ((== IgnorePath) . (.type_)) pm.globs
 
-filterUnscannedFiles :: (Monad m) => Api m -> [FilePath] -> m (Maybe [FilePath])
-filterUnscannedFiles api paths = case splitAt 25 paths of
-    (files, []) -> do
-        unknownFiles <- api.filterUnknownPaths (T.pack <$> files)
-        return $ fmap T.unpack <$> unknownFiles
-    (files, rest) ->
-        liftA2
-            ( curry $ \case
-                (Just left, Just right) -> Just $ (T.unpack <$> left) ++ right
-                _ -> Nothing
-            )
-            (api.filterUnknownPaths (T.pack <$> files))
-            (filterUnscannedFiles api rest)
+filterUnscannedFiles :: (Monad m) => Api m -> [FilePath] -> m [FilePath]
+filterUnscannedFiles api paths = do
+    let pathsTxt = snd $ partitionEithers (FilePath.toText <$> paths')
+    unknownPathsTxt <- fromMaybe [] <$> api.filterUnknownPaths pathsTxt
+    let unknownPaths = snd $ partitionEithers (FilePath.fromText <$> unknownPathsTxt)
+    unknownPaths' <- paths''
+    return (unknownPaths ++ unknownPaths')
+  where
+    (paths', rest) = splitAt 25 paths
+    paths'' = case rest of
+        [] -> pure []
+        _ -> filterUnscannedFiles api rest
 
 isDotIgnoreFile :: FilePath -> Bool
-isDotIgnoreFile = (== ".ignore") . takeFileName
+isDotIgnoreFile fp =
+    takeFileName fp.toOsPath
+        -- NOTE: filepath v1.4 does not provide unsafeEncodeUtf
+        == unsafePerformIO (OsPath.encodeUtf ".ignore")
 
 -- | Items in fst are files, items in snd are dirs
 dirContent :: (Monad m) => FilePath -> Scan m ([FilePath], [FilePath])
@@ -152,7 +159,7 @@ dirContent dataPath = do
         fs.getDirContent dataPath >>= \entries -> fmap (partitionEithers . catMaybes) $
             forM entries $
                 \entry ->
-                    let fullPath = dataPath </> entry
+                    let fullPath = withOsPath (</> entry.toOsPath) dataPath
                      in fs.getFileType fullPath <&> \case
                             Just FS.File -> Just $ Left fullPath
                             Just FS.Dir -> Just $ Right fullPath

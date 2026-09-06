@@ -23,6 +23,7 @@ library
   exposed-modules:
       Conflix.Scanner.App
       Conflix.Scanner.Endpoints
+      Conflix.Scanner.FilePath
       Conflix.Scanner.Job
       Conflix.Scanner.Metadata
       Conflix.Scanner.Metadata.Lens
@@ -49,6 +50,7 @@ library
       Conflix.Scanner.Resources.JobRunner.Type
       Conflix.Scanner.Resources.Logger.IO
       Conflix.Scanner.Resources.Logger.Type
+      Conflix.Scanner.RootVideoDir
       Conflix.Scanner.Tasks.Clean
       Conflix.Scanner.Tasks.Scan
       Conflix.Scanner.Tasks.Type
