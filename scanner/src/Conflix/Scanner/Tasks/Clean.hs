@@ -31,6 +31,7 @@ cleanTask rootDir api fs logger = mkTask "Clean" $ \updateProgress -> do
                     api.deleteFile file.uuid
                     logDeletion file.path
                     updateProgress (processedCount %~ fmap succ)
+    api.runHousekeeping
   where
     logDeletion fp = logger.logMessage LogInfo "Deleting file from api" ["file" .= fp]
     logFileOutsideRootWarning fp = logger.logMessage LogAttention "Ignoring file outside root dir" ["file" .= fp]

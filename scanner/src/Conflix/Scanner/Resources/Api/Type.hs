@@ -18,6 +18,7 @@ data Api m = Api
     , submitChapter :: ChapterDto -> m (Maybe UUID)
     , getFiles :: Page -> m [File]
     , deleteFile :: UUID -> m ()
+    , runHousekeeping :: m ()
     }
 
 apiNoop :: (Applicative m) => Api m
@@ -32,3 +33,4 @@ apiNoop =
         (\_ -> pure Nothing)
         (\_ -> pure [])
         (const $ pure ())
+        (pure ())
