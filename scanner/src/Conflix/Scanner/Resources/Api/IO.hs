@@ -34,6 +34,7 @@ apiIO logger apiUrl =
         , submitChapter = submitChapter_ apiUrl logger
         , getFiles = getFiles_ apiUrl logger
         , deleteFile = deleteFile_ apiUrl logger
+        , runHousekeeping = runHousekeeping_ apiUrl logger
         }
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
@@ -130,7 +131,20 @@ deleteFile_ :: ApiUrl -> Logger IO -> UUID -> IO ()
 deleteFile_ apiUrl logger fileId = do
     initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
     let req = initReq{method = "DELETE"}
-    void $ withJSONRequest @Object logger req (const $ pure $ Just ())
+    withEmptyResponseRequest logger req
+
+runHousekeeping_ :: ApiUrl -> Logger IO -> IO ()
+runHousekeeping_ apiUrl logger = do
+    initReq <- parseRequest (apiUrl <> "/housekeeping")
+    let req = initReq{method = "POST"}
+    withEmptyResponseRequest logger req
+
+withEmptyResponseRequest :: Logger IO -> Request -> IO ()
+withEmptyResponseRequest logger req = do
+    res <- Network.HTTP.Simple.httpNoBody req
+    let statusCode = getResponseStatusCode res
+    when (statusCode >= 400) $
+        logBadRequest logger (object ["status code" .= statusCode])
 
 withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
 withJSONRequest logger req action = do
@@ -139,7 +153,7 @@ withJSONRequest logger req action = do
         Left parseError -> Nothing <$ logJsonParseError parseError res
         Right json -> do
             if getResponseStatusCode res >= 400
-                then Nothing <$ logPushError json
+                then Nothing <$ logBadRequest logger json
                 else case Aeson.parseEither parseJSON json of
                     Right responseDto -> action responseDto
                     Left parseError -> Nothing <$ logResponseParseError parseError
@@ -149,13 +163,15 @@ withJSONRequest logger req action = do
             LogAttention
             "Failed to parse API response"
             ["error" .= displayException parseError, "status_code" .= getResponseStatusCode res]
-    logPushError json =
-        logger.logMessage
-            LogAttention
-            "Invalid or bad request"
-            ["error" .= json]
     logResponseParseError parseError =
         logger.logMessage
             LogAttention
             "Failed to parse registration response"
             ["error" .= parseError]
+
+logBadRequest :: Logger IO -> Value -> IO ()
+logBadRequest logger json =
+    logger.logMessage
+        LogAttention
+        "Invalid or bad request"
+        ["error" .= json]
