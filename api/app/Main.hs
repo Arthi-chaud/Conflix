@@ -10,6 +10,7 @@ import Conflix.Api.Endpoints as Conflix
 import Conflix.Api.ImageProcessor
 import Conflix.Common.Image (checkImgDir, readEnvImgDir)
 import Conflix.Common.Logger
+import Conflix.Common.Mq
 import Conflix.Common.Port
 import Conflix.Common.Server (errorFormatters, logRequest, onShutdown, swaggerDoc)
 import Control.Monad.Reader (runReaderT)
@@ -38,13 +39,14 @@ main = do
     checkImgDir imgDir True
     dbLock <- newDbLock
     withStdoutLogger "API" logLevel $ \logMsg -> do
-        withDbPool logMsg $ \pool ->
-            withImageProcessor logMsg pool dbLock imgDir $ \imgProc -> do
-                let settings =
-                        setInstallShutdownHandler (onShutdown logMsg) $
-                            setBeforeMainLoop (logMsg LogInfo "API is ready" ["port" .= port]) $
-                                setLogger (\req st _ -> logRequest req st logMsg) $
-                                    setPort port defaultSettings
+        withDbPool logMsg $ \pool -> do
+            withMq logMsg $ \mq -> do
+                withImageProcessor logMsg pool dbLock imgDir $ \imgProc -> do
+                    let settings =
+                            setInstallShutdownHandler (onShutdown logMsg) $
+                                setBeforeMainLoop (logMsg LogInfo "API is ready" ["port" .= port]) $
+                                    setLogger (\req st _ -> logRequest req st logMsg) $
+                                        setPort port defaultSettings
 
-                applyMigrations logMsg pool
-                runSettings settings (app $ MkState logMsg pool imgProc imgDir dbLock)
+                    applyMigrations logMsg pool
+                    runSettings settings (app $ MkState logMsg pool imgProc imgDir dbLock mq)

@@ -13,6 +13,7 @@ import Conflix.Api.Db.Class (MonadDb (..), runStatement)
 import Conflix.Api.Db.Lock
 import Conflix.Api.ImageProcessor
 import Conflix.Common.Logger
+import Conflix.Common.Mq
 import Conflix.Common.Server (Error (InternalError), mkError)
 import Control.Exception.Base
 import Control.Monad.Except (ExceptT (ExceptT))
@@ -27,6 +28,7 @@ data State = MkState
     , imageProcessor :: ImageProcessorHandle
     , imageDir :: FilePath
     , dbLock :: DbLock
+    , mq :: MqHandle
     }
 
 type AppM = ReaderT State Handler
