@@ -1,4 +1,5 @@
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 module Conflix.Api.Registration (register) where
 
@@ -6,7 +7,10 @@ import Conflix.Api.Db.Class
 import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models as Db
 import Conflix.Api.Models.Registration as Reg
+import Conflix.Api.Mq.Class
+import qualified Conflix.Api.Mq.Models as Mq
 import Conflix.Api.Repos.File (createFile)
+import Conflix.Common.Logger
 import Control.Monad
 import Control.Monad.Except
 import Control.Monad.IO.Class
@@ -27,13 +31,19 @@ instance (Monad m) => MonadError RegistrationError (Registration m) where
             Left err -> let MkRegistration (ExceptT x) = f err in x
             Right res -> pure $ Right res
 
-instance (MonadIO m, MonadDb m) => MonadDb (Registration m) where
+instance (MonadDb m) => MonadDb (Registration m) where
     withDb stmt = MkRegistration $ ExceptT (Right <$> withDb stmt)
+
+instance (Functor m, MonadMq m) => MonadMq (Registration m) where
+    sendToMq payload = MkRegistration $ ExceptT (Right <$> sendToMq payload)
+
+instance (Functor m, MonadLog m) => MonadLog (Registration m) where
+    logMessage lvl txt extra = MkRegistration $ ExceptT (Right <$> logMessage lvl txt extra)
 
 runRegistration :: Registration m a -> m (Either RegistrationError a)
 runRegistration (MkRegistration action) = runExceptT action
 
-register :: (MonadLockDb m, MonadDb m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
+register :: (MonadLockDb m, MonadDb m, MonadMq m, MonadLog m) => RegistrationDTO -> m (Either RegistrationError RegistrationResponse)
 register dto = withLockedDb $ runRegistration $ do
     guardFilePathIsAbsolute dto.file
     guardUniqueMovieName dto
@@ -41,14 +51,26 @@ register dto = withLockedDb $ runRegistration $ do
     file <- do
         mfile <- createFile dto.file.path dto.file.quality dto.file.duration
         maybe (throwError FileAlreadyExists) pure mfile
-    p@(packageArtist, packageArtistIsNew) <- resolveArtist dto.package.artistName
+    pA@(packageArtist, packageArtistIsNew) <- resolveArtist dto.package.artistName
     (videoArtist, videoArtistIsNew) <-
         let artistName = either (.artistName) (.artistName) $ toEither dto.video
-         in if artistName == dto.package.artistName then pure p else resolveArtist artistName
+         in if artistName == dto.package.artistName then pure pA else resolveArtist artistName
     (package, packageIsNew) <- resolvePackage dto.package packageArtist
+
+    when packageArtistIsNew $
+        logAndSendCreationEvent Mq.Artist packageArtist.uuid packageArtist.name
+    when (videoArtistIsNew && videoArtist.uuid /= packageArtist.uuid) $ do
+        logAndSendCreationEvent Mq.Artist videoArtist.uuid videoArtist.name
+    when packageIsNew $
+        logAndSendCreationEvent Mq.Package package.uuid package.name
+
     videoId <- case dto.video of
-        Reg.Movie mdto -> createMovie mdto package videoArtist file
         Reg.Extra vdto -> createExtra vdto package videoArtist file
+        Reg.Movie mdto -> do
+            movieId <- createMovie mdto package videoArtist file
+            logAndSendCreationEvent Mq.Movie movieId mdto.name
+            return movieId
+
     return $
         RegistrationResponse
             { package = RegisteredItem package.uuid packageIsNew
@@ -57,6 +79,10 @@ register dto = withLockedDb $ runRegistration $ do
             , videoArtist = RegisteredItem videoArtist.uuid videoArtistIsNew
             , fileId = file.uuid
             }
+  where
+    logAndSendCreationEvent resTy uid name = do
+        logMessage LogTrace "Resource created. Sending event to MQ" ["type" .= resTy, "name" .= name]
+        sendToMq $ Mq.creationEvent resTy uid name
 
 createMovie :: (MonadDb m) => MovieDTO -> Package Result -> Artist Result -> File Result -> m UUID
 createMovie dto package artist file =

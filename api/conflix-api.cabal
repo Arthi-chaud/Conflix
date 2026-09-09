@@ -66,6 +66,8 @@ library
       Conflix.Api.Models.Registration
       Conflix.Api.Models.Sort
       Conflix.Api.Models.VideoQuality
+      Conflix.Api.Mq.Class
+      Conflix.Api.Mq.Models
       Conflix.Api.Registration
       Conflix.Api.Repos.Artist
       Conflix.Api.Repos.Chapter
