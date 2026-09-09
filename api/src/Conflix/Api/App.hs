@@ -12,7 +12,9 @@ module Conflix.Api.App (
 import Conflix.Api.Db.Class (MonadDb (..), runStatement)
 import Conflix.Api.Db.Lock
 import Conflix.Api.ImageProcessor
+import Conflix.Api.Mq.Class (MonadMq, sendToMq)
 import Conflix.Common.Logger
+import qualified Conflix.Common.Mq as Mq
 import Conflix.Common.Server (Error (InternalError), mkError)
 import Control.Exception.Base
 import Control.Monad.Except (ExceptT (ExceptT))
@@ -27,6 +29,7 @@ data State = MkState
     , imageProcessor :: ImageProcessorHandle
     , imageDir :: FilePath
     , dbLock :: DbLock
+    , mq :: Mq.MqHandle
     }
 
 type AppM = ReaderT State Handler
@@ -35,6 +38,11 @@ instance MonadLog AppM where
     logMessage lvl t v = do
         MkState{logger} <- ask
         liftIO $ logger lvl t v
+
+instance MonadMq AppM where
+    sendToMq payload = do
+        MkState{mq} <- ask
+        liftIO $ Mq.sendToMq payload mq
 
 instance MonadDb AppM where
     withDb stmt = do

@@ -56,6 +56,9 @@ jobs:
       POSTGRES_PASSWORD: conflix_secret
       POSTGRES_DB: conflix_dev
       POSTGRES_HOST: localhost
+      RABBITMQ_USER: conflix
+      RABBITMQ_PASSWORD: conflix_secret
+      RABBITMQ_HOST: localhost
       IMG_DIR: ./test/data/img/
     services:
       postgres:
@@ -69,6 +72,18 @@ jobs:
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mq:
+        image: rabbitmq:4.3.5-alpine
+        ports:
+          - 5672:5672
+        env:
+          RABBITMQ_DEFAULT_USER: ${{ env.RABBITMQ_USER }}
+          RABBITMQ_DEFAULT_PASS: ${{ env.RABBITMQ_PASSWORD }}
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s
           --health-timeout 5s
           --health-retries 5
     steps:

@@ -9,6 +9,7 @@ import qualified Conflix.Api.Endpoints as Endpoints
 import Conflix.Api.ImageProcessor (killImageProcessor, newImageProcessor)
 import Conflix.Common.Image
 import Conflix.Common.Logger
+import Conflix.Common.Mq
 import Control.Monad.Reader
 import Data.IORef (newIORef, readIORef, writeIORef)
 import qualified Log
@@ -34,19 +35,21 @@ withApp seed tests = do
             checkImgDir imgDir True
             dbLock <- newDbLock
             imgProc <- newImageProcessor runLog pool dbLock imgDir
-            writeIORef stateRef (Just (pool, logger', imgProc, imgDir))
+            mq <- connectToMq
+            writeIORef stateRef (Just (pool, logger', imgProc, imgDir, mq))
             let api = Proxy :: Proxy Endpoints.Endpoints
-                st = MkState runLog pool imgProc imgDir dbLock
+                st = MkState runLog pool imgProc imgDir dbLock mq
             return (repo, serve api $ hoistServer api (`runReaderT` st) Endpoints.endpoints)
         )
         $ afterAll_
             ( readIORef stateRef >>= \case
                 Nothing -> pure ()
-                Just (pool, logger, imgProc, imgDir) -> do
+                Just (pool, logger, imgProc, imgDir, mq) -> do
                     killImageProcessor imgProc
                     removePathForcibly imgDir
                     wipeDb pool
                     closeDbPool pool
                     shutdownLogger logger
+                    closeMqConnection mq
             )
             tests
