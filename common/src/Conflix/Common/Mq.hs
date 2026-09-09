@@ -47,13 +47,13 @@ connectToMq = do
     channel <- AMQP.openChannel connection
     void $ AMQP.declareQueue channel queueOptions
     AMQP.declareExchange channel exchange
-    AMQP.bindQueue channel queueName exchangeName "myKey"
+    AMQP.bindQueue channel queueName exchangeName routingKey
     pure MqHandle{..}
   where
     routingKey = exchangeName
     exchangeName = queueName <> ".exchange"
     exchange = AMQP.newExchange{AMQP.exchangeName = exchangeName, AMQP.exchangeType = "topic"}
-    queueOptions = AMQP.newQueue{AMQP.queueName = queueName, AMQP.queuePassive = True, AMQP.queueDurable = True}
+    queueOptions = AMQP.newQueue{AMQP.queueName = queueName, AMQP.queueDurable = True}
 
 sendToMq :: Aeson.Object -> MqHandle -> IO ()
 sendToMq payload MqHandle{..} =
