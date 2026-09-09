@@ -19,7 +19,7 @@ ci:
 - changed-files:
   - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
 
-dev-only:
+dev-side:
 - changed-files:
   - any-glob-to-any-file: ['**/Dockerfile.dev', 'docker-compose.dev.*']
 
