@@ -8,6 +8,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mq:
+        condition: service_healthy
     env_file: .env
     environment:
       VERSION: dev
@@ -48,6 +50,7 @@ services:
       - ./data/img:/app/data/img
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
+
   scanner:
     init: true
     restart: "on-failure"
@@ -73,6 +76,33 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  matcher:
+    init: true
+    restart: "on-failure"
+    build:
+      context: ./matcher
+      dockerfile: Dockerfile.dev
+    ports:
+      - 4003:4003
+    env_file:
+      - .env
+    environment:
+      VERSION: dev
+      PORT: 4003
+      LOG_LEVEL: 0
+      API_URL: "http://api:4000"
+      RABBITMQ_HOST: conflix-mq
+    volumes:
+      - ./:/app
+      - root_stack:/root/.stack
+      - project_stack:/app/.stack-work
+    depends_on:
+      api:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+
   db:
     image: postgres:alpine3.22
     healthcheck:
@@ -94,7 +124,6 @@ services:
       retries: 20
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-
 
 volumes:
   root_stack:
