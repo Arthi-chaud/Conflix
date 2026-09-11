@@ -20,6 +20,8 @@ source-repository head
   location: https://github.com/githubuser/matcher
 
 library
+  exposed-modules:
+      Conflix.Matcher.Matcher
   other-modules:
       Paths_conflix_matcher
   autogen-modules:

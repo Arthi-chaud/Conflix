@@ -1,0 +1,59 @@
+name: "Matcher"
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'matcher/**'
+      - 'common/**'
+      - 'stack.yaml.lock' 
+      - '.github/actions/setup-haskell/*'
+      - '.github/workflows/matcher.yml'
+
+jobs:
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Haskell
+        uses: ./.github/actions/setup-haskell
+      - name: Build
+        run: stack build conflix-matcher --fast
+
+  Format:
+    runs-on: ubuntu-latest
+    needs: ["Build"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: "Run Fourmolu"
+        uses: haskell-actions/run-fourmolu@v13
+        with:
+          version: "0.19.0.1"
+          pattern: |
+            matcher/app/**
+            matcher/src/**
+            matcher/test/**
+
+  Lint:
+    runs-on: ubuntu-latest
+    needs: ["Build"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: "Set up HLint"
+        uses: haskell-actions/hlint-setup@v2
+        with:
+          version: "3.10"
+      - name: "Run HLint"
+        uses: haskell-actions/hlint-run@v2
+        with:
+          path: '["matcher/app", "matcher/src"]'
+          fail-on: warning
+
+  Test:
+    runs-on: ubuntu-latest
+    needs: ["Build"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Haskell
+        uses: ./.github/actions/setup-haskell
+      - name: Run tests
+        run: stack test conflix-matcher
