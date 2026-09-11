@@ -1,7 +1,7 @@
 FROM haskell:9.8.4-slim-bullseye
+RUN echo "Acquire::Check-Valid-Until false;" | tee -a /etc/apt/apt.conf.d/10-nocheckvalid
 
 RUN stack install --resolver lts-23.28 ghcid
-
 RUN apt update -y && apt install --no-install-recommends -y \
     liblzma-dev \
     pkg-config
