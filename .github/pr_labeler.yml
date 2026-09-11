@@ -11,6 +11,10 @@ scanner:
 - changed-files:
   - any-glob-to-any-file: ['scanner/**', '.github/workflows/scanner.*']
 
+matcher:
+- changed-files:
+  - any-glob-to-any-file: ['matcher/**', '.github/workflows/matcher.*']
+
 images:
 - changed-files:
   - any-glob-to-any-file: ['images/**', '.github/workflows/images.*']
