@@ -2,6 +2,9 @@ module Conflix.Common.Mq (
     -- * Handle
     MqHandle,
 
+    -- * Attach message handle
+    attachToMq,
+
     -- * Send message
     sendToMq,
 
@@ -60,6 +63,14 @@ sendToMq payload MqHandle{..} =
     void $
         AMQP.publishMsg channel exchangeName routingKey $
             AMQP.newMsg{AMQP.msgDeliveryMode = Just AMQP.Persistent, AMQP.msgBody = Aeson.encode payload}
+
+attachToMq :: Logger -> MqHandle -> (Aeson.Object -> IO ()) -> IO ()
+attachToMq logger MqHandle{..} callback = void $
+    AMQP.consumeMsgs channel queueName AMQP.Ack $
+        \(msg, env) ->
+            AMQP.ackEnv env >> case Aeson.eitherDecode (AMQP.msgBody msg) of
+                Left err -> logger LogAttention "Failed to parse mesage" ["error" .= err]
+                Right obj -> callback obj
 
 closeMqConnection :: MqHandle -> IO ()
 closeMqConnection MqHandle{..} = do
