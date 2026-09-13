@@ -21,7 +21,8 @@ source-repository head
 
 library
   exposed-modules:
-      Conflix.Matcher.Matcher
+      Conflix.Matcher.Providers.Discogs
+      Conflix.Matcher.Providers.Internal
   other-modules:
       Paths_conflix_matcher
   autogen-modules:
@@ -52,7 +53,9 @@ library
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans
   build-depends:
       base >=4.7 && <5
+    , bytestring
     , conflix-common
+    , text
   default-language: Haskell2010
 
 executable matcher
@@ -87,8 +90,10 @@ executable matcher
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
+    , bytestring
     , conflix-common
     , conflix-matcher
+    , text
   default-language: Haskell2010
 
 test-suite matcher-test
@@ -124,7 +129,9 @@ test-suite matcher-test
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wno-orphans -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
+    , bytestring
     , conflix-common
     , conflix-matcher
     , hspec
+    , text
   default-language: Haskell2010
