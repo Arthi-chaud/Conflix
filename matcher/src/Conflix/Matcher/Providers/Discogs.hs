@@ -10,38 +10,23 @@ module Conflix.Matcher.Providers.Discogs (
     readDiscogsSettings,
 ) where
 
-import Conflix.Common.Env (getEnvNotNull)
 import Conflix.Common.Logger
-import Conflix.Matcher.Providers.Internal
+import qualified Conflix.Matcher.Providers.Discogs.Features as Features
+import qualified Conflix.Matcher.Providers.Discogs.Models as Discogs
+import Conflix.Matcher.Providers.Discogs.Settings
 import qualified Data.ByteString as BS
 import qualified Data.Text as T
 
-type DiscogsApiKey = String
-
-data DiscogsSettings
-    = DiscogsDisabled
-    | DiscogsEnabled DiscogsApiKey
-    deriving stock (Eq, Show)
-
-readDiscogsSettings :: Logger -> IO DiscogsSettings
-readDiscogsSettings logger = do
-    isEnabled <- readProviderToggleEnvVar "DISCOGS"
-    logProviderEnabled "Discogs" isEnabled logger
-    if isEnabled
-        then pure DiscogsDisabled
-        else DiscogsEnabled <$> getEnvNotNull "DISCOGS_API_KEY"
-
-data DiscogsArtist
 data Discogs = Discogs
-    { getArtistByName :: T.Text -> IO (Maybe DiscogsArtist)
-    , getArtistImage :: DiscogsArtist -> IO (Maybe BS.ByteString)
-    , getArtistDescription :: DiscogsArtist -> Maybe T.Text
+    { getArtistByName :: T.Text -> IO (Maybe Discogs.Artist)
+    , getArtistImage :: Discogs.Artist -> IO (Maybe BS.ByteString)
+    , getArtistDescription :: Discogs.Artist -> Maybe T.Text
     }
 
-mkDiscogs :: DiscogsSettings -> Maybe Discogs
-mkDiscogs = \case
+mkDiscogs :: DiscogsSettings -> Logger -> Maybe Discogs
+mkDiscogs settings logger = case settings of
     DiscogsDisabled -> Nothing
-    DiscogsEnabled apiKey -> Just (discogs apiKey)
+    DiscogsEnabled apiKey -> Just (discogs apiKey logger)
 
-discogs :: DiscogsApiKey -> Discogs
-discogs _ = Discogs{..}
+discogs :: DiscogsApiKey -> Logger -> Discogs
+discogs apiKey logger = Discogs{getArtistByName = Features.getArtistByName apiKey logger}
