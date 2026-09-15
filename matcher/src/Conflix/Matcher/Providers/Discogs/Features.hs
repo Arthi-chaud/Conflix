@@ -1,3 +1,4 @@
+{- HLINT ignore "Redundant id" -}
 module Conflix.Matcher.Providers.Discogs.Features (
     getArtistByName,
     getArtistById,
