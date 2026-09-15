@@ -29,4 +29,9 @@ mkDiscogs settings logger = case settings of
     DiscogsEnabled apiKey -> Just (discogs apiKey logger)
 
 discogs :: DiscogsApiKey -> Logger -> Discogs
-discogs apiKey logger = Discogs{getArtistByName = Features.getArtistByName apiKey logger}
+discogs apiKey logger =
+    Discogs
+        { getArtistByName = Features.getArtistByName apiKey logger
+        , getArtistImage = Features.getArtistImage apiKey logger
+        , getArtistDescription = Features.getArtistDescription
+        }

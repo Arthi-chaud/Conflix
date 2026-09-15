@@ -1,4 +1,10 @@
-module Conflix.Matcher.Providers.Discogs.Features (getArtistByName) where
+module Conflix.Matcher.Providers.Discogs.Features (
+    getArtistByName,
+    getArtistById,
+    getArtistImage,
+    pickArtistImage,
+    getArtistDescription,
+) where
 
 import Conflix.Common.Logger
 import qualified Conflix.Matcher.Providers.Discogs.Models as Discogs
@@ -10,8 +16,8 @@ import Control.Monad.Trans.Reader
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Types as Aeson
 import Data.Bifunctor
-import qualified Data.ByteString as BS
-import Data.List (find)
+import qualified Data.ByteString.Char8 as BS
+import Data.List (find, sortBy, uncons)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 import qualified Network.HTTP.Client as HTTP
@@ -45,16 +51,46 @@ getArtistByName apiKey logger artistName = runDiscogs apiKey logger $ do
         Nothing -> do
             logMessage LogTrace "No matching artist found" ["artist" .= artistName]
             hoistMaybe Nothing
-    fetch_ @Discogs.Artist
-        ("/artists/" <> show hit.id)
-        []
+    mkDiscogs $ getArtistById apiKey logger hit.id
   where
     -- NOTE: The 'replace' is to support '&' and 'and' interchange-ably
     slugify = T.replace "-and-" "-" . Slugify.slugify
 
+getArtistById :: DiscogsApiKey -> Logger -> Discogs.Id -> IO (Maybe Discogs.Artist)
+getArtistById apiKey logger aId =
+    runDiscogs apiKey logger $
+        fetch_ @Discogs.Artist ("/artists/" <> show aId) []
+
+getArtistDescription :: Discogs.Artist -> Maybe T.Text
+getArtistDescription = (.profile)
+
+getArtistImage :: DiscogsApiKey -> Logger -> Discogs.Artist -> IO (Maybe BS.ByteString)
+getArtistImage apiKey logger artist = runDiscogs apiKey logger $ do
+    image <- hoistMaybe $ pickArtistImage artist
+    eImageBs <- lift $ lift $ try @IOException $ do
+        initReq <- HTTP.parseRequest (T.unpack image.url)
+        let req = initReq{HTTP.requestHeaders = headers apiKey}
+        res <- HTTP.httpBS req
+        return $ HTTP.responseBody res
+    case eImageBs of
+        Right imageBs -> pure imageBs
+        Left err -> do
+            logMessage LogAttention "Failed to get image from Discogs" ["error" .= displayException err]
+            hoistMaybe Nothing
+
+pickArtistImage :: Discogs.Artist -> Maybe Discogs.Image
+pickArtistImage Discogs.Artist{images} = fst <$> uncons (sortBy (\a b -> rankByAspectRatio a `compare` rankByAspectRatio b) images)
+  where
+    rankByAspectRatio = (\r -> abs (r - (2 / 3))) . imageAspectRatio
+    imageAspectRatio :: Discogs.Image -> Double
+    imageAspectRatio image =
+        if image.height == 0
+            then 1
+            else fromIntegral image.width / fromIntegral image.height
+
 fetch_ :: (Aeson.FromJSON a) => String -> [(BS.ByteString, BS.ByteString)] -> Discogs a
 fetch_ url queryParams = do
-    logger <- lift $ asks snd
+    (apiKey, logger) <- lift ask
     mkDiscogs $ do
         eres <- try @IOException $ do
             initReq <- HTTP.parseRequest ("https://api.discogs.com" <> url)
@@ -62,12 +98,12 @@ fetch_ url queryParams = do
                     HTTP.setQueryString
                         (second Just <$> queryParams)
                         ( initReq
-                            { HTTP.requestHeaders = headers
+                            { HTTP.requestHeaders = headers apiKey
                             }
                         )
-            res <- HTTP.httpJSONEither req
-            case HTTP.responseBody res of
-                Left parseError -> Nothing <$ logResponseParseError logger (displayException parseError)
+            res <- HTTP.httpLBS req
+            case Aeson.eitherDecode (HTTP.responseBody res) of
+                Left parseError -> Nothing <$ logResponseParseError logger parseError
                 Right json -> do
                     if HTTP.getResponseStatusCode res > 200
                         then Nothing <$ logBadRequest logger json
@@ -88,8 +124,11 @@ fetch_ url queryParams = do
             LogAttention
             "Invalid request"
             ["error" .= parseError]
-    headers =
-        [ ("Accept-Encoding", "gzip")
-        , ("Accept", "application/vnd.discogs.v2.plaintext+json")
-        , ("User-Agent", "Conflix Matcher/v0.0.1")
-        ]
+
+headers :: DiscogsApiKey -> HTTP.RequestHeaders
+headers apiKey =
+    [ ("Accept-Encoding", "gzip")
+    , ("Accept", "application/vnd.discogs.v2.plaintext+json")
+    , ("User-Agent", "Conflix Matcher/v0.0.1")
+    , ("Authorization", "Discogs token=" <> BS.pack apiKey)
+    ]

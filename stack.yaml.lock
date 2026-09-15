@@ -40,6 +40,13 @@ packages:
   original:
     hackage: servant-queryparam-server-2.0.0
 - completed:
+    hackage: slugify-0.1.0.2@sha256:b16f953401390212faf0450f6044f9c9a44ee07370995ab01dc46d3394e14c7a,1396
+    pantry-tree:
+      sha256: a8069e3ad41fa69077b342c7f5e1500852176bda095482347f89a83ef188a5bd
+      size: 431
+  original:
+    hackage: slugify-0.1.0.2
+- completed:
     commit: a58d0067e0a646b5c56f9def643c10df4309c530
     git: https://github.com/phdavis1027/JuicyPixels-blurhash.git
     name: JuicyPixels-blurhash
