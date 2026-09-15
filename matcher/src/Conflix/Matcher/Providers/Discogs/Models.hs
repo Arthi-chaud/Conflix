@@ -10,8 +10,9 @@ module Conflix.Matcher.Providers.Discogs.Models (
     Image (..),
 ) where
 
-import Data.Aeson ((.:))
+import Data.Aeson ((.:), (.:?))
 import qualified Data.Aeson as Aeson
+import Data.Functor
 import qualified Data.Text as T
 import GHC.Generics
 
@@ -41,10 +42,14 @@ instance Aeson.FromJSON Image where
 
 data Artist = Artist
     { id :: Int
-    , profile :: T.Text
+    , profile :: Maybe T.Text
     , images :: [Image]
-    , uri :: T.Text
     }
     deriving stock (Generic)
 
-instance Aeson.FromJSON Artist
+instance Aeson.FromJSON Artist where
+    parseJSON = Aeson.withObject "Discogs Artist" $ \obj ->
+        Artist
+            <$> obj .: "id"
+            <*> (obj .:? "profile_plaintext" <&> fmap (T.replace "\r\n" "\n"))
+            <*> obj .: "images"

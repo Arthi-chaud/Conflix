@@ -13,6 +13,7 @@ extra-deps:
   - servant-queryparam-core-2.0.1
   - servant-queryparam-openapi3-2.0.0
   - servant-queryparam-server-2.0.0
+  - slugify-0.1.0.2
   - git: https://github.com/phdavis1027/JuicyPixels-blurhash.git
     commit: a58d0067e0a646b5c56f9def643c10df4309c530
 
