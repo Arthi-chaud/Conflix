@@ -10,8 +10,10 @@ description: Matcher for Conflix
 
 dependencies:
   - base >= 4.7 && < 5
+  - aeson
   - bytestring
   - conflix-common
+  - transformers
   - text
 
 ghc-options:
@@ -51,6 +53,10 @@ default-extensions:
 
 library:
   source-dirs: src
+  dependencies:
+    - http-client
+    - http-conduit
+    - slugify
 
 executables:
   matcher:
