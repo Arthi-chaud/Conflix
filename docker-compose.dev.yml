@@ -112,7 +112,7 @@ services:
       retries: 10
     env_file: .env
   mq:
-    image: rabbitmq:4.3.5-alpine
+    image: rabbitmq:4.3.6-alpine
     hostname: conflix-mq
     environment:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
