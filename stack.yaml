@@ -20,3 +20,5 @@ extra-deps:
 allow-newer: true
 allow-newer-deps:
   - JuicyPixels-blurhash
+
+notify-if-nix-on-path: false
