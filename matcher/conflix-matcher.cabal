@@ -26,6 +26,10 @@ library
       Conflix.Matcher.Providers.Discogs.Models
       Conflix.Matcher.Providers.Discogs.Settings
       Conflix.Matcher.Providers.Internal
+      Conflix.Matcher.Providers.Tmdb
+      Conflix.Matcher.Providers.Tmdb.Api
+      Conflix.Matcher.Providers.Tmdb.Models
+      Conflix.Matcher.Providers.Tmdb.Settings
   other-modules:
       Paths_conflix_matcher
   autogen-modules:
@@ -63,6 +67,7 @@ library
     , http-conduit
     , slugify
     , text
+    , time
     , transformers
   default-language: Haskell2010
 
@@ -103,6 +108,7 @@ executable matcher
     , conflix-common
     , conflix-matcher
     , text
+    , time
     , transformers
   default-language: Haskell2010
 
@@ -146,5 +152,6 @@ test-suite matcher-test
     , conflix-matcher
     , hspec
     , text
+    , time
     , transformers
   default-language: Haskell2010
