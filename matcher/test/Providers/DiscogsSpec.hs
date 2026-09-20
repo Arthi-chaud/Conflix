@@ -18,6 +18,8 @@ spec =
             it "Special Character (!)" $ searchedArtistIdShouldBe "P!nk" 36988
             it "Use '&' instead of 'and'" $ searchedArtistIdShouldBe "Christine and The Queens" 2714640
             it "Use '+' instead of 'and'" $ searchedArtistIdShouldBe "Florence + The Machine" 994835
+        -- TODO:
+        -- it "Handle extra leading 'the'" $ searchedArtistIdShouldBe "The Black Eyed Peas" 79759
         describe "Pick Image" $ do
             it "Picks image with closest aspect ratio" $ \api -> do
                 martist <- api.getArtist 9663
