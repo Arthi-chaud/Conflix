@@ -12,26 +12,30 @@ module Conflix.Matcher.Providers.Discogs.Models (
 
 import Data.Aeson ((.:), (.:?))
 import qualified Data.Aeson as Aeson
+import qualified Data.Aeson.TH as Aeson
 import Data.Functor
 import qualified Data.Text as T
-import GHC.Generics
 
 type Id = Int
 
 newtype SearchResults a = Search
     { results :: [a]
     }
-    deriving stock (Generic)
-instance (Aeson.FromJSON a) => Aeson.FromJSON (SearchResults a)
+
+$(Aeson.deriveFromJSON Aeson.defaultOptions ''SearchResults)
 
 data ArtistSearchResult = ArtistSearchResult
     { title :: T.Text
     , id :: Id
     }
-    deriving stock (Generic)
-instance Aeson.FromJSON ArtistSearchResult
 
-data Image = Image {height :: Int, width :: Int, url :: T.Text}
+$(Aeson.deriveFromJSON Aeson.defaultOptions ''ArtistSearchResult)
+
+data Image = Image
+    { height :: Int
+    , width :: Int
+    , url :: T.Text
+    }
 
 instance Aeson.FromJSON Image where
     parseJSON = Aeson.withObject "Discogs Image" $ \obj ->
@@ -45,7 +49,6 @@ data Artist = Artist
     , profile :: Maybe T.Text
     , images :: [Image]
     }
-    deriving stock (Generic)
 
 instance Aeson.FromJSON Artist where
     parseJSON = Aeson.withObject "Discogs Artist" $ \obj ->
