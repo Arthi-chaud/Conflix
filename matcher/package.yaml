@@ -13,6 +13,7 @@ dependencies:
   - aeson
   - bytestring
   - conflix-common
+  - time
   - transformers
   - text
 
