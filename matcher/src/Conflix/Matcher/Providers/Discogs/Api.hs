@@ -1,10 +1,10 @@
 {- HLINT ignore "Redundant id" -}
-module Conflix.Matcher.Providers.Discogs.Features (
-    getArtistByName,
-    getArtistById,
-    getArtistImage,
-    pickArtistImage,
-    getArtistDescription,
+module Conflix.Matcher.Providers.Discogs.Api (
+    Api (..),
+    api,
+    searchArtist_,
+    getArtist_,
+    getImage_,
 ) where
 
 import Conflix.Common.Logger
@@ -18,12 +18,25 @@ import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Types as Aeson
 import Data.Bifunctor
 import qualified Data.ByteString.Char8 as BS
-import Data.List (find, sortBy, uncons)
+import Data.Maybe
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 import qualified Network.HTTP.Client as HTTP
 import qualified Network.HTTP.Simple as HTTP
-import qualified Text.Slugify as Slugify
+
+data Api = Api
+    { searchArtist :: T.Text -> IO [Discogs.ArtistSearchResult]
+    , getArtist :: Discogs.Id -> IO (Maybe Discogs.Artist)
+    , getImage :: Discogs.Image -> IO (Maybe BS.ByteString)
+    }
+
+api :: DiscogsApiKey -> Logger -> Api
+api apiKey logger =
+    Api
+        { searchArtist = searchArtist_ apiKey logger
+        , getArtist = getArtist_ apiKey logger
+        , getImage = getImage_ apiKey logger
+        }
 
 type Discogs = MaybeT (ReaderT (DiscogsApiKey, Logger) IO)
 
@@ -40,34 +53,22 @@ instance MonadLog Discogs where
         logger <- lift $ asks snd
         lift $ lift $ logger lvl msg pairs
 
-getArtistByName :: DiscogsApiKey -> Logger -> T.Text -> IO (Maybe Discogs.Artist)
-getArtistByName apiKey logger artistName = runDiscogs apiKey logger $ do
-    search <-
-        fetch_ @(Discogs.SearchResults Discogs.ArtistSearchResult)
-            "/database/search"
-            [("q", T.encodeUtf8 artistName), ("type", "artist")]
-    let artistSlug = slugify artistName
-    hit <- case find (\a -> slugify a.title == artistSlug) search.results of
-        Just a -> pure a
-        Nothing -> do
-            logMessage LogTrace "No matching artist found" ["artist" .= artistName]
-            hoistMaybe Nothing
-    mkDiscogs $ getArtistById apiKey logger hit.id
-  where
-    -- NOTE: The 'replace' is to support '&' and 'and' interchange-ably
-    slugify = T.replace "-and-" "-" . Slugify.slugify
+searchArtist_ :: DiscogsApiKey -> Logger -> T.Text -> IO [Discogs.ArtistSearchResult]
+searchArtist_ apiKey logger artistName =
+    fmap (fromMaybe []) <$> runDiscogs apiKey logger $ do
+        search <-
+            fetch_ @(Discogs.SearchResults Discogs.ArtistSearchResult)
+                "/database/search"
+                [("q", T.encodeUtf8 artistName), ("type", "artist")]
+        return search.results
 
-getArtistById :: DiscogsApiKey -> Logger -> Discogs.Id -> IO (Maybe Discogs.Artist)
-getArtistById apiKey logger aId =
+getArtist_ :: DiscogsApiKey -> Logger -> Discogs.Id -> IO (Maybe Discogs.Artist)
+getArtist_ apiKey logger aId =
     runDiscogs apiKey logger $
         fetch_ @Discogs.Artist ("/artists/" <> show aId) []
 
-getArtistDescription :: Discogs.Artist -> Maybe T.Text
-getArtistDescription = (.profile)
-
-getArtistImage :: DiscogsApiKey -> Logger -> Discogs.Artist -> IO (Maybe BS.ByteString)
-getArtistImage apiKey logger artist = runDiscogs apiKey logger $ do
-    image <- hoistMaybe $ pickArtistImage artist
+getImage_ :: DiscogsApiKey -> Logger -> Discogs.Image -> IO (Maybe BS.ByteString)
+getImage_ apiKey logger image = runDiscogs apiKey logger $ do
     eImageBs <- lift $ lift $ try @IOException $ do
         initReq <- HTTP.parseRequest (T.unpack image.url)
         let req = initReq{HTTP.requestHeaders = headers apiKey}
@@ -78,16 +79,6 @@ getArtistImage apiKey logger artist = runDiscogs apiKey logger $ do
         Left err -> do
             logMessage LogAttention "Failed to get image from Discogs" ["error" .= displayException err]
             hoistMaybe Nothing
-
-pickArtistImage :: Discogs.Artist -> Maybe Discogs.Image
-pickArtistImage Discogs.Artist{images} = fst <$> uncons (sortBy (\a b -> rankByAspectRatio a `compare` rankByAspectRatio b) images)
-  where
-    rankByAspectRatio = (\r -> abs (r - (2 / 3))) . imageAspectRatio
-    imageAspectRatio :: Discogs.Image -> Double
-    imageAspectRatio image =
-        if image.height == 0
-            then 1
-            else fromIntegral image.width / fromIntegral image.height
 
 fetch_ :: (Aeson.FromJSON a) => String -> [(BS.ByteString, BS.ByteString)] -> Discogs a
 fetch_ url queryParams = do
@@ -126,6 +117,7 @@ fetch_ url queryParams = do
             "Invalid request"
             ["error" .= parseError]
 
+{-# INLINE headers #-}
 headers :: DiscogsApiKey -> HTTP.RequestHeaders
 headers apiKey =
     [ ("Accept-Encoding", "gzip")
