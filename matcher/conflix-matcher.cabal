@@ -117,6 +117,7 @@ test-suite matcher-test
   main-is: Spec.hs
   other-modules:
       Providers.DiscogsSpec
+      Providers.TmdbSpec
       Paths_conflix_matcher
   autogen-modules:
       Paths_conflix_matcher
