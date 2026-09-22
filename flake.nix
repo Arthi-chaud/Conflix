@@ -28,11 +28,14 @@
             fourmolu # NOTE: putting this here get a prebuilt version
             # for swagger
             xz
-            # linker
-            zlib
-            # scanner
+            # for api
+            libpq
+            # for scanner
             pcre
-            # sql
+            # linker
+            pkg-config
+            zlib
+            # sql tools
             sleek
           ]);
 
