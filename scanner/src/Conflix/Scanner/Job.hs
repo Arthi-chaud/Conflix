@@ -29,7 +29,7 @@ import Data.Bifunctor
 import Data.Functor
 import Data.List (uncons)
 import Data.Maybe (fromMaybe)
-import Data.Swagger as Swagger
+import Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.Word
 import GHC.Generics
@@ -63,7 +63,7 @@ instance ToSchema JobProgress where
     declareNamedSchema =
         genericDeclareNamedSchema
             defaultSchemaOptions
-                { Swagger.fieldLabelModifier = camelTo2 '_' . drop 1
+                { OpenApi.fieldLabelModifier = camelTo2 '_' . drop 1
                 }
 
 initJobProgress :: JobProgress

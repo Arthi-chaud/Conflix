@@ -9,13 +9,13 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Package
 import qualified Conflix.Api.Repos.Package as Repo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "Package"
+    OpenApiTag "Package"
         :> "packages"
         :> ( ( Capture "id" UUID
                 :> IncludeQueryParam PackageInclude

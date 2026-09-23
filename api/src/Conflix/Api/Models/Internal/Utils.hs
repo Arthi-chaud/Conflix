@@ -20,8 +20,7 @@ import Data.Aeson.TH as Aeson
 import Data.Function
 import Data.Functor
 import Data.List (isPrefixOf)
-import qualified Data.Swagger as Swagger
-import qualified Data.Swagger.Schema as Schema
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Language.Haskell.TH
 import Language.Haskell.TH.Datatype
@@ -88,15 +87,15 @@ deriveRecordSerialiser tyName fieldPrefix = do
         proxy <- newName "proxy"
         instanceD
             (pure [])
-            [t|Schema.ToSchema $(conT tyName)|]
+            [t|OpenApi.ToSchema $(conT tyName)|]
             [ funD
-                'Schema.declareNamedSchema
+                'OpenApi.declareNamedSchema
                 [ clause
                     [varP proxy]
                     ( normalB
                         [|
-                            Schema.genericDeclareNamedSchema
-                                Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
+                            OpenApi.genericDeclareNamedSchema
+                                OpenApi.defaultSchemaOptions{OpenApi.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
                                 $(varE proxy)
                             |]
                     )
@@ -115,15 +114,15 @@ deriveRecordParser tyName fieldPrefix = do
         proxy <- newName "proxy"
         instanceD
             (pure [])
-            [t|Schema.ToSchema $(conT tyName)|]
+            [t|OpenApi.ToSchema $(conT tyName)|]
             [ funD
-                'Schema.declareNamedSchema
+                'OpenApi.declareNamedSchema
                 [ clause
                     [varP proxy]
                     ( normalB
                         [|
-                            Schema.genericDeclareNamedSchema
-                                Schema.defaultSchemaOptions{Schema.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
+                            OpenApi.genericDeclareNamedSchema
+                                OpenApi.defaultSchemaOptions{OpenApi.fieldLabelModifier = toSnakeCase . uuidToId . dropPrefix $(litE $ stringL fieldPrefix)}
                                 $(varE proxy)
                             |]
                     )
@@ -139,18 +138,18 @@ deriveEnumSerialiser tyName = do
     toSchema <-
         instanceD
             (pure [])
-            [t|Schema.ToSchema $(conT tyName)|]
+            [t|OpenApi.ToSchema $(conT tyName)|]
             [ funD
-                'Schema.declareNamedSchema
+                'OpenApi.declareNamedSchema
                 [ clause
                     [wildP]
                     ( normalB
                         [|
                             pure $
-                                Swagger.NamedSchema (Just $(litE $ StringL $ nameBase tyName)) $
+                                OpenApi.NamedSchema (Just $(litE $ StringL $ nameBase tyName)) $
                                     mempty
-                                        & Swagger.type_ ?~ Swagger.SwaggerString
-                                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
+                                        & OpenApi.type_ ?~ OpenApi.OpenApiString
+                                        & OpenApi.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
                             |]
                     )
                     []
@@ -163,11 +162,11 @@ deriveEnumParser :: Name -> DecsQ
 deriveEnumParser tyName = do
     paramSchema <-
         [d|
-            instance Swagger.ToParamSchema $(conT tyName) where
+            instance OpenApi.ToParamSchema $(conT tyName) where
                 toParamSchema _ =
                     mempty
-                        & Swagger.type_ ?~ Swagger.SwaggerString
-                        & Swagger.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
+                        & OpenApi.type_ ?~ OpenApi.OpenApiString
+                        & OpenApi.enum_ ?~ map Enum.toString ([minBound .. maxBound] :: [$(conT tyName)])
             |]
     fromJson <-
         instanceD

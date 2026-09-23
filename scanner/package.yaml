@@ -22,7 +22,7 @@ dependencies:
   - mtl
   - servant
   - servant-server
-  - servant-swagger
+  - servant-openapi3
   - text
   - template-haskell
   - time
@@ -71,8 +71,8 @@ library:
     - haskell-ffprobe
     - http-conduit
     - http-client
+    - openapi3
     - process
-    - swagger2
     - uuid
 
 executables:

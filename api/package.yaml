@@ -19,8 +19,8 @@ dependencies:
   - mtl
   - scientific
   - servant
+  - servant-openapi3
   - servant-server
-  - servant-swagger
   - uuid
 ghc-options:
   - -Wall
@@ -78,15 +78,16 @@ library:
     - hasql-pool
     - hasql-migration
     - hasql-transaction
+    - insert-ordered-containers
     - JuicyPixels
     - JuicyPixels-extra
     - JuicyPixels-blurhash
     - rel8
+    - openapi3
     - servant-multipart
     - servant-queryparam-core
     - servant-queryparam-openapi3
     - servant-queryparam-server
-    - swagger2
     - template-haskell
     - th-abstraction
     - time

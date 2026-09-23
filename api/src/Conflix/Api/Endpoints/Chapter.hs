@@ -7,14 +7,14 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Chapter
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Chapter as Repo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Control.Monad
 import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "Chapter"
+    OpenApiTag "Chapter"
         :> "chapters"
         :> ( ( Capture "id" UUID
                 :> IncludeQueryParam ChapterInclude

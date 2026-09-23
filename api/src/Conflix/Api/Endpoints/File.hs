@@ -9,8 +9,8 @@ import Conflix.Api.Models.Image (Image (..))
 import qualified Conflix.Api.Repos.File as Repo
 import qualified Conflix.Api.Repos.Image as Repo
 import Conflix.Common.Image (deleteImageDir)
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Control.Monad
 import Control.Monad.IO.Class
 import Control.Monad.Reader
@@ -20,7 +20,7 @@ import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "File"
+    OpenApiTag "File"
         :> "files"
         :> ( ( "filter-unknown"
                 :> Summary "Filter a list of filepath. Returns the ones that are not known"

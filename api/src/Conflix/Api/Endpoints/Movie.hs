@@ -9,13 +9,13 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Movie
 import qualified Conflix.Api.Repos.Movie as Repo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "Movie"
+    OpenApiTag "Movie"
         :> "movies"
         :> ( ( Capture "id" UUID
                 :> IncludeQueryParam MovieInclude

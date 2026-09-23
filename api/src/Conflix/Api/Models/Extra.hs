@@ -19,7 +19,7 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package (Package)
 import Data.Int
-import Data.Swagger (ToSchema)
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -73,7 +73,7 @@ $(deriveEnumParser ''ExtraSortingKey)
 
 data ExtraFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, extra_type :: Maybe ExtraType}
     deriving stock (Eq, Show, Generic)
-instance ToSchema ExtraFilter
+instance OpenApi.ToSchema ExtraFilter
 
 instance FromDbToModel (Db.Extra Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Extra where
     toModel (extra, thumbnail, package, artist, file) = Extra{..}

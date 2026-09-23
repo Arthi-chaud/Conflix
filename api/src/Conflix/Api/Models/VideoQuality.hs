@@ -5,8 +5,7 @@ module Conflix.Api.Models.VideoQuality (VideoQuality (..)) where
 import Conflix.Api.Db.Models.VideoQuality
 import Data.Aeson
 import Data.Char (toLower)
-import Data.Swagger
-import qualified Data.Swagger.Schema as Schema
+import qualified Data.OpenApi.Schema as OpenApi
 import qualified Data.Text as T
 
 _encodeVideoQuality :: String -> String
@@ -34,7 +33,9 @@ instance FromJSON VideoQuality where
         _ -> fail "Invalid value for video quality"
     parseJSON v = fail $ "Expected a string, got: " ++ show v
 
-instance ToSchema VideoQuality where
+instance OpenApi.ToSchema VideoQuality where
     declareNamedSchema =
-        Schema.genericDeclareNamedSchema $
-            Schema.defaultSchemaOptions{Schema.fieldLabelModifier = _encodeVideoQuality}
+        OpenApi.genericDeclareNamedSchema $
+            OpenApi.defaultSchemaOptions
+                { OpenApi.fieldLabelModifier = _encodeVideoQuality
+                }
