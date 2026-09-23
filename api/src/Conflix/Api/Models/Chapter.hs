@@ -17,7 +17,7 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Movie
 import Data.Int
-import Data.Swagger (ToSchema)
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.UUID
 import GHC.Generics
@@ -52,7 +52,7 @@ $(deriveEnumParser ''ChapterSortingKey)
 
 data ChapterFilter = Filter {movie :: Maybe UUID, artist :: Maybe UUID} deriving stock (Eq, Show, Generic)
 
-instance ToSchema ChapterFilter
+instance OpenApi.ToSchema ChapterFilter
 
 instance FromDbToModel (Db.Chapter Db.Result, Includeable (Maybe Image), Includeable Movie, Includeable Artist) Chapter where
     toModel (Db.Chapter{..}, thumbnail, movie, artist) = Chapter{..}

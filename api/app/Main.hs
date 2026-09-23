@@ -17,7 +17,6 @@ import Control.Monad.Reader (runReaderT)
 import Network.Wai
 import Network.Wai.Handler.Warp
 import Servant
-import Servant.Swagger.Record ()
 import Servant.Swagger.UI
 
 type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints

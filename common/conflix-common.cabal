@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -26,9 +26,9 @@ library
       Conflix.Common.Image
       Conflix.Common.Logger
       Conflix.Common.Mq
+      Conflix.Common.OpenApi
       Conflix.Common.Port
       Conflix.Common.Server
-      Conflix.Common.Swagger
   other-modules:
       Paths_conflix_common
   autogen-modules:
@@ -63,11 +63,11 @@ library
     , log-base
     , microlens
     , mtl
+    , openapi3
     , scientific
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
-    , swagger2
     , text
     , time
     , unix

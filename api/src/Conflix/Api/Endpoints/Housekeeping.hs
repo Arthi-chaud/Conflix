@@ -2,11 +2,11 @@ module Conflix.Api.Endpoints.Housekeeping (API, endpoints) where
 
 import Conflix.Api.App
 import Conflix.Api.Housekeeping (runHousekeeping)
-import Conflix.Common.Swagger
+import Conflix.Common.OpenApi
 import Servant
 
 type API =
-    SwaggerTag "Housekeeping"
+    OpenApiTag "Housekeeping"
         :> "housekeeping"
         :> Summary "Run housekeeping tasks"
         :> PostNoContent

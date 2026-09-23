@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -78,7 +78,6 @@ library
       Conflix.Api.Repos.Internal.Utils
       Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
-      Servant.Swagger.Record
   other-modules:
       Paths_conflix_api
   autogen-modules:
@@ -121,18 +120,19 @@ library
     , hasql-migration
     , hasql-pool
     , hasql-transaction
+    , insert-ordered-containers
     , microlens
     , mtl
+    , openapi3
     , rel8
     , scientific
     , servant
     , servant-multipart
+    , servant-openapi3
     , servant-queryparam-core
     , servant-queryparam-openapi3
     , servant-queryparam-server
     , servant-server
-    , servant-swagger
-    , swagger2
     , template-haskell
     , text
     , th-abstraction
@@ -181,8 +181,8 @@ executable api
     , mtl
     , scientific
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
     , servant-swagger-ui
     , text
     , uuid
@@ -259,8 +259,8 @@ test-suite api-test
     , rel8
     , scientific
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
     , text
     , time
     , uuid

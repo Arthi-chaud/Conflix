@@ -10,7 +10,7 @@ import Conflix.Api.Models.VideoQuality (VideoQuality)
 import Data.Aeson (FromJSON)
 import Data.Data
 import Data.Int
-import Data.Swagger
+import qualified Data.OpenApi as OpenApi
 import Data.Text
 import qualified Data.Text as T
 import Data.Time
@@ -42,15 +42,15 @@ $(deriveRecordSerialiser ''UpdateFile "")
 
 newtype FileFilter = Filter {directory :: Maybe Text} deriving stock (Eq, Show, Generic)
 
-instance ToSchema FileFilter where
+instance OpenApi.ToSchema FileFilter where
     declareNamedSchema _ = do
-        let directorySchema = toSchema (Proxy :: Proxy Text) & (format ?~ "byte") & description ?~ "Base64-encoded path prefix to filter files by"
+        let directorySchema = OpenApi.toSchema (Proxy :: Proxy Text) & (OpenApi.format ?~ "byte") & OpenApi.description ?~ "Base64-encoded path prefix to filter files by"
         return $
-            NamedSchema (Just "FileFilter") $
+            OpenApi.NamedSchema (Just "FileFilter") $
                 mempty
-                    & type_ ?~ SwaggerObject
-                    & properties
-                        .~ [("directory", Inline directorySchema)]
+                    & OpenApi.type_ ?~ OpenApi.OpenApiObject
+                    & OpenApi.properties
+                        .~ [("directory", OpenApi.Inline directorySchema)]
 
 instance FromDbToModel (Db.File Db.Result) File where
     toModel file = File{..}

@@ -14,7 +14,7 @@ import Conflix.Api.Models.Includeable
 import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Swagger (ToSchema)
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -62,7 +62,7 @@ data PackageFilter = Filter
     , name :: Maybe T.Text
     }
     deriving stock (Eq, Show, Generic)
-instance ToSchema PackageFilter
+instance OpenApi.ToSchema PackageFilter
 
 instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
     toModel (Db.Package{..}, poster, banner, artist) = Package{..}

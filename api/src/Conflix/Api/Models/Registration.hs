@@ -25,12 +25,15 @@ import Conflix.Api.Models.Movie (MovieType)
 import Conflix.Api.Models.VideoQuality (VideoQuality)
 import Control.Applicative ((<|>))
 import Data.Aeson
+import Data.Data
 import Data.Int
-import Data.Swagger (ToSchema)
+import Data.OpenApi (HasOneOf (oneOf))
+import qualified Data.OpenApi as OpenApi
 import Data.Text (Text)
 import Data.Time (UTCTime)
 import Data.UUID (UUID)
 import GHC.Generics
+import Lens.Micro
 
 data RegistrationError = FileAlreadyExists | InvalidFilePath | ExtraAlreadyExists | MovieAlreadyExists
 
@@ -87,11 +90,17 @@ deriveRecordParser ''FileDTO ""
 deriveRecordParser ''ExtraDTO ""
 deriveRecordParser ''MovieDTO ""
 deriveRecordParser ''PackageDTO ""
-deriving instance ToSchema VideoDTO
 deriveRecordParser ''RegistrationDTO ""
 
 instance FromJSON VideoDTO where
     parseJSON o = (Movie <$> parseJSON o) <|> (Extra <$> parseJSON o)
+instance OpenApi.ToSchema VideoDTO where
+    declareNamedSchema _ = do
+        movieSchema <- OpenApi.declareSchemaRef (Proxy :: Proxy MovieDTO)
+        extraSchema <- OpenApi.declareSchemaRef (Proxy :: Proxy ExtraDTO)
+        return $
+            OpenApi.NamedSchema (Just "VideoDTO") $
+                mempty & oneOf ?~ [movieSchema, extraSchema]
 
 data RegisteredItem = RegisteredItem
     { uuid :: UUID

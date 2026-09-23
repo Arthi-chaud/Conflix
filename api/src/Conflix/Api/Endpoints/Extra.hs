@@ -9,13 +9,13 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Extra
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Extra as Repo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "Extra"
+    OpenApiTag "Extra"
         :> "extras"
         :> ( ( Capture "id" UUID
                 :> IncludeQueryParam ExtraInclude

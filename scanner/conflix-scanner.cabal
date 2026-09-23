@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -102,12 +102,12 @@ library
     , microlens-mtl
     , microlens-th
     , mtl
+    , openapi3
     , pcre-heavy
     , process
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
-    , swagger2
     , template-haskell
     , text
     , time
@@ -158,8 +158,8 @@ executable scanner
     , mtl
     , pcre-heavy
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
     , servant-swagger-ui
     , template-haskell
     , text
@@ -216,8 +216,8 @@ test-suite scanner-test
     , mtl
     , pcre-heavy
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
     , template-haskell
     , text
     , time

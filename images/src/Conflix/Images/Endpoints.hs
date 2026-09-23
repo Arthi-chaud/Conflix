@@ -2,14 +2,14 @@ module Conflix.Images.Endpoints (Endpoints, endpoints) where
 
 import Conflix.Common.BuildInfo
 import Conflix.Common.Image (ImageQuality (Original), imagePath)
+import Conflix.Common.OpenApi (OpenApiTag)
 import Conflix.Common.Server (Error (NotFound), IndexResponse (..), mkError)
-import Conflix.Common.Swagger (SwaggerTag)
 import Conflix.Images.App
 import Control.Monad.IO.Class
 import Data.Aeson (camelTo2)
 import qualified Data.ByteString.Lazy as L
 import Data.List (elemIndex)
-import Data.Swagger
+import Data.OpenApi
 import qualified Data.Text as T
 import Data.UUID (UUID)
 import Lens.Micro
@@ -18,8 +18,8 @@ import Servant hiding (Endpoints)
 import System.Directory
 
 type Endpoints =
-    (SwaggerTag "Index" :> Summary "Index endpoint. Provides build number" :> Get '[JSON] IndexResponse)
-        :<|> (SwaggerTag "Images" :> (Capture "id" UUID :> Capture "quality" ImageQuality :> Get '[JPEG] JPEGImage))
+    (OpenApiTag "Index" :> Summary "Index endpoint. Provides build number" :> Get '[JSON] IndexResponse)
+        :<|> (OpenApiTag "Images" :> (Capture "id" UUID :> Capture "quality" ImageQuality :> Get '[JPEG] JPEGImage))
 
 endpoints :: ServerT Endpoints AppM
 endpoints = index :<|> streamFile
@@ -61,6 +61,6 @@ instance ToSchema JPEGImage where
             NamedSchema (Just "Image") $
                 mempty
                     & type_
-                        ?~ SwaggerString
+                        ?~ OpenApiString
                     & format
                         ?~ "binary"

@@ -9,13 +9,13 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Artist
 import Conflix.Api.Models.Includeable (With)
 import qualified Conflix.Api.Repos.Artist as Repo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Data.UUID
 import Servant
 
 type API =
-    SwaggerTag "Artist"
+    OpenApiTag "Artist"
         :> "artists"
         :> ( (Capture "id" UUID :> IncludeQueryParam ArtistInclude :> Summary "Get one artist" :> Get '[JSON] Artist)
                 :<|> ( FilterQueryParam ArtistFilter

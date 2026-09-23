@@ -18,11 +18,11 @@ dependencies:
   - microlens-mtl
   - microlens-th
   - mtl
+  - openapi3
   - text
   - servant
   - servant-server
-  - servant-swagger
-  - swagger2
+  - servant-openapi3
   - uuid
 
 ghc-options:
@@ -74,8 +74,8 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - conflix-images
+    - openapi3
     - servant-swagger-ui
-    - swagger2
     - wai
     - warp
 
