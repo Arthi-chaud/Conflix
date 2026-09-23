@@ -18,8 +18,8 @@ import Control.Monad
 import Data.Aeson
 import Data.ByteString.Char8 as BS
 import Data.Data
+import qualified Data.OpenApi as OpenApi
 import Data.Scientific
-import Data.Swagger
 import Data.Text
 import Data.Text.Encoding
 import GHC.Generics
@@ -28,7 +28,7 @@ import Network.HTTP.Types.Status
 import Network.Wai
 import Servant
 import Servant.API.ContentTypes
-import Servant.Swagger
+import Servant.OpenApi
 import System.Posix (Handler (Catch), installHandler, sigINT)
 
 onShutdown :: Logger -> IO () -> IO ()
@@ -69,11 +69,11 @@ logRequest req st logMsg =
         ]
 
 -- TODO: When the server is run in prod, specify to swagger the base path
-swaggerDoc :: forall endpoints. (HasSwagger endpoints) => Text -> Swagger
+swaggerDoc :: forall endpoints. (HasOpenApi endpoints) => Text -> OpenApi.OpenApi
 swaggerDoc appName =
-    toSwagger (Proxy :: Proxy endpoints)
-        & info
-            . title
+    toOpenApi (Proxy :: Proxy endpoints)
+        & OpenApi.info
+            . OpenApi.title
             .~ appName
 
 data IndexResponse = IndexResponse
@@ -83,12 +83,12 @@ data IndexResponse = IndexResponse
     deriving stock (Eq, Show, Generic)
 
 instance ToJSON IndexResponse
-instance ToSchema IndexResponse where
+instance OpenApi.ToSchema IndexResponse where
     declareNamedSchema proxy =
-        genericDeclareNamedSchema defaultSchemaOptions proxy
+        OpenApi.genericDeclareNamedSchema OpenApi.defaultSchemaOptions proxy
             & mapped
-                . schema
-                . example
+                . OpenApi.schema
+                . OpenApi.example
                 ?~ toJSON (IndexResponse "Generic welcome message" "v0.0.1")
 
 data Error = NotFound | Conflict | BadRequest | InternalError

@@ -18,8 +18,7 @@ import Conflix.Api.Models.Internal.Enum (StrEnum (toString))
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Conflix.Api.Models.Package
-import Data.Swagger (ToSchema (..))
-import Data.Swagger.Schema ()
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -67,7 +66,7 @@ $(deriveEnumParser ''MovieSortingKey)
 
 data MovieFilter = Filter {package :: Maybe UUID, artist :: Maybe UUID, movie_type :: Maybe MovieType}
     deriving stock (Eq, Show, Generic)
-instance ToSchema MovieFilter
+instance OpenApi.ToSchema MovieFilter
 
 instance FromDbToModel (Db.Movie Db.Result, Includeable (Maybe Image), Includeable Package, Includeable Artist, Includeable File) Movie where
     toModel (movie, thumbnail, package, artist, file) = Movie{..}

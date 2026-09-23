@@ -10,15 +10,16 @@ import Conflix.Api.Models.Internal.Utils
 import Data.Bifunctor
 import Data.ByteString.Lazy (ByteString)
 import qualified Data.ByteString.Lazy as BS
+import qualified Data.HashMap.Strict.InsOrd as InsOrd
 import Data.Int (Int64)
-import Data.Swagger
+import Data.OpenApi
 import qualified Data.Text as T
 import Data.UUID
 import Lens.Micro
 import Servant
 import Servant.Multipart
-import Servant.Swagger
-import Servant.Swagger.Internal (addParam)
+import Servant.OpenApi
+import Servant.OpenApi.Internal
 import Text.Printf
 
 data ImageUpload = ImageUpload
@@ -80,52 +81,69 @@ instance FromMultipart Mem ImageUpload where
             (Avatar, _) -> Just "Avatar images can only be linked to artists"
             (Thumbnail, _) -> Just "Thumbnail images can only be linked to movies,extras, or chapters"
 
--- Copied from https://github.com/ds-wizard/engine-backend/blob/c34df0cfc269cddc5894bf3c807179d0453df8f9/wizard-server/src/Wizard/Api/Resource/File/FileCreateSM.hs
+-- Originally from from https://github.com/ds-wizard/engine-backend/blob/c34df0cfc269cddc5894bf3c807179d0453df8f9/wizard-server/src/Wizard/Api/Resource/File/FileCreateSM.hs
+-- Used AI to adapt it for openapi3
 instance
-    (HasSwagger api) =>
-    HasSwagger (MultipartForm backend ImageUpload :> api)
+    (HasOpenApi api) =>
+    HasOpenApi (MultipartForm backend ImageUpload :> api)
     where
-    toSwagger _ = foldr addParam (toSwagger (Proxy :: Proxy api)) [resourceTargetField, resourceIdField, imageTypeField, image, imageTypeField, imagePathField]
+    toOpenApi _ =
+        toOpenApi (Proxy :: Proxy api)
+            & addRequestBody
+                ( mempty
+                    & description ?~ "Image upload"
+                    & required ?~ True
+                    & content
+                        .~ InsOrd.fromList
+                            [ ("multipart/form-data", mediaType)
+                            ]
+                )
       where
-        resourceTargetField =
-            mkParam
-                "resource_type"
-                "Type of the resource to link the image to"
-                (toParamSchema (Proxy :: Proxy ImageUploadTarget))
-        resourceIdField =
-            mkParam
-                "resource_id"
-                "UUID of the resource to link the image to"
-                (toParamSchema (Proxy :: Proxy UUID))
+        mediaType =
+            mempty
+                & schema ?~ Inline uploadSchema
+                & encoding
+                    .~ InsOrd.fromList
+                        [ ("image", imageEncoding)
+                        ]
 
-        imageTypeField =
-            mkParam
-                "image_type"
-                "Type of the image"
-                (toParamSchema (Proxy :: Proxy ImageType))
+        uploadSchema =
+            mempty
+                & type_ ?~ OpenApiObject
+                & properties
+                    .~ InsOrd.fromList
+                        [ ("resource_type", Inline resourceTargetSchema)
+                        , ("resource_id", Inline resourceIdSchema)
+                        , ("image_type", Inline imageTypeSchema)
+                        , ("image_path", Inline imagePathSchema)
+                        , ("image", Inline imageSchema)
+                        ]
+                & required
+                    .~ [ "resource_type"
+                       , "resource_id"
+                       , "image_type"
+                       , "image"
+                       ]
 
-        imagePathField =
-            mkParam
-                "image_path"
-                "Path to the image file, if stored in the library. Optional"
-                (toParamSchema (Proxy :: Proxy ImageType))
-                & required ?~ False
-        image =
-            mkParam
-                "image"
-                (T.pack $ printf "Image to upload (Max size: %s)" showMaxImageSize)
-                (mempty{_paramSchemaType = Just SwaggerFile})
-
-        mkParam paramname desc paramschema =
-            Param
-                { _paramName = paramname
-                , _paramDescription = Just desc
-                , _paramRequired = Just True
-                , _paramSchema =
-                    ParamOther
-                        ( mempty
-                            { _paramOtherSchemaIn = ParamFormData
-                            , _paramOtherSchemaParamSchema = paramschema
-                            }
+        resourceTargetSchema =
+            toParamSchema (Proxy :: Proxy ImageUploadTarget)
+        resourceIdSchema =
+            toParamSchema (Proxy :: Proxy UUID)
+        imageTypeSchema =
+            toParamSchema (Proxy :: Proxy ImageType)
+        imagePathSchema =
+            toParamSchema (Proxy :: Proxy ImageType)
+        imageSchema =
+            mempty
+                & type_ ?~ OpenApiString
+                & format ?~ "binary"
+                & description
+                    ?~ T.pack
+                        ( printf
+                            "Image to upload (Max size: %s)"
+                            showMaxImageSize
                         )
-                }
+
+        imageEncoding =
+            mempty
+                & Data.OpenApi.contentType ?~ "image/*"

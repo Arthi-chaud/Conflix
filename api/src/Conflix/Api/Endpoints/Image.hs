@@ -8,8 +8,8 @@ import Conflix.Api.Models.Image (Image)
 import Conflix.Api.Models.ImageUpload (ImageUpload)
 import qualified Conflix.Api.Repos.Image as Repo
 import Conflix.Common.Logger (logAttention_, logTrace_)
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Control.Concurrent (readChan, writeChan)
 import Control.Monad
 import Control.Monad.Reader (asks, liftIO)
@@ -20,7 +20,7 @@ import Servant.Multipart
 import Text.Printf
 
 type API =
-    SwaggerTag "Image"
+    OpenApiTag "Image"
         :> "images"
         :> ( ( Capture "id" UUID
                 :> Summary "Get info about an image"

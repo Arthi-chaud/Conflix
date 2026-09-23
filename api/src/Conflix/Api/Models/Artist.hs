@@ -9,7 +9,7 @@ import Conflix.Api.Models.Includeable (Includeable (NotIncluded))
 import Conflix.Api.Models.Internal.Enum
 import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
-import Data.Swagger
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.Time
 import Data.UUID
@@ -27,7 +27,7 @@ $(deriveRecordSerialiser ''Artist "artist")
 newtype ArtistFilter = Filter {name :: Maybe T.Text}
     deriving stock (Eq, Show, Generic)
 
-instance ToSchema ArtistFilter
+instance OpenApi.ToSchema ArtistFilter
 
 data ArtistInclude = ArtistImage deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum ArtistInclude where

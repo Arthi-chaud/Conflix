@@ -52,11 +52,11 @@ library:
     - log-base
     - microlens
     - mtl
+    - openapi3
     - scientific
     - servant
+    - servant-openapi3
     - servant-server
-    - servant-swagger
-    - swagger2
     - text
     - time
     - unix

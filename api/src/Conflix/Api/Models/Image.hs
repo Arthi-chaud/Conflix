@@ -22,7 +22,8 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson (ToJSON (toJSON))
 import Data.Bits
-import Data.Swagger
+import Data.OpenApi
+import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
 import Data.UUID (UUID)
 import Data.Word
@@ -43,12 +44,12 @@ toImageColor w = ImageColor (fromIntegral w .&. 0xffffff)
 instance ToJSON ImageColor where
     toJSON = toJSON . show
 
-instance ToSchema ImageColor where
+instance OpenApi.ToSchema ImageColor where
     declareNamedSchema _ =
         pure $
             NamedSchema (Just "ImageColor") $
                 mempty
-                    & type_ ?~ SwaggerString
+                    & type_ ?~ OpenApiString
                     & example ?~ "0xffffff"
                     & description ?~ "One prominent color from an image"
 
@@ -59,12 +60,12 @@ unsafeToBlurhash = Blurhash
 
 instance ToJSON Blurhash where
     toJSON (Blurhash t) = toJSON t
-instance ToSchema Blurhash where
+instance OpenApi.ToSchema Blurhash where
     declareNamedSchema _ =
         pure $
             NamedSchema (Just "Blurhash") $
                 mempty
-                    & type_ ?~ SwaggerString
+                    & type_ ?~ OpenApiString
                     & example ?~ "LGF5]+Yk^6#M@-5c,1J5@[or[Q6."
                     & description ?~ "Blurhash of an image"
                     & externalDocs ?~ ExternalDocs Nothing (URL "https://blurha.sh")

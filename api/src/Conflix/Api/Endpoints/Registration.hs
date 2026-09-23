@@ -3,12 +3,12 @@ module Conflix.Api.Endpoints.Registration (API, endpoints) where
 import Conflix.Api.App
 import Conflix.Api.Models.Registration
 import Conflix.Api.Registration (register)
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Servant
 
 type API =
-    SwaggerTag "Registration"
+    OpenApiTag "Registration"
         :> "register"
         :> Summary "Register a new video"
         :> ReqBody '[JSON] RegistrationDTO

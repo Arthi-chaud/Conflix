@@ -1,8 +1,8 @@
 module Conflix.Scanner.Endpoints (Endpoints, endpoints) where
 
 import Conflix.Common.BuildInfo
+import Conflix.Common.OpenApi
 import Conflix.Common.Server
-import Conflix.Common.Swagger
 import Conflix.Scanner.App
 import Conflix.Scanner.Job
 import Conflix.Scanner.Resources.Api.IO (apiIO)
@@ -17,13 +17,13 @@ import Control.Monad.IO.Class
 import Control.Monad.Reader
 import Data.Aeson
 import Data.Functor
-import Data.Swagger.Schema (ToSchema)
+import Data.OpenApi.Schema (ToSchema)
 import qualified Data.Text as T
 import GHC.Generics (Generic)
 import Servant hiding (Endpoints)
 
 type Endpoints =
-    SwaggerTag "Index"
+    OpenApiTag "Index"
         :> Summary "Index endpoint. Provides build number"
         :> Get '[JSON] IndexResponse
         :<|> TasksEndpoints
@@ -35,7 +35,7 @@ index :: AppM IndexResponse
 index = IndexResponse "Welcome to Conflix's Scanner" <$> liftIO buildTagOrCommit
 
 type TasksEndpoints =
-    ( SwaggerTag "Tasks"
+    ( OpenApiTag "Tasks"
         :> "tasks"
         :> ( Summary "Get Task Queue" :> Get '[JSON] TasksQueueResponse
                 :<|> Summary "Add Scanning task to queue" :> "scan" :> PostAccepted '[JSON] NoContent

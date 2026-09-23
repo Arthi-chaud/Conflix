@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -61,10 +61,10 @@ library
     , microlens-mtl
     , microlens-th
     , mtl
+    , openapi3
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
-    , swagger2
     , text
     , uuid
   default-language: Haskell2010
@@ -110,11 +110,11 @@ executable images
     , microlens-mtl
     , microlens-th
     , mtl
+    , openapi3
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
     , servant-swagger-ui
-    , swagger2
     , text
     , uuid
     , wai
@@ -164,10 +164,10 @@ test-suite images-test
     , microlens-mtl
     , microlens-th
     , mtl
+    , openapi3
     , servant
+    , servant-openapi3
     , servant-server
-    , servant-swagger
-    , swagger2
     , text
     , uuid
   default-language: Haskell2010
