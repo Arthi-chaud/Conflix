@@ -85,7 +85,7 @@ createFile path quality duration =
             insert $
                 Insert
                     { into = fileSchema
-                    , onConflict = DoNothing
+                    , onConflict = DoNothing Nothing
                     , rows =
                         values
                             [ Db.File

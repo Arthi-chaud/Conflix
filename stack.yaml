@@ -9,7 +9,8 @@ packages:
 
 extra-deps:
   - haskell-ffprobe-0.1.0.3
-  - rel8-1.7.0.0
+  - rel8-1.8.0.0
+  - rel8-internal-1.8.0.0
   - servant-queryparam-core-2.0.1
   - servant-queryparam-openapi3-2.0.0
   - servant-queryparam-server-2.0.0
