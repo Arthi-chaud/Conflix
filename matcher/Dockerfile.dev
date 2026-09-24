@@ -1,7 +1,6 @@
-FROM haskell:9.8.4-slim-bullseye
-RUN echo "Acquire::Check-Valid-Until false;" | tee -a /etc/apt/apt.conf.d/10-nocheckvalid
+FROM haskell:9.10.3-slim-bookworm
 
-RUN stack install --resolver lts-23.28 ghcid
+RUN stack install --resolver lts-24.60 ghcid
 RUN apt update -y && apt install --no-install-recommends -y \
     pkg-config
 
