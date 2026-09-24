@@ -9,6 +9,7 @@ import Data.Time.Clock
 import Data.UUID
 import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data MovieType = Concert | Documentary | RealMovie | OtherMovieType
     deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
@@ -26,8 +27,8 @@ data Movie f = Movie
     , artistPk :: Column f Int64
     , filePk :: Column f Int64
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Movie
 
 movieSchema :: TableSchema (Movie Name)
 movieSchema =

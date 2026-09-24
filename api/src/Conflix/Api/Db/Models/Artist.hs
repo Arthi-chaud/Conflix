@@ -6,8 +6,8 @@ import Data.Int
 import Data.Text
 import Data.Time.Clock
 import Data.UUID
-import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data Artist f = Artist
     { pk :: Column f Int64
@@ -16,8 +16,8 @@ data Artist f = Artist
     , registeredAt :: Column f UTCTime
     , imagePk :: Column f (Maybe Int64)
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Artist
 
 artistSchema :: TableSchema (Artist Name)
 artistSchema =
