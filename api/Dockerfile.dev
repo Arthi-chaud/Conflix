@@ -1,25 +1,11 @@
-FROM haskell:9.8.4-slim-bullseye
-RUN echo "Acquire::Check-Valid-Until false;" | tee -a /etc/apt/apt.conf.d/10-nocheckvalid
+FROM haskell:9.10.3-slim-bookworm
 
-RUN stack install --resolver lts-23.28 ghcid
-# Haskell PQ lib requires v14+, bullseye has v13
+RUN stack install --resolver lts-24.60 ghcid
 RUN apt-get update && \
-	apt-get install -y --no-install-recommends \
-	ca-certificates \
-	curl \
-	gnupg && \
-	mkdir -p /usr/share/postgresql-common/pgdg && \
-	curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
-	-o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc && \
-	echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] \
-	https://apt.postgresql.org/pub/repos/apt bullseye-pgdg main" \
-	> /etc/apt/sources.list.d/pgdg.list && \
-	apt-get update
-
-RUN apt update -y && apt install --no-install-recommends -y \
+	apt install --no-install-recommends -y \
 	liblzma-dev \
 	pkg-config \
-	postgresql-client-14 \
+	postgresql-client \
 	libpq-dev
 
 WORKDIR /app
