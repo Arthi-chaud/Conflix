@@ -53,6 +53,7 @@ jobs:
     needs: ["Build"]
     env:
       DISCOGS_API_KEY: "${{ secrets.DISCOGS_API_KEY }}"
+      TMDB_API_KEY: "${{ secrets.TMDB_API_KEY }}"
     steps:
       - uses: actions/checkout@v7
       - name: Setup Haskell
