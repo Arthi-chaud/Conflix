@@ -4,7 +4,7 @@ inputs:
   ghc-version:
     description: "Version of GHC to use"
     required: false
-    default: 9.8.4
+    default: 9.10.3
 
 runs:
   using: "composite"

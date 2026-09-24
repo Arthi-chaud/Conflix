@@ -15,7 +15,7 @@
         pkgs = nixpkgs.legacyPackages.${system};
         # need to match Stackage LTS version
         # from stack.yaml snapshot
-        hPkgs = pkgs.haskell.packages."ghc984";
+        hPkgs = pkgs.haskell.packages."ghc9103";
 
         devTools =
           with hPkgs;
