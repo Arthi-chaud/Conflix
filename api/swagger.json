@@ -1,0 +1,1783 @@
+{
+    "components": {
+        "schemas": {
+            "Artist": {
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "image": {
+                        "$ref": "#/components/schemas/Image"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "registered_at": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "registered_at"
+                ],
+                "type": "object"
+            },
+            "Blurhash": {
+                "description": "Blurhash of an image",
+                "example": "LGF5]+Yk^6#M@-5c,1J5@[or[Q6.",
+                "externalDocs": {
+                    "url": "https://blurha.sh"
+                },
+                "type": "string"
+            },
+            "Chapter": {
+                "properties": {
+                    "artist": {
+                        "$ref": "#/components/schemas/Artist"
+                    },
+                    "end_time": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "movie": {
+                        "$ref": "#/components/schemas/Movie"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "start_time": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "thumbnail": {
+                        "$ref": "#/components/schemas/Image"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "start_time",
+                    "end_time"
+                ],
+                "type": "object"
+            },
+            "ChapterDTO": {
+                "properties": {
+                    "end_time": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "movie_id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "start_time": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "name",
+                    "start_time",
+                    "end_time",
+                    "movie_id"
+                ],
+                "type": "object"
+            },
+            "Extra": {
+                "properties": {
+                    "artist": {
+                        "$ref": "#/components/schemas/Artist"
+                    },
+                    "file": {
+                        "$ref": "#/components/schemas/File"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "index": {
+                        "maximum": 32767,
+                        "minimum": -32768,
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "package": {
+                        "$ref": "#/components/schemas/Package"
+                    },
+                    "registered_at": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "thumbnail": {
+                        "$ref": "#/components/schemas/Image"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ExtraType"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "registered_at"
+                ],
+                "type": "object"
+            },
+            "ExtraDTO": {
+                "properties": {
+                    "artist_name": {
+                        "type": "string"
+                    },
+                    "extra_type": {
+                        "$ref": "#/components/schemas/ExtraType"
+                    },
+                    "index": {
+                        "maximum": 32767,
+                        "minimum": -32768,
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "extra_type",
+                    "artist_name"
+                ],
+                "type": "object"
+            },
+            "ExtraType": {
+                "enum": [
+                    "trailer",
+                    "interview",
+                    "behind_the_scenes",
+                    "music_video",
+                    "alternate_view",
+                    "backdrops",
+                    "performance",
+                    "other"
+                ],
+                "type": "string"
+            },
+            "File": {
+                "properties": {
+                    "duration": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "quality": {
+                        "$ref": "#/components/schemas/VideoQuality"
+                    },
+                    "registered_at": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "path",
+                    "registered_at"
+                ],
+                "type": "object"
+            },
+            "FileDTO": {
+                "properties": {
+                    "duration": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "quality": {
+                        "$ref": "#/components/schemas/VideoQuality"
+                    }
+                },
+                "required": [
+                    "path"
+                ],
+                "type": "object"
+            },
+            "Image": {
+                "properties": {
+                    "aspect_ratio": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "blurhash": {
+                        "$ref": "#/components/schemas/Blurhash"
+                    },
+                    "colors": {
+                        "items": {
+                            "$ref": "#/components/schemas/ImageColor"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ImageType"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type"
+                ],
+                "type": "object"
+            },
+            "ImageColor": {
+                "description": "One prominent color from an image",
+                "example": "0xffffff",
+                "type": "string"
+            },
+            "ImageType": {
+                "enum": [
+                    "poster",
+                    "banner",
+                    "avatar",
+                    "thumbnail"
+                ],
+                "type": "string"
+            },
+            "IndexResponse": {
+                "example": {
+                    "message": "Generic welcome message",
+                    "version": "v0.0.1"
+                },
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message",
+                    "version"
+                ],
+                "type": "object"
+            },
+            "Movie": {
+                "properties": {
+                    "artist": {
+                        "$ref": "#/components/schemas/Artist"
+                    },
+                    "file": {
+                        "$ref": "#/components/schemas/File"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "package": {
+                        "$ref": "#/components/schemas/Package"
+                    },
+                    "registered_at": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "thumbnail": {
+                        "$ref": "#/components/schemas/Image"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/MovieType"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "registered_at"
+                ],
+                "type": "object"
+            },
+            "MovieDTO": {
+                "properties": {
+                    "artist_name": {
+                        "type": "string"
+                    },
+                    "movie_type": {
+                        "$ref": "#/components/schemas/MovieType"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "movie_type",
+                    "artist_name"
+                ],
+                "type": "object"
+            },
+            "MovieType": {
+                "enum": [
+                    "concert",
+                    "documentary",
+                    "movie",
+                    "other"
+                ],
+                "type": "string"
+            },
+            "Package": {
+                "properties": {
+                    "artist": {
+                        "$ref": "#/components/schemas/Artist"
+                    },
+                    "banner": {
+                        "$ref": "#/components/schemas/Image"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "poster": {
+                        "$ref": "#/components/schemas/Image"
+                    },
+                    "registered_at": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "release_date": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "registered_at"
+                ],
+                "type": "object"
+            },
+            "PackageDTO": {
+                "properties": {
+                    "artist_name": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "release_date": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "artist_name",
+                    "name"
+                ],
+                "type": "object"
+            },
+            "RegisteredItem": {
+                "properties": {
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "is_new": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "is_new"
+                ],
+                "type": "object"
+            },
+            "RegistrationDTO": {
+                "properties": {
+                    "file": {
+                        "$ref": "#/components/schemas/FileDTO"
+                    },
+                    "package": {
+                        "$ref": "#/components/schemas/PackageDTO"
+                    },
+                    "video": {
+                        "$ref": "#/components/schemas/VideoDTO"
+                    }
+                },
+                "required": [
+                    "package",
+                    "file",
+                    "video"
+                ],
+                "type": "object"
+            },
+            "RegistrationResponse": {
+                "properties": {
+                    "file_id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "package": {
+                        "$ref": "#/components/schemas/RegisteredItem"
+                    },
+                    "package_artist": {
+                        "$ref": "#/components/schemas/RegisteredItem"
+                    },
+                    "video_artist": {
+                        "$ref": "#/components/schemas/RegisteredItem"
+                    },
+                    "video_id": {
+                        "$ref": "#/components/schemas/UUID"
+                    }
+                },
+                "required": [
+                    "file_id",
+                    "package",
+                    "package_artist",
+                    "video_id",
+                    "video_artist"
+                ],
+                "type": "object"
+            },
+            "UTCTime": {
+                "example": "2016-07-22T00:00:00Z",
+                "format": "yyyy-mm-ddThh:MM:ssZ",
+                "type": "string"
+            },
+            "UUID": {
+                "example": "00000000-0000-0000-0000-000000000000",
+                "format": "uuid",
+                "type": "string"
+            },
+            "UpdateFile": {
+                "properties": {
+                    "duration": {
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "quality": {
+                        "$ref": "#/components/schemas/VideoQuality"
+                    }
+                },
+                "type": "object"
+            },
+            "VideoDTO": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/MovieDTO"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExtraDTO"
+                    }
+                ]
+            },
+            "VideoQuality": {
+                "enum": [
+                    "K8",
+                    "K4",
+                    "K2",
+                    "P1080",
+                    "P720",
+                    "P576",
+                    "P480",
+                    "P360",
+                    "P240",
+                    "OtherVideoQuality"
+                ],
+                "type": "string"
+            }
+        }
+    },
+    "info": {
+        "title": "",
+        "version": ""
+    },
+    "openapi": "3.0.0",
+    "paths": {
+        "/": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndexResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "summary": "Index endpoint. Provides build number",
+                "tags": [
+                    "Index"
+                ]
+            }
+        },
+        "/artists": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "image"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "name",
+                                "add_date"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Artist"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `order` or `sort_by` or `with` or `name`"
+                    }
+                },
+                "summary": "Get many artists",
+                "tags": [
+                    "Artist"
+                ]
+            }
+        },
+        "/artists/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "image"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Artist"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `with`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get one artist",
+                "tags": [
+                    "Artist"
+                ]
+            }
+        },
+        "/chapters": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "movie",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "artist",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "movie",
+                                    "artist"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "name",
+                                "start_time"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Chapter"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `order` or `sort_by` or `with` or `artist` or `movie`"
+                    }
+                },
+                "summary": "Get many chapters",
+                "tags": [
+                    "Chapter"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChapterDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Chapter"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    }
+                },
+                "summary": "Register a new chapter",
+                "tags": [
+                    "Chapter"
+                ]
+            }
+        },
+        "/chapters/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "movie",
+                                    "artist"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Chapter"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `with`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get one chapter",
+                "tags": [
+                    "Chapter"
+                ]
+            }
+        },
+        "/extras": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "package",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "artist",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "extra_type",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "trailer",
+                                "interview",
+                                "behind_the_scenes",
+                                "music_video",
+                                "alternate_view",
+                                "backdrops",
+                                "performance",
+                                "other"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "package",
+                                    "artist",
+                                    "file"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "name",
+                                "add_date",
+                                "index"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Extra"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `order` or `sort_by` or `with` or `extra_type` or `artist` or `package`"
+                    }
+                },
+                "summary": "Get many extras",
+                "tags": [
+                    "Extra"
+                ]
+            }
+        },
+        "/extras/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "package",
+                                    "artist",
+                                    "file"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Extra"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `with`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get one extra",
+                "tags": [
+                    "Extra"
+                ]
+            }
+        },
+        "/files": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "directory",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/File"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `directory`"
+                    }
+                },
+                "tags": [
+                    "File"
+                ]
+            }
+        },
+        "/files/filter-unknown": {
+            "get": {
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    }
+                },
+                "summary": "Filter a list of filepath. Returns the ones that are not known",
+                "tags": [
+                    "File"
+                ]
+            }
+        },
+        "/files/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Delete a file",
+                "tags": [
+                    "File"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/File"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get info about a file",
+                "tags": [
+                    "File"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateFile"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/File"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Update info about a file",
+                "tags": [
+                    "File"
+                ]
+            }
+        },
+        "/housekeeping": {
+            "post": {
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                },
+                "summary": "Run housekeeping tasks",
+                "tags": [
+                    "Housekeeping"
+                ]
+            }
+        },
+        "/images": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "encoding": {
+                                "image": {
+                                    "contentType": "image/*"
+                                }
+                            },
+                            "schema": {
+                                "properties": {
+                                    "image": {
+                                        "description": "Image to upload (Max size: 10Mb)",
+                                        "format": "binary",
+                                        "type": "string"
+                                    },
+                                    "image_path": {
+                                        "enum": [
+                                            "poster",
+                                            "banner",
+                                            "avatar",
+                                            "thumbnail"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "image_type": {
+                                        "enum": [
+                                            "poster",
+                                            "banner",
+                                            "avatar",
+                                            "thumbnail"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "resource_id": {
+                                        "format": "uuid",
+                                        "type": "string"
+                                    },
+                                    "resource_type": {
+                                        "enum": [
+                                            "artist",
+                                            "extra",
+                                            "package",
+                                            "movie",
+                                            "chapter"
+                                        ],
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "resource_type",
+                                    "resource_id",
+                                    "image_type",
+                                    "image"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "description": "Image upload",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Image"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Image"
+                ]
+            }
+        },
+        "/images/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Image"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get info about an image",
+                "tags": [
+                    "Image"
+                ]
+            }
+        },
+        "/movies": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "package",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "artist",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "movie_type",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "concert",
+                                "documentary",
+                                "movie",
+                                "other"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "package",
+                                    "artist",
+                                    "file"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "name",
+                                "add_date"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Movie"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `order` or `sort_by` or `with` or `movie_type` or `artist` or `package`"
+                    }
+                },
+                "summary": "Get many movies",
+                "tags": [
+                    "Movie"
+                ]
+            }
+        },
+        "/movies/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "thumbnail",
+                                    "package",
+                                    "artist",
+                                    "file"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Movie"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `with`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get one movie",
+                "tags": [
+                    "Movie"
+                ]
+            }
+        },
+        "/packages": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "artist",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "artist",
+                                    "poster",
+                                    "banner"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "name",
+                                "release_date",
+                                "add_date"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "take",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "skip",
+                        "required": false,
+                        "schema": {
+                            "maximum": 1.8446744073709551615e19,
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Package"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `skip` or `take` or `order` or `sort_by` or `with` or `name` or `artist`"
+                    }
+                },
+                "summary": "Get many packages",
+                "tags": [
+                    "Package"
+                ]
+            }
+        },
+        "/packages/{id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "with",
+                        "required": false,
+                        "schema": {
+                            "items": {
+                                "enum": [
+                                    "artist",
+                                    "poster",
+                                    "banner"
+                                ],
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Package"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `with`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    }
+                },
+                "summary": "Get one package",
+                "tags": [
+                    "Package"
+                ]
+            }
+        },
+        "/register": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegistrationDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegistrationResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    }
+                },
+                "summary": "Register a new video",
+                "tags": [
+                    "Registration"
+                ]
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Index"
+        },
+        {
+            "name": "Artist"
+        },
+        {
+            "name": "Image"
+        },
+        {
+            "name": "File"
+        },
+        {
+            "name": "Package"
+        },
+        {
+            "name": "Movie"
+        },
+        {
+            "name": "Chapter"
+        },
+        {
+            "name": "Extra"
+        },
+        {
+            "name": "Registration"
+        },
+        {
+            "name": "Housekeeping"
+        }
+    ]
+}

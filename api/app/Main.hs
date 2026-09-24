@@ -14,10 +14,15 @@ import Conflix.Common.Mq
 import Conflix.Common.Port
 import Conflix.Common.Server (errorFormatters, logRequest, onShutdown, swaggerDoc)
 import Control.Monad.Reader (runReaderT)
+import qualified Data.ByteString.Lazy as BS
 import Network.Wai
 import Network.Wai.Handler.Warp
 import Servant
+import Servant.OpenApi (HasOpenApi (toOpenApi))
+import qualified Servant.OpenApi.Internal.Test as Aeson
 import Servant.Swagger.UI
+import System.Environment (getArgs)
+import System.Exit (exitSuccess)
 
 type API = SwaggerSchemaUI "swagger" "swagger.json" :<|> Conflix.Endpoints
 
@@ -32,6 +37,11 @@ app s = serveWithContext api (errorFormatters :. EmptyContext) $ hoistServer api
 
 main :: IO ()
 main = do
+    shouldDumpSwaggerJson >>= \case
+        Nothing -> pure ()
+        Just outFile -> do
+            BS.writeFile outFile $ Aeson.encodePretty $ toOpenApi (Proxy :: Proxy Conflix.Endpoints)
+            exitSuccess
     port <- readEnvPort 80
     logLevel <- readEnvMinLogLevel
     imgDir <- readEnvImgDir
@@ -49,3 +59,11 @@ main = do
 
                     applyMigrations logMsg pool
                     runSettings settings (app $ MkState logMsg pool imgProc imgDir dbLock mq)
+
+shouldDumpSwaggerJson :: IO (Maybe FilePath)
+shouldDumpSwaggerJson = getArgs >>= go
+  where
+    go [] = pure Nothing
+    go ("--dump-swagger" : out : _) = pure $ Just out
+    go ["--dump-swagger"] = fail "Option '--dump-swagger' takes a file name as argument"
+    go (_ : args) = go args
