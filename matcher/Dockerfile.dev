@@ -1,4 +1,4 @@
-FROM haskell:9.10.3-slim-bookworm
+FROM haskell:9.14.1-slim-bookworm
 
 RUN stack install --resolver lts-24.60 ghcid
 RUN apt update -y && apt install --no-install-recommends -y \
