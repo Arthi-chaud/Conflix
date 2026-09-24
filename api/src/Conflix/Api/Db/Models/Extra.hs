@@ -9,6 +9,7 @@ import Data.Time
 import Data.UUID
 import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data ExtraType
     = Trailer
@@ -46,8 +47,8 @@ data Extra f = Extra
     , artistPk :: Column f Int64
     , filePk :: Column f Int64
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Extra
 
 extraSchema :: TableSchema (Extra Name)
 extraSchema =

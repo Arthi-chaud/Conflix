@@ -12,6 +12,7 @@ import Data.Text
 import Data.UUID
 import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data ImageType = Poster | Banner | Avatar | Thumbnail
     deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
@@ -27,8 +28,8 @@ data Image f = Image
     , colors :: Column f (Maybe [Int64])
     , file_pk :: Column f (Maybe Int64)
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Image
 
 imageSchema :: TableSchema (Image Name)
 imageSchema =

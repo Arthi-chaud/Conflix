@@ -5,8 +5,8 @@ module Conflix.Api.Db.Models.Chapter (Chapter (..), chapterSchema) where
 import Data.Int
 import Data.Text
 import Data.UUID
-import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data Chapter f = Chapter
     { pk :: Column f Int64
@@ -17,8 +17,8 @@ data Chapter f = Chapter
     , endTime :: Column f Int64
     , moviePk :: Column f Int64
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Chapter
 
 chapterSchema :: TableSchema (Chapter Name)
 chapterSchema =

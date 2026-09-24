@@ -7,8 +7,8 @@ import Data.Int
 import Data.Text
 import Data.Time.Clock
 import Data.UUID
-import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data File f = File
     { pk :: Column f Int64
@@ -18,8 +18,8 @@ data File f = File
     , duration :: Column f (Maybe Int64)
     , registeredAt :: Column f UTCTime
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''File
 
 fileSchema :: TableSchema (File Name)
 fileSchema =

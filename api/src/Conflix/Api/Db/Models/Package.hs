@@ -6,8 +6,8 @@ import Data.Int
 import Data.Text
 import Data.Time.Clock
 import Data.UUID
-import GHC.Generics
 import Rel8
+import Rel8.TH
 
 data Package f = Package
     { pk :: Column f Int64
@@ -19,8 +19,8 @@ data Package f = Package
     , posterPk :: Column f (Maybe Int64)
     , bannerPk :: Column f (Maybe Int64)
     }
-    deriving stock (Generic)
-    deriving anyclass (Rel8able)
+
+deriveRel8able ''Package
 
 packageSchema :: TableSchema (Package Name)
 packageSchema =
