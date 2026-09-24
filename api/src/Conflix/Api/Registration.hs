@@ -141,7 +141,7 @@ resolveArtist aName = withDb $ run1 $ do
         insert $
             Insert
                 { rows = values [Artist{registeredAt = unsafeDefault, imagePk = Rel8.null, uuid = unsafeDefault, pk = unsafeDefault, name = lit aName}]
-                , onConflict = DoNothing
+                , onConflict = DoNothing Nothing
                 , into = artistSchema
                 , returning = Returning (,lit True)
                 }
@@ -169,7 +169,7 @@ resolvePackage dto artist = withDb $ run1 $ do
                             , name = lit dto.name
                             }
                         ]
-                , onConflict = DoNothing
+                , onConflict = DoNothing Nothing
                 , into = packageSchema
                 , returning = Returning (,lit True)
                 }
