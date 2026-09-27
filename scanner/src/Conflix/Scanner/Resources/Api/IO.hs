@@ -1,8 +1,10 @@
 module Conflix.Scanner.Resources.Api.IO (apiIO) where
 
+import qualified Conflix.Api.Client.Requests.Artist as ApiClient
 import qualified Conflix.Api.Client.Requests.Chapter as ApiClient
 import qualified Conflix.Api.Client.Requests.File as ApiClient
 import qualified Conflix.Api.Client.Requests.Housekeeping as ApiClient
+import qualified Conflix.Api.Client.Requests.Package as ApiClient
 import qualified Conflix.Api.Client.Requests.Registration as ApiClient
 import qualified Conflix.Api.Client.Type as ApiClient
 import Conflix.Scanner.Metadata.Type (ImageType (..))
@@ -22,17 +24,14 @@ import Network.HTTP.Simple
 
 type ApiUrl = String
 
-newtype ReturnedResource = ReturnedResource {uuid :: UUID.UUID}
-instance FromJSON ReturnedResource where
-    parseJSON = withObject "API Object" $ \o -> ReturnedResource <$> o .: "id"
-
 apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl =
     Api
         { submitMetadata = withApi . ApiClient.submitMetadata
         , submitImage = submitImage_ apiUrl logger
-        , getArtistIdByName = getArtistIdByName_ apiUrl logger
-        , getPackageIdByName = getPackageIdByName_ apiUrl logger
+        , getArtistIdByName = withApi . ApiClient.getArtistIdByName
+        , getPackageIdByName = \packageName artistId ->
+            withApi $ ApiClient.getPackageIdByName packageName artistId
         , filterUnknownPaths = withApi . ApiClient.filterUnknownPaths
         , submitVideoFileStats = submitVideoFileStats_ apiUrl logger
         , submitChapter = withApi . ApiClient.submitChapter
@@ -43,31 +42,6 @@ apiIO logger apiUrl =
   where
     withApi :: ApiClient.Api a -> IO a
     withApi f = ApiClient.runApi f apiUrl logger.logMessage
-
-getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
-getArtistIdByName_ apiUrl logger artistName = do
-    initReq <- parseRequest (apiUrl <> "/artists")
-    let req = setRequestQueryString [("name", Just $ T.encodeUtf8 artistName)] initReq
-    withJSONRequest @[ReturnedResource] logger req $
-        \case
-            (item : _) -> return $ Just item.uuid
-            _ -> Nothing <$ logSearchError
-  where
-    logSearchError = logger.logMessage LogAttention "Failed to find artist by name" ["artist name" .= artistName]
-
-getPackageIdByName_ :: ApiUrl -> Logger IO -> UUID.UUID -> T.Text -> IO (Maybe UUID.UUID)
-getPackageIdByName_ apiUrl logger artistId packageName = do
-    initReq <- parseRequest (apiUrl <> "/packages")
-    let req =
-            setRequestQueryString
-                [("name", Just $ T.encodeUtf8 packageName), ("artist", Just $ UUID.toASCIIBytes artistId)]
-                initReq
-    withJSONRequest @[ReturnedResource] logger req $
-        \case
-            (item : _) -> return $ Just item.uuid
-            _ -> Nothing <$ logSearchError
-  where
-    logSearchError = logger.logMessage LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
 
 submitImage_ :: ApiUrl -> Logger IO -> ImageUploadDto -> IO ()
 submitImage_ apiUrl logger ImageUploadDto{..} = do
