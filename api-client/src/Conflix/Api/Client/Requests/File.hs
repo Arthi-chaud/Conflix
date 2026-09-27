@@ -10,7 +10,8 @@ module Conflix.Api.Client.Requests.File (
 import Conflix.Api.Client.Models.Page
 import Conflix.Api.Client.Requests.Internal
 import Conflix.Api.Client.Type
-import qualified Data.Aeson.TH as Aeson
+import Data.Aeson ((.:))
+import qualified Data.Aeson as Aeson
 import Data.Maybe
 import qualified Data.Text as T
 import Data.UUID
@@ -20,7 +21,9 @@ import qualified Network.HTTP.Simple as Http
 
 data File = File {uuid :: UUID, path :: T.Text}
 
-$(Aeson.deriveFromJSON Aeson.defaultOptions ''File)
+instance Aeson.FromJSON File where
+    parseJSON = Aeson.withObject "File" $ \o ->
+        File <$> o .: "id" <*> o .: "path"
 
 getFiles :: Page -> Api [File]
 getFiles (Page pageIdx) = toApi $ \apiUrl logger -> do
