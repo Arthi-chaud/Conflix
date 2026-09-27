@@ -1,5 +1,3 @@
-{-# LANGUAGE OverloadedStrings #-}
-
 module Conflix.Api.Client.Requests.Registration (
     submitMetadata,
 
