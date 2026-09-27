@@ -1,5 +1,6 @@
 module Conflix.Scanner.Resources.Api.IO (apiIO) where
 
+import qualified Conflix.Api.Client.Requests.File as ApiClient
 import qualified Conflix.Api.Client.Requests.Housekeeping as ApiClient
 import qualified Conflix.Api.Client.Requests.Registration as ApiClient
 import qualified Conflix.Api.Client.Type as ApiClient
@@ -32,11 +33,11 @@ apiIO logger apiUrl =
         , submitImage = submitImage_ apiUrl logger
         , getArtistIdByName = getArtistIdByName_ apiUrl logger
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
-        , filterUnknownPaths = filterUnknownPaths_ apiUrl logger
+        , filterUnknownPaths = withApi . ApiClient.filterUnknownPaths
         , submitVideoFileStats = submitVideoFileStats_ apiUrl logger
         , submitChapter = submitChapter_ apiUrl logger
-        , getFiles = getFiles_ apiUrl logger
-        , deleteFile = deleteFile_ apiUrl logger
+        , getFiles = withApi . ApiClient.getFiles
+        , deleteFile = withApi . ApiClient.deleteFile
         , runHousekeeping = withApi ApiClient.runHousekeeping
         }
   where
@@ -110,35 +111,11 @@ submitImage_ apiUrl logger ImageUploadDto{..} = do
                 ++ either (pure . ("image_path",)) (const []) sourceFile
             )
 
-filterUnknownPaths_ :: ApiUrl -> Logger IO -> [T.Text] -> IO (Maybe [T.Text])
-filterUnknownPaths_ apiUrl logger filePaths = do
-    initReq <- parseRequest (apiUrl <> "/files/filter-unknown")
-    let req = setRequestBodyJSON filePaths initReq
-    withJSONRequest logger req pure
-
 submitVideoFileStats_ :: ApiUrl -> Logger IO -> UUID.UUID -> VideoFileStatsDto -> IO Bool
 submitVideoFileStats_ apiUrl logger fileId dto = do
     initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
     let req = setRequestBodyJSON dto initReq{method = "PUT"}
     fromMaybe False <$> withJSONRequest @Object logger req (const $ pure $ Just True)
-
-getFiles_ :: ApiUrl -> Logger IO -> Page -> IO [File]
-getFiles_ apiUrl logger (Page pageIdx) = do
-    req <- parseRequest (apiUrl <> "/files?take=20&skip=" <> show (pageIdx * 30))
-    fromMaybe [] <$> withJSONRequest logger req pure
-
-deleteFile_ :: ApiUrl -> Logger IO -> UUID -> IO ()
-deleteFile_ apiUrl logger fileId = do
-    initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
-    let req = initReq{method = "DELETE"}
-    withEmptyResponseRequest logger req
-
-withEmptyResponseRequest :: Logger IO -> Request -> IO ()
-withEmptyResponseRequest logger req = do
-    res <- Network.HTTP.Simple.httpNoBody req
-    let statusCode = getResponseStatusCode res
-    when (statusCode >= 400) $
-        logBadRequest logger (object ["status code" .= statusCode])
 
 withJSONRequest :: (FromJSON a) => Logger IO -> Request -> (a -> IO (Maybe b)) -> IO (Maybe b)
 withJSONRequest logger req action = do
