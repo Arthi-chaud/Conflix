@@ -1,5 +1,6 @@
 module Conflix.Scanner.Tasks.Scan (scanTask) where
 
+import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.FilePath
 import qualified Conflix.Scanner.FilePath as FilePath
 import Conflix.Scanner.Metadata as M

@@ -1,11 +1,12 @@
 module Conflix.Scanner.Resources.Api.Type (Api (..), apiNoop) where
 
+import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Resources.Api.Dto
 import qualified Data.Text as T
 import Data.UUID
 
 data Api m = Api
-    { submitMetadata :: MetadataDto -> m (Maybe RegistrationResponse)
+    { submitMetadata :: Registration.Dto -> m (Maybe Registration.Response)
     , getArtistIdByName :: T.Text -> m (Maybe UUID)
     , getPackageIdByName ::
         UUID ->

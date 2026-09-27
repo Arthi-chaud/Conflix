@@ -89,6 +89,7 @@ library
     , aeson
     , base >=4.7 && <5
     , bytestring
+    , conflix-api-client
     , conflix-common
     , containers
     , directory

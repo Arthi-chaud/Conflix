@@ -1,7 +1,5 @@
 module Conflix.Scanner.Resources.Api.Dto (
-    -- * Registration DTO
-    MetadataDto (toValue),
-    RegistrationResponse (..),
+    -- * Registration
     toRegistrationDto,
 
     -- * Image Upload
@@ -24,6 +22,7 @@ module Conflix.Scanner.Resources.Api.Dto (
     Page (..),
 ) where
 
+import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
 import Conflix.Scanner.Metadata.Type as M
 import Control.Monad.Identity
@@ -34,71 +33,36 @@ import Data.UUID
 import GHC.Generics
 import Lens.Micro
 
-newtype MetadataDto = MetadataDto {toValue :: Value}
-
-toRegistrationDto :: Metadata -> Maybe MetadataDto
+toRegistrationDto :: Metadata -> Maybe Registration.Dto
 toRegistrationDto metadata = do
     video <- case metadata of
         M.Extra extra ->
             Just $
-                object
-                    [ "name" .= extra._name
-                    , "index" .= extra._index
-                    , "artist_name" .= extra._artistName
-                    , "extra_type" .= case runIdentity extra._type_ of
-                        Trailer -> "trailer" :: T.Text
-                        Interview -> "interview"
-                        BehindTheScenes -> "behind_the_scenes"
-                        MusicVideo -> "music_video"
-                        AlternateView -> "alternate_view"
-                        Backdrops -> "backdrops"
-                        Performance -> "performance"
-                        OtherExtra -> "other"
-                    ]
+                Registration.Extra $
+                    Registration.ExtraDto
+                        { index = runIdentity extra._index
+                        , extraType = runIdentity extra._type_
+                        , artistName = runIdentity extra._artistName
+                        , name = runIdentity extra._name
+                        }
         M.Movie movie ->
             Just $
-                object
-                    [ "name" .= movie._name
-                    , "artist_name" .= movie._artistName
-                    , "movie_type" .= case runIdentity movie._type_ of
-                        Concert -> "concert" :: T.Text
-                        Documentary -> "documentary"
-                        RealMovie -> "movie"
-                        OtherMovie -> "other"
-                    ]
+                Registration.Movie $
+                    Registration.MovieDto
+                        { movieType = runIdentity movie._type_
+                        , artistName = runIdentity movie._artistName
+                        , name = runIdentity movie._name
+                        }
         _ -> Nothing
-    file <- metadata ^? filePath <&> \fp -> object ["path" .= fp]
+    file <- Registration.FileDto . runIdentity <$> (metadata ^? filePath)
     package <-
         metadata ^? package' <&> \package ->
-            object
-                [ "artist_name" .= package._artistName
-                , "name" .= package._name
-                , "release_date" .= package._releaseDate
-                ]
-    return $ MetadataDto $ object ["package" .= package, "file" .= file, "video" .= video]
-
-data RegistrationResponse = RegistrationResponse
-    { packageArtistId :: UUID
-    , videoArtistId :: UUID
-    , videoId :: UUID
-    , packageId :: UUID
-    , fileId :: UUID
-    }
-
-instance FromJSON RegistrationResponse where
-    parseJSON = withObject "RegistrationResponse" $ \o -> do
-        videoId <- o .: "video_id"
-        fileId <- o .: "file_id"
-        packageId <- do
-            pA <- o .: "package"
-            pA .: "id"
-        packageArtistId <- do
-            pA <- o .: "package_artist"
-            pA .: "id"
-        videoArtistId <- do
-            vA <- o .: "video_artist"
-            vA .: "id"
-        return RegistrationResponse{..}
+            Registration.PackageDto
+                { releaseDate = runIdentity package._releaseDate
+                , artistName = runIdentity package._artistName
+                , name = runIdentity package._name
+                }
+    return $ Registration.Dto package file video
 
 data ImageUploadDto = ImageUploadDto
     { targetType :: ImageUploadTarget
