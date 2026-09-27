@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://gist.githubusercontent.com/Arthi-chaud/3f1943dabae9ed25db814e47789a7947/raw/bbd946a9cb2d089546931db832ee0fe6c6c57eb1/hpack.schema.json
+name: conflix-api-client
+version: 0.1.0.0
+github: "Arthi-chaud/conflix"
+license: BSD-3-Clause
+author: "Arthi-chaud"
+copyright: "2026 Arthi-chaud"
+
+description: Client for Conflix's API
+
+dependencies:
+  - base >= 4.7 && < 5
+  - aeson
+  - bytestring
+  - text
+  - uuid
+
+ghc-options:
+  - -Wall
+  - -Wcompat
+  - -Widentities
+  - -Wincomplete-record-updates
+  - -Wincomplete-uni-patterns
+  - -Wmissing-export-lists
+  - -Wmissing-home-modules
+  - -Wpartial-fields
+  - -Wredundant-constraints
+  - -Wno-orphans
+
+default-extensions:
+  - DataKinds
+  - DeriveAnyClass
+  - DeriveGeneric
+  - DerivingStrategies
+  - DuplicateRecordFields
+  - FlexibleInstances
+  - FlexibleContexts
+  - LambdaCase
+  - MultiParamTypeClasses
+  - NamedFieldPuns
+  - OverloadedRecordDot
+  - RankNTypes
+  - RecordWildCards
+  - StandaloneDeriving
+  - TemplateHaskell
+  - TypeApplications
+  - TypeFamilies
+  - TypeOperators
+  - TupleSections
+
+
+library:
+  source-dirs: src
+  dependencies: []
+
