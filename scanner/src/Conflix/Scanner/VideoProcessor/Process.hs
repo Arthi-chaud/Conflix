@@ -3,6 +3,8 @@
 module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 
 import qualified Conflix.Api.Client.Requests.Chapter as Chapter
+import Conflix.Api.Client.Requests.Image (ImageType (..))
+import qualified Conflix.Api.Client.Requests.Image as Image
 import Conflix.Scanner.Job (Job (Job))
 import Conflix.Scanner.Metadata
 import Conflix.Scanner.Resources.Api.Dto as Dto
@@ -51,10 +53,10 @@ processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file
             >>= logStatsPostOutcome logger videoFileName
         whenJustM (ffmpeg.extractThumbnail videoFilePath (0, stats.duration)) $ \thumbnail ->
             api.submitImage
-                ( ImageUploadDto
+                ( Image.Dto
                     { targetId = videoId
-                    , targetType = either (const Dto.Movie) (const Dto.Extra) metadata
-                    , sourceFile = Right thumbnail
+                    , targetType = either (const Image.Movie) (const Image.Extra) metadata
+                    , sourceFile = Image.Bytes thumbnail
                     , imageType = Thumbnail
                     }
                 )
@@ -72,10 +74,10 @@ processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file
                         )
                         $ \thumbnail -> do
                             api.submitImage
-                                ( ImageUploadDto
+                                ( Image.Dto
                                     { targetId = chapterId
-                                    , targetType = Dto.Chapter
-                                    , sourceFile = Right thumbnail
+                                    , targetType = Image.Chapter
+                                    , sourceFile = Image.Bytes thumbnail
                                     , imageType = Thumbnail
                                     }
                                 )

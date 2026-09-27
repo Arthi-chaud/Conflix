@@ -28,6 +28,7 @@ library
       Conflix.Api.Client.Requests.Chapter
       Conflix.Api.Client.Requests.File
       Conflix.Api.Client.Requests.Housekeeping
+      Conflix.Api.Client.Requests.Image
       Conflix.Api.Client.Requests.Internal
       Conflix.Api.Client.Requests.Package
       Conflix.Api.Client.Requests.Registration

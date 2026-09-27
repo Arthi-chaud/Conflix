@@ -3,22 +3,21 @@ module Conflix.Scanner.Resources.Api.Dto (
     toRegistrationDto,
 
     -- * Image Upload
-    avatarMetadataToImageUploadDto,
-    imageMetadataToImageUploadDto,
-    ImageUploadDto (..),
-    ImageUploadTarget (..),
+    avatarMetadataToImageDto,
+    imageMetadataToImageDto,
 
     -- * Video stats
     VideoFileStatsDto (..),
     VideoQuality (..),
 ) where
 
+import Conflix.Api.Client.Requests.Image (ImageType (..))
+import qualified Conflix.Api.Client.Requests.Image as Image
 import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
 import Conflix.Scanner.Metadata.Type as M
 import Control.Monad.Identity
 import Data.Aeson
-import Data.ByteString (ByteString)
 import qualified Data.Text as T
 import Data.UUID
 import GHC.Generics
@@ -55,28 +54,19 @@ toRegistrationDto metadata = do
                 }
     return $ Registration.Dto package file video
 
-data ImageUploadDto = ImageUploadDto
-    { targetType :: ImageUploadTarget
-    , targetId :: UUID
-    , imageType :: ImageType
-    , sourceFile :: Either T.Text ByteString
-    }
-
-data ImageUploadTarget = Artist | Package | Movie | Extra | Chapter
-
-avatarMetadataToImageUploadDto :: AvatarMetadata -> UUID -> ImageUploadDto
-avatarMetadataToImageUploadDto metadata artistId = ImageUploadDto{..}
+avatarMetadataToImageDto :: AvatarMetadata -> UUID -> Image.Dto
+avatarMetadataToImageDto metadata artistId = Image.Dto{..}
   where
-    Identity sourceFile = Left <$> metadata._filePath
-    targetType = Artist
+    Identity sourceFile = Image.FilePath <$> metadata._filePath
+    targetType = Image.Artist
     targetId = artistId
     imageType = ArtistAvatar
 
-imageMetadataToImageUploadDto :: ImageMetadata -> UUID -> ImageUploadDto
-imageMetadataToImageUploadDto metadata packageId = ImageUploadDto{..}
+imageMetadataToImageDto :: ImageMetadata -> UUID -> Image.Dto
+imageMetadataToImageDto metadata packageId = Image.Dto{..}
   where
-    Identity sourceFile = Left <$> metadata._filePath
-    targetType = Package
+    Identity sourceFile = Image.FilePath <$> metadata._filePath
+    targetType = Image.Package
     targetId = packageId
     imageType = metadata._type_
 
