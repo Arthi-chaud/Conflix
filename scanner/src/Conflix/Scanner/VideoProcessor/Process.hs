@@ -2,6 +2,7 @@
 
 module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 
+import qualified Conflix.Api.Client.Requests.Chapter as Chapter
 import Conflix.Scanner.Job (Job (Job))
 import Conflix.Scanner.Metadata
 import Conflix.Scanner.Resources.Api.Dto as Dto
@@ -59,7 +60,7 @@ processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file
                 )
         when isMovie $ forM_ (chapters ffData) $ \chapter -> do
             let chapterTitle = maybe "Unknown Chapter" T.pack $ FFC.title chapter
-            let dto = ChapterDto chapterTitle (floor $ FFC.startTime chapter) (floor $ FFC.endTime chapter) videoId
+            let dto = Chapter.Dto{name = chapterTitle, startTime = floor $ FFC.startTime chapter, endTime = floor $ FFC.endTime chapter, movieId = videoId}
             api.submitChapter dto >>= \case
                 Nothing -> logChapterCreationFailure chapterTitle logger
                 Just chapterId -> do
