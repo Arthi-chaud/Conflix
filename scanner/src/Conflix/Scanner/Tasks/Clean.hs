@@ -1,9 +1,10 @@
 module Conflix.Scanner.Tasks.Clean (cleanTask) where
 
+import qualified Conflix.Api.Client.Models.Page as ApiClient
+import qualified Conflix.Api.Client.Requests.File as ApiClient
 import Conflix.Scanner.FilePath (logTextToFilePathFailure)
 import qualified Conflix.Scanner.FilePath as FilePath
 import Conflix.Scanner.Job (processedCount)
-import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.FileSystem.Type
 import Conflix.Scanner.Resources.Logger.Type
@@ -36,10 +37,10 @@ cleanTask rootDir api fs logger = mkTask "Clean" $ \updateProgress -> do
     logDeletion fp = logger.logMessage LogInfo "Deleting file from api" ["file" .= fp]
     logFileOutsideRootWarning fp = logger.logMessage LogAttention "Ignoring file outside root dir" ["file" .= fp]
 
-foreachRegisteredFile :: (Monad m) => Api m -> (File -> m ()) -> m ()
+foreachRegisteredFile :: (Monad m) => Api m -> (ApiClient.File -> m ()) -> m ()
 foreachRegisteredFile api action = go 0
   where
     go pageIdx = do
-        files <- api.getFiles (Page pageIdx)
+        files <- api.getFiles (ApiClient.Page pageIdx)
         forM_ files action
         unless (null files) $ go (pageIdx + 1)

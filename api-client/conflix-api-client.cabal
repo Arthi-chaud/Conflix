@@ -22,6 +22,8 @@ source-repository head
 library
   exposed-modules:
       Conflix.Api.Client.Models.Enums
+      Conflix.Api.Client.Models.Page
+      Conflix.Api.Client.Requests.File
       Conflix.Api.Client.Requests.Housekeeping
       Conflix.Api.Client.Requests.Internal
       Conflix.Api.Client.Requests.Registration
