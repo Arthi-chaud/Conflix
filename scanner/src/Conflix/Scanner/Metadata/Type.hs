@@ -19,7 +19,6 @@ module Conflix.Scanner.Metadata.Type (
     ExtraMetadata,
     --- * Image
     ImageMetadataF (..),
-    ImageType (..),
     PartialImageMetadata,
     ImageMetadata,
     --- * Avatar
@@ -38,6 +37,7 @@ module Conflix.Scanner.Metadata.Type (
 ) where
 
 import Conflix.Api.Client.Models.Enums
+import Conflix.Api.Client.Requests.Image (ImageType)
 import Control.Applicative (Alternative, (<|>))
 import Control.Monad
 import Data.Bifunctor
@@ -157,8 +157,6 @@ data ImageMetadataF f = ImageMetadataF
     , _filePath :: f T.Text
     , _type_ :: ImageType
     }
-
-data ImageType = Banner | Poster | Thumbnail | ArtistAvatar
 
 type PartialImageMetadata = ImageMetadataF Maybe
 type ImageMetadata = ImageMetadataF Identity

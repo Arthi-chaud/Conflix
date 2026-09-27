@@ -4,22 +4,18 @@ import qualified Conflix.Api.Client.Requests.Artist as ApiClient
 import qualified Conflix.Api.Client.Requests.Chapter as ApiClient
 import qualified Conflix.Api.Client.Requests.File as ApiClient
 import qualified Conflix.Api.Client.Requests.Housekeeping as ApiClient
+import qualified Conflix.Api.Client.Requests.Image as ApiClient
 import qualified Conflix.Api.Client.Requests.Package as ApiClient
 import qualified Conflix.Api.Client.Requests.Registration as ApiClient
 import qualified Conflix.Api.Client.Type as ApiClient
-import Conflix.Scanner.Metadata.Type (ImageType (..))
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Logger.Type
 import Control.Exception (Exception (displayException))
-import Control.Monad
 import Data.Aeson.Types as Aeson
 import Data.Maybe (fromMaybe)
-import qualified Data.Text as T
-import qualified Data.Text.Encoding as T
 import qualified Data.UUID as UUID
 import Network.HTTP.Client
-import Network.HTTP.Client.MultipartFormData
 import Network.HTTP.Simple
 
 type ApiUrl = String
@@ -28,7 +24,7 @@ apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl =
     Api
         { submitMetadata = withApi . ApiClient.submitMetadata
-        , submitImage = submitImage_ apiUrl logger
+        , submitImage = withApi . ApiClient.submitImage
         , getArtistIdByName = withApi . ApiClient.getArtistIdByName
         , getPackageIdByName = \packageName artistId ->
             withApi $ ApiClient.getPackageIdByName packageName artistId
@@ -42,42 +38,6 @@ apiIO logger apiUrl =
   where
     withApi :: ApiClient.Api a -> IO a
     withApi f = ApiClient.runApi f apiUrl logger.logMessage
-
-submitImage_ :: ApiUrl -> Logger IO -> ImageUploadDto -> IO ()
-submitImage_ apiUrl logger ImageUploadDto{..} = do
-    initReq <- parseRequest (apiUrl <> "/images")
-    req <- formDataBody formData initReq{method = "POST"}
-    void $ withJSONRequest @Object logger req (const $ pure (Just ()))
-  where
-    formData = fileField : textFields
-    fileField = case sourceFile of
-        Left fp -> partFile "image" (T.unpack fp)
-        Right bs -> partFileRequestBody "image" "dummy.jpeg" $ RequestBodyBS bs
-    textFields =
-        foldr
-            (\(fieldName, fieldValue) -> (partBS fieldName (T.encodeUtf8 fieldValue) :))
-            []
-            ( [
-                  ( "resource_type"
-                  , case targetType of
-                        Artist -> "artist"
-                        Package -> "package"
-                        Movie -> "movie"
-                        Extra -> "extra"
-                        Chapter -> "chapter"
-                  )
-              , ("resource_id", UUID.toText targetId)
-              ,
-                  ( "image_type"
-                  , case imageType of
-                        Banner -> "banner"
-                        Poster -> "poster"
-                        Thumbnail -> "thumbnail"
-                        ArtistAvatar -> "avatar"
-                  )
-              ]
-                ++ either (pure . ("image_path",)) (const []) sourceFile
-            )
 
 submitVideoFileStats_ :: ApiUrl -> Logger IO -> UUID.UUID -> VideoFileStatsDto -> IO Bool
 submitVideoFileStats_ apiUrl logger fileId dto = do

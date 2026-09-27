@@ -3,6 +3,7 @@ module Conflix.Scanner.Resources.Api.Type (Api (..), apiNoop) where
 import qualified Conflix.Api.Client.Models.Page as ApiClient
 import qualified Conflix.Api.Client.Requests.Chapter as Chapter
 import qualified Conflix.Api.Client.Requests.File as ApiClient
+import qualified Conflix.Api.Client.Requests.Image as Image
 import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Resources.Api.Dto
 import qualified Data.Text as T
@@ -16,7 +17,7 @@ data Api m = Api
         -- \^ Id of the package's artist
         T.Text ->
         m (Maybe UUID)
-    , submitImage :: ImageUploadDto -> m ()
+    , submitImage :: Image.Dto -> m ()
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
     , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
     , submitChapter :: Chapter.Dto -> m (Maybe UUID)

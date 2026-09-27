@@ -100,7 +100,7 @@ collectAndPush dataPath = do
             Right avatr -> do
                 let Identity aName = avatr ^. artistName
                 whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId -> do
-                    let dto = avatarMetadataToImageUploadDto avatr aId
+                    let dto = avatarMetadataToImageDto avatr aId
                     lift $ st.api.submitImage dto
                     lift $ st.progress.update (processedCount %~ fmap succ)
             Left img -> do
@@ -108,7 +108,7 @@ collectAndPush dataPath = do
                     Identity aName = img ^. (package . artistName)
                 whenJustM (lift $ st.api.getArtistIdByName aName) $ \aId ->
                     whenJustM (lift $ st.api.getPackageIdByName aId pName) $ \pId -> do
-                        let dto = imageMetadataToImageUploadDto img pId
+                        let dto = imageMetadataToImageDto img pId
                         lift $ st.api.submitImage dto
                         lift $ st.progress.update (processedCount %~ fmap succ)
   where

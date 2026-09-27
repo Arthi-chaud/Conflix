@@ -4,6 +4,7 @@ module Conflix.Scanner.Path.PathSpec.Compiled (
     runPathSpec,
 ) where
 
+import Conflix.Api.Client.Requests.Image (ImageType (..))
 import Conflix.Scanner.Metadata as M
 import Conflix.Scanner.Path.Internal
 import Conflix.Scanner.Path.PathSpec.Assembled
