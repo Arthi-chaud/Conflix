@@ -5,7 +5,7 @@ import qualified Conflix.Api.Client.Requests.Chapter as Chapter
 import qualified Conflix.Api.Client.Requests.File as ApiClient
 import qualified Conflix.Api.Client.Requests.Image as Image
 import qualified Conflix.Api.Client.Requests.Registration as Registration
-import Conflix.Scanner.Resources.Api.Dto
+import qualified Conflix.Api.Client.Requests.VideoStats as VideoStats
 import qualified Data.Text as T
 import Data.UUID
 
@@ -19,7 +19,7 @@ data Api m = Api
         m (Maybe UUID)
     , submitImage :: Image.Dto -> m ()
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
-    , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
+    , submitVideoFileStats :: UUID -> VideoStats.Dto -> m Bool
     , submitChapter :: Chapter.Dto -> m (Maybe UUID)
     , getFiles :: ApiClient.Page -> m [ApiClient.File]
     , deleteFile :: UUID -> m ()
