@@ -1,6 +1,7 @@
 module Conflix.Scanner.Resources.Api.IO (apiIO) where
 
-import qualified Conflix.Api.Client.Requests.Registration as Registration
+import qualified Conflix.Api.Client.Requests.Housekeeping as ApiClient
+import qualified Conflix.Api.Client.Requests.Registration as ApiClient
 import qualified Conflix.Api.Client.Type as ApiClient
 import Conflix.Scanner.Metadata.Type (ImageType (..))
 import Conflix.Scanner.Resources.Api.Dto
@@ -27,8 +28,7 @@ instance FromJSON ReturnedResource where
 apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl =
     Api
-        { submitMetadata = \dto ->
-            ApiClient.runApi (Registration.submitMetadata dto) apiUrl logger.logMessage
+        { submitMetadata = withApi . ApiClient.submitMetadata
         , submitImage = submitImage_ apiUrl logger
         , getArtistIdByName = getArtistIdByName_ apiUrl logger
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
@@ -37,8 +37,11 @@ apiIO logger apiUrl =
         , submitChapter = submitChapter_ apiUrl logger
         , getFiles = getFiles_ apiUrl logger
         , deleteFile = deleteFile_ apiUrl logger
-        , runHousekeeping = runHousekeeping_ apiUrl logger
+        , runHousekeeping = withApi ApiClient.runHousekeeping
         }
+  where
+    withApi :: ApiClient.Api a -> IO a
+    withApi f = ApiClient.runApi f apiUrl logger.logMessage
 
 getArtistIdByName_ :: ApiUrl -> Logger IO -> T.Text -> IO (Maybe UUID.UUID)
 getArtistIdByName_ apiUrl logger artistName = do
@@ -128,12 +131,6 @@ deleteFile_ :: ApiUrl -> Logger IO -> UUID -> IO ()
 deleteFile_ apiUrl logger fileId = do
     initReq <- parseRequest (apiUrl <> "/files/" <> UUID.toString fileId)
     let req = initReq{method = "DELETE"}
-    withEmptyResponseRequest logger req
-
-runHousekeeping_ :: ApiUrl -> Logger IO -> IO ()
-runHousekeeping_ apiUrl logger = do
-    initReq <- parseRequest (apiUrl <> "/housekeeping")
-    let req = initReq{method = "POST"}
     withEmptyResponseRequest logger req
 
 withEmptyResponseRequest :: Logger IO -> Request -> IO ()

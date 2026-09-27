@@ -43,6 +43,7 @@ default-extensions:
   - MultiParamTypeClasses
   - NamedFieldPuns
   - OverloadedRecordDot
+  - OverloadedStrings
   - RankNTypes
   - RecordWildCards
   - StandaloneDeriving

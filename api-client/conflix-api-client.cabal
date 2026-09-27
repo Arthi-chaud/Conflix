@@ -21,8 +21,8 @@ source-repository head
 
 library
   exposed-modules:
-      Conflix.Api.Client
       Conflix.Api.Client.Models.Enums
+      Conflix.Api.Client.Requests.Housekeeping
       Conflix.Api.Client.Requests.Internal
       Conflix.Api.Client.Requests.Registration
       Conflix.Api.Client.Type
@@ -44,6 +44,7 @@ library
       MultiParamTypeClasses
       NamedFieldPuns
       OverloadedRecordDot
+      OverloadedStrings
       RankNTypes
       RecordWildCards
       StandaloneDeriving
