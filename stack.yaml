@@ -2,6 +2,7 @@ resolver: lts-24.60 # GHC 9.10.3
 system-ghc: true
 packages:
   - api
+  - api-client
   - common
   - images
   - matcher
