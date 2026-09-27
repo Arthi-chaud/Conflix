@@ -12,7 +12,11 @@ dependencies:
   - base >= 4.7 && < 5
   - aeson
   - bytestring
+  - conflix-common
+  - http-client
+  - http-conduit
   - text
+  - time
   - uuid
 
 ghc-options:

@@ -22,7 +22,10 @@ source-repository head
 library
   exposed-modules:
       Conflix.Api.Client
-      Conflix.Api.Requests.Registration
+      Conflix.Api.Client.Models.Enums
+      Conflix.Api.Client.Requests.Internal
+      Conflix.Api.Client.Requests.Registration
+      Conflix.Api.Client.Type
   other-modules:
       Paths_conflix_api_client
   autogen-modules:
@@ -54,6 +57,10 @@ library
       aeson
     , base >=4.7 && <5
     , bytestring
+    , conflix-common
+    , http-client
+    , http-conduit
     , text
+    , time
     , uuid
   default-language: Haskell2010

@@ -65,6 +65,7 @@ library:
   source-dirs: src
   dependencies:
     - aeson
+    - conflix-api-client
     - containers
     - directory
     - extra

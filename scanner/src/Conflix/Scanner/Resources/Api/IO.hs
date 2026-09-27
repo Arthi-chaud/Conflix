@@ -1,5 +1,7 @@
 module Conflix.Scanner.Resources.Api.IO (apiIO) where
 
+import qualified Conflix.Api.Client.Requests.Registration as Registration
+import qualified Conflix.Api.Client.Type as ApiClient
 import Conflix.Scanner.Metadata.Type (ImageType (..))
 import Conflix.Scanner.Resources.Api.Dto
 import Conflix.Scanner.Resources.Api.Type
@@ -25,7 +27,8 @@ instance FromJSON ReturnedResource where
 apiIO :: Logger IO -> ApiUrl -> Api IO
 apiIO logger apiUrl =
     Api
-        { submitMetadata = submitMetadata_ apiUrl logger
+        { submitMetadata = \dto ->
+            ApiClient.runApi (Registration.submitMetadata dto) apiUrl logger.logMessage
         , submitImage = submitImage_ apiUrl logger
         , getArtistIdByName = getArtistIdByName_ apiUrl logger
         , getPackageIdByName = getPackageIdByName_ apiUrl logger
@@ -67,12 +70,6 @@ submitChapter_ apiUrl logger dto = do
     initReq <- parseRequest (apiUrl <> "/chapters")
     let req = setRequestBodyJSON dto initReq{method = "POST"}
     withJSONRequest @ReturnedResource logger req (\c -> pure $ Just c.uuid)
-
-submitMetadata_ :: forall b. (FromJSON b) => ApiUrl -> Logger IO -> MetadataDto -> IO (Maybe b)
-submitMetadata_ apiUrl logger dto = do
-    initReq <- parseRequest (apiUrl <> "/register")
-    let req = setRequestBodyJSON dto.toValue initReq{method = "POST"}
-    withJSONRequest logger req (pure . Just)
 
 submitImage_ :: ApiUrl -> Logger IO -> ImageUploadDto -> IO ()
 submitImage_ apiUrl logger ImageUploadDto{..} = do

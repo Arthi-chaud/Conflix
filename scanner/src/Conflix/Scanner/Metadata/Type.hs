@@ -37,6 +37,7 @@ module Conflix.Scanner.Metadata.Type (
     toEitherMetadata,
 ) where
 
+import Conflix.Api.Client.Models.Enums
 import Control.Applicative (Alternative, (<|>))
 import Control.Monad
 import Data.Bifunctor
@@ -82,8 +83,6 @@ instance Partial PackageMetadataF where
             <*> _fieldOrFail _name "Package's name"
             <*> pure (Identity $ join _releaseDate)
 
-data MovieType = Concert | RealMovie | Documentary | OtherMovie
-
 data MovieMetadataF f = MovieMetadataF
     { _package :: PackageMetadataF f
     , _name :: f T.Text
@@ -116,16 +115,6 @@ instance Partial MovieMetadataF where
 
 type PartialMovieMetadata = MovieMetadataF Maybe
 type MovieMetadata = MovieMetadataF Identity
-
-data ExtraType
-    = Trailer
-    | Interview
-    | BehindTheScenes
-    | MusicVideo
-    | AlternateView
-    | Backdrops
-    | Performance
-    | OtherExtra
 
 data ExtraMetadataF f = ExtraMetadataF
     { _package :: PackageMetadataF f
