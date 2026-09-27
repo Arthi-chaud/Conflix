@@ -1,6 +1,7 @@
 module Conflix.Scanner.Resources.Api.Type (Api (..), apiNoop) where
 
 import qualified Conflix.Api.Client.Models.Page as ApiClient
+import qualified Conflix.Api.Client.Requests.Chapter as Chapter
 import qualified Conflix.Api.Client.Requests.File as ApiClient
 import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Resources.Api.Dto
@@ -18,7 +19,7 @@ data Api m = Api
     , submitImage :: ImageUploadDto -> m ()
     , filterUnknownPaths :: [T.Text] -> m (Maybe [T.Text])
     , submitVideoFileStats :: UUID -> VideoFileStatsDto -> m Bool
-    , submitChapter :: ChapterDto -> m (Maybe UUID)
+    , submitChapter :: Chapter.Dto -> m (Maybe UUID)
     , getFiles :: ApiClient.Page -> m [ApiClient.File]
     , deleteFile :: UUID -> m ()
     , runHousekeeping :: m ()
