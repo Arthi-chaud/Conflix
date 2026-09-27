@@ -5,9 +5,10 @@ module Conflix.Scanner.VideoProcessor.Process (processVideo) where
 import qualified Conflix.Api.Client.Requests.Chapter as Chapter
 import Conflix.Api.Client.Requests.Image (ImageType (..))
 import qualified Conflix.Api.Client.Requests.Image as Image
+import Conflix.Api.Client.Requests.VideoStats (VideoQuality (..))
+import qualified Conflix.Api.Client.Requests.VideoStats as VideoStats
 import Conflix.Scanner.Job (Job (Job))
 import Conflix.Scanner.Metadata
-import Conflix.Scanner.Resources.Api.Dto as Dto
 import Conflix.Scanner.Resources.Api.Type
 import Conflix.Scanner.Resources.Ffmpeg.Type
 import Conflix.Scanner.Resources.Logger.Type
@@ -82,8 +83,8 @@ processVideo api ffmpeg logger metadata videoId fileId = Job "Process video file
                                     }
                                 )
 
-getStats :: FFProbeData -> VideoFileStatsDto
-getStats ffData = VideoFileStatsDto{..}
+getStats :: FFProbeData -> VideoStats.Dto
+getStats ffData = VideoStats.Dto{..}
   where
     duration = floor $ FFF.duration $ FF.format ffData
     quality =

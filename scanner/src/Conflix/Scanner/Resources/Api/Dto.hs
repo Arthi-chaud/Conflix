@@ -5,10 +5,6 @@ module Conflix.Scanner.Resources.Api.Dto (
     -- * Image Upload
     avatarMetadataToImageDto,
     imageMetadataToImageDto,
-
-    -- * Video stats
-    VideoFileStatsDto (..),
-    VideoQuality (..),
 ) where
 
 import Conflix.Api.Client.Requests.Image (ImageType (..))
@@ -17,10 +13,7 @@ import qualified Conflix.Api.Client.Requests.Registration as Registration
 import Conflix.Scanner.Metadata.Lens (HasFilePath (filePath), package')
 import Conflix.Scanner.Metadata.Type as M
 import Control.Monad.Identity
-import Data.Aeson
-import qualified Data.Text as T
 import Data.UUID
-import GHC.Generics
 import Lens.Micro
 
 toRegistrationDto :: Metadata -> Maybe Registration.Dto
@@ -69,29 +62,3 @@ imageMetadataToImageDto metadata packageId = Image.Dto{..}
     targetType = Image.Package
     targetId = packageId
     imageType = metadata._type_
-
-data VideoFileStatsDto = VideoFileStatsDto
-    { duration :: Int
-    , quality :: Maybe VideoQuality
-    }
-    deriving stock (Generic)
-
-instance ToJSON VideoFileStatsDto
-
-data VideoQuality
-    = K8
-    | K4
-    | K2
-    | P1080
-    | P720
-    | P576
-    | P480
-    | P360
-    | P240
-    deriving stock (Eq, Show)
-
-instance ToJSON VideoQuality where
-    toJSON q = String $ T.pack $ case show q of
-        'K' : ps -> ps ++ "k"
-        'P' : ps -> ps ++ "p"
-        _ -> error "Invalid quality"
