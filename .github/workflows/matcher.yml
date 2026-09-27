@@ -5,6 +5,7 @@ on:
     paths:
       - 'matcher/**'
       - 'common/**'
+      - 'api-client/**'
       - 'stack.yaml.lock' 
       - '.github/actions/setup-haskell/*'
       - '.github/workflows/matcher.yml'

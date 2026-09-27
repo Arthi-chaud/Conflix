@@ -1,0 +1,35 @@
+name: "API Client"
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'api-client/**'
+      - '.github/workflows/api-client.yml'
+
+jobs:
+  # NOTE: No build step, because depending librarires will also build it
+
+  Format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: "Run Fourmolu"
+        uses: haskell-actions/run-fourmolu@v13
+        with:
+          version: "0.19.0.1"
+          pattern: |
+            api-client/src/**
+
+  Lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: "Set up HLint"
+        uses: haskell-actions/hlint-setup@v2
+        with:
+          version: "3.10"
+      - name: "Run HLint"
+        uses: haskell-actions/hlint-run@v2
+        with:
+          path: '["api-client/src"]'
+          fail-on: warning

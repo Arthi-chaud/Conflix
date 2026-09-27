@@ -5,6 +5,7 @@ on:
     paths:
       - 'scanner/**'
       - 'common/**'
+      - 'api-client/**'
       - 'stack.yaml.lock' 
       - '.github/actions/setup-haskell/*'
       - '.github/workflows/scanner.yml'
