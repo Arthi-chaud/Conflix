@@ -54,6 +54,7 @@ spec = withApp defaultRepo $ do
             img .: "blurhash" `shouldParse` Null
             img .: "aspect_ratio" `shouldParse` Null
             img .: "type" `shouldParse` String "avatar"
+            img .: "has_file" `shouldParse` Bool True
 
             ares <- get ("/artists/" <> UUID.toASCIIBytes aId <> "?with=image")
             artist <- decodeJSONResObject ares
