@@ -1,4 +1,4 @@
-module Conflix.Api.Client.Type (Api, runApi, toApi) where
+module Conflix.Api.Client.Type (Api, runApi, toApi, ApiUrl) where
 
 import Conflix.Common.Logger
 
