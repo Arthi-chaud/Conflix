@@ -24,6 +24,7 @@ library
       Conflix.Api.Client.Models.Enums
       Conflix.Api.Client.Models.Event
       Conflix.Api.Client.Models.IdResponse
+      Conflix.Api.Client.Models.Models
       Conflix.Api.Client.Models.Page
       Conflix.Api.Client.Requests.Artist
       Conflix.Api.Client.Requests.Chapter

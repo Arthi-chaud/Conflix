@@ -1,6 +1,7 @@
-module Conflix.Api.Client.Requests.Artist (getArtistIdByName) where
+module Conflix.Api.Client.Requests.Artist (getArtistIdByName, getArtist) where
 
 import Conflix.Api.Client.Models.IdResponse
+import Conflix.Api.Client.Models.Models
 import Conflix.Api.Client.Requests.Internal
 import Conflix.Api.Client.Type
 import Conflix.Common.Logger
@@ -19,3 +20,14 @@ getArtistIdByName artistName = toApi $ \apiUrl logger -> do
             _ -> Nothing <$ logSearchError logger
   where
     logSearchError logger = logger LogAttention "Failed to find artist by name" ["artist name" .= artistName]
+
+getArtist :: UUID.UUID -> Api (Maybe Artist)
+getArtist artistId = toApi $ \apiUrl logger -> do
+    req <-
+        Http.parseRequest
+            ( apiUrl
+                <> "/artists/"
+                <> UUID.toString artistId
+                <> "?with=image"
+            )
+    jsonRequest logger req (pure . Just)
