@@ -17,6 +17,7 @@ import Conflix.Api.Models.Movie ()
 import Conflix.Api.Models.VideoQuality ()
 import Data.Aeson.Types
 import Data.Functor ((<&>))
+import Data.Maybe (isJust)
 import GHC.Stack
 import Rel8
 import Test.Hspec.Wai (WaiExpectation)
@@ -29,6 +30,7 @@ shouldBeImageModel obj image = do
     obj .: "blurhash" `shouldParse` image.blurhash
     obj .: "aspect_ratio" `shouldParse` image.aspectRatio
     obj .: "type" `shouldParse` (let Enum ty_ = image.imageType in toJSON ty_)
+    obj .: "has_file" `shouldParse` Bool (isJust image.file_pk)
 
 -- | Warning: does not check the 'image' field
 shouldBeArtistModel :: (HasCallStack) => Object -> Artist Rel8.Result -> WaiExpectation a

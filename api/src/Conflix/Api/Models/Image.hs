@@ -22,6 +22,7 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Internal.Utils
 import Data.Aeson (ToJSON (toJSON))
 import Data.Bits
+import Data.Maybe (isJust)
 import Data.OpenApi
 import qualified Data.OpenApi as OpenApi
 import qualified Data.Text as T
@@ -76,6 +77,7 @@ data Image = Image
     , blurhash :: Maybe Blurhash
     , aspectRatio :: Maybe Double
     , colors :: Maybe ImageColors
+    , hasFile :: Bool
     }
     deriving stock (Show, Generic)
 
@@ -95,3 +97,4 @@ instance FromDbToModel (Db.Image Db.Result) Image where
         Rel8.Enum imageType = Db.imageType image
         colors = fmap toImageColor <$> image.colors
         blurhash = unsafeToBlurhash <$> image.blurhash
+        hasFile = isJust image.file_pk
