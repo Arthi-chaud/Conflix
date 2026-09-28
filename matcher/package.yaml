@@ -14,9 +14,11 @@ dependencies:
   - bytestring
   - conflix-api-client
   - conflix-common
+  - mtl
+  - text
   - time
   - transformers
-  - text
+  - uuid
 
 ghc-options:
   - -Wall
@@ -56,6 +58,7 @@ default-extensions:
 library:
   source-dirs: src
   dependencies:
+    - extra
     - http-client
     - http-conduit
     - slugify
