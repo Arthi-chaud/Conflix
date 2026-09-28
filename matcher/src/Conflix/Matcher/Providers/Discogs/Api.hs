@@ -10,9 +10,8 @@ import Conflix.Common.Logger
 import qualified Conflix.Matcher.Providers.Discogs.Models as Discogs
 import Conflix.Matcher.Providers.Discogs.Settings
 import Control.Exception
-import Control.Monad.Trans.Class
+import Control.Monad.Reader
 import Control.Monad.Trans.Maybe
-import Control.Monad.Trans.Reader
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Types as Aeson
 import Data.Bifunctor
