@@ -1,5 +1,10 @@
-module Conflix.Api.Client.Models.Models (Artist (..), Image (..)) where
+module Conflix.Api.Client.Models.Models (
+    Artist (..),
+    ArtistMetadataDto (..),
+    Image (..),
+) where
 
+import Control.Monad
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.TH as Aeson
 import qualified Data.Text as T
@@ -8,5 +13,21 @@ data Artist = Artist {name :: T.Text, image :: Maybe Image}
 
 newtype Image = Image {hasFile :: Bool}
 
-$(Aeson.deriveFromJSON Aeson.defaultOptions ''Image)
-$(Aeson.deriveFromJSON Aeson.defaultOptions ''Artist)
+data ArtistMetadataDto = ArtistMetadataDto
+    { description :: Maybe T.Text
+    , discogsId :: Maybe Int
+    }
+
+$( let
+    dtos = [''Image, ''Artist]
+    opts =
+        Aeson.defaultOptions
+            { Aeson.fieldLabelModifier = Aeson.camelTo2 '_'
+            }
+    in
+    concat <$> forM dtos (Aeson.deriveFromJSON opts)
+ )
+$( Aeson.deriveToJSON
+    Aeson.defaultOptions{Aeson.fieldLabelModifier = Aeson.camelTo2 '_'}
+    ''ArtistMetadataDto
+ )
