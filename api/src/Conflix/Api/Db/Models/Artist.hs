@@ -1,6 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Db.Models.Artist (Artist (..), artistSchema) where
+module Conflix.Api.Db.Models.Artist (
+    Artist (..),
+    artistSchema,
+    ArtistMetadata (..),
+    artistMetadataSchema,
+) where
 
 import Data.Int
 import Data.Text
@@ -30,5 +35,27 @@ artistSchema =
                 , name = "name"
                 , registeredAt = "registered_at"
                 , imagePk = "image_pk"
+                }
+        }
+
+data ArtistMetadata f = ArtistMetadata
+    { pk :: Column f Int64
+    , artistPk :: Column f Int64
+    , description :: Column f (Maybe Text)
+    , discogsId :: Column f (Maybe Int64)
+    }
+
+deriveRel8able ''ArtistMetadata
+
+artistMetadataSchema :: TableSchema (ArtistMetadata Name)
+artistMetadataSchema =
+    TableSchema
+        { name = QualifiedName "artist_metadata" Nothing
+        , columns =
+            ArtistMetadata
+                { pk = "pk"
+                , description = "description"
+                , discogsId = "discogs_id"
+                , artistPk = "artist_pk"
                 }
         }

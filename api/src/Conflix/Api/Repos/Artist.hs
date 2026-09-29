@@ -9,7 +9,6 @@ import Conflix.Api.Models.Internal.FromDbToModel
 import Conflix.Api.Models.Pagination
 import Conflix.Api.Models.Sort
 import Conflix.Api.Repos.Internal.Utils
-import Data.Bifunctor
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
@@ -17,22 +16,24 @@ import Rel8
 getArtistById :: (MonadDb m) => UUID -> With Model.ArtistInclude -> m (Maybe Model.Artist)
 getArtistById aid include = do
     martist <- withDb $ runMaybe $ select $ do
-        artist@(a, _) <- getArtists_ Nothing Nothing Nothing include
+        artist@(a, _, _) <- getArtists_ Nothing Nothing Nothing include
         where_ (a.uuid ==. lit aid)
         return artist
-    return $ toModelF martist $ second (fmap toModelMaybe . I.fromMaybe)
+    return $ toModelF martist $ \(artist, mimage, mmetadata) ->
+        (artist, toModelMaybe <$> I.fromMaybe mimage, toModelMaybe <$> I.fromMaybe mmetadata)
 
 getArtists :: (MonadDb m) => ArtistFilter -> Sort ArtistSortingKey -> Pagination -> With Model.ArtistInclude -> m [Model.Artist]
 getArtists filters srt page include = do
     artists <- withDb $ run $ select $ getArtists_ (Just filters) (Just srt) (Just page) include
-    return $ toModelF artists $ second (fmap toModelMaybe . I.fromMaybe)
+    return $ toModelF artists $ \(artist, mimage, mmetadata) ->
+        (artist, toModelMaybe <$> I.fromMaybe mimage, toModelMaybe <$> I.fromMaybe mmetadata)
 
 getArtists_ ::
     Maybe ArtistFilter ->
     Maybe (Sort ArtistSortingKey) ->
     Maybe Pagination ->
     With Model.ArtistInclude ->
-    Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)))
+    Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)), MaybeTable Expr (MaybeTable Expr (Db.ArtistMetadata Expr)))
 getArtists_ afilter msort mpage include = do
     artist <- paginate mpage $ sortWith msort $ do
         artist <- each artistSchema
@@ -40,7 +41,8 @@ getArtists_ afilter msort mpage include = do
             where_ (artist.name ==. lit artistName)
         return artist
     mimage <- joinIncludeM Model.ArtistImage include imageSchema (.pk) artist.imagePk
-    return (artist, mimage)
+    mmetadata <- joinIncludeM Model.ArtistExternalMetadata include artistMetadataSchema (.artistPk) (nullify artist.pk)
+    return (artist, mimage, mmetadata)
 
 instance SortKey ArtistSortingKey where
     type Table ArtistSortingKey = Db.Artist

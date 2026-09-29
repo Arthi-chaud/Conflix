@@ -70,6 +70,7 @@ library
       Conflix.Api.Mq.Models
       Conflix.Api.Registration
       Conflix.Api.Repos.Artist
+      Conflix.Api.Repos.ArtistMetadata
       Conflix.Api.Repos.Chapter
       Conflix.Api.Repos.Common
       Conflix.Api.Repos.Extra
@@ -194,6 +195,7 @@ test-suite api-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Endpoints.ArtistMetadataSpec
       Endpoints.ArtistSpec
       Endpoints.ChapterSpec
       Endpoints.ExtraSpec
