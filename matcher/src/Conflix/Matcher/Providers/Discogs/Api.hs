@@ -1,4 +1,3 @@
-{- HLINT ignore "Redundant id" -}
 module Conflix.Matcher.Providers.Discogs.Api (
     Api (..),
     api,
