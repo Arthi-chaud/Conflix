@@ -1,1 +1,4 @@
 - ignore: { name: "Use head" }
+
+- arguments:
+    - "-XOverloadedRecordDot" # See https://github.com/ndmitchell/hlint/issues/1383
