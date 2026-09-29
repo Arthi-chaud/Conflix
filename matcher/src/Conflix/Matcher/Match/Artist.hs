@@ -1,4 +1,3 @@
-{- HLINT ignore "Redundant id" -}
 module Conflix.Matcher.Match.Artist (runArtistMatch, matchArtist) where
 
 import Conflix.Api.Client.Models.Models as Api
