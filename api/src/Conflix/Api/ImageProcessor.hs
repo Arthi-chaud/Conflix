@@ -17,16 +17,16 @@ import Codec.Picture (
     Pixel (pixelAt),
     PixelRGB8 (PixelRGB8),
     convertRGB8,
-    decodeJpeg,
+    decodeImage,
     dynamicMap,
     imageHeight,
     imageWidth,
     palettize,
-    saveJpgImage,
  )
 import Codec.Picture.Blurhash (encodeRGB8WithConfig)
 import Codec.Picture.Blurhash.Internal.Encode (EncodeConfig (EncodeConfig))
 import Codec.Picture.Extra (scaleBilinear)
+import qualified Codec.Picture.WebP as WebP
 import Conflix.Api.Db.Class
 import Conflix.Api.Db.Lock
 import Conflix.Api.Db.Models
@@ -48,7 +48,7 @@ import Control.Monad
 import Control.Monad.Except
 import Control.Monad.Reader
 import Data.Bits
-import Data.ByteString (toStrict)
+import qualified Data.ByteString as BS
 import qualified Data.Text as T
 import Data.Text.Encoding (decodeUtf8Lenient)
 import Data.Word (Word32)
@@ -158,7 +158,7 @@ processImage ImageUpload{..} = do
                 Nothing -> throwError (FilePathAlreadyUsed fp)
                 Just file -> pure $ Just file
 
-    dynimg <- case decodeJpeg (toStrict image) of
+    dynimg <- case decodeImage (BS.toStrict image) of
         -- TODO: Remove previous image if any
         Left err -> do
             logAttention "Failed to decode image" ["error" .= err]
@@ -174,7 +174,7 @@ processImage ImageUpload{..} = do
             out = imagePath destDir img.uuid Original
         mErr <- fmap (either Just (const Nothing)) <$> liftIO $ try @SomeException $ do
             createImageDir destDir img.uuid
-            saveJpgImage 100 out dynimg
+            BS.writeFile out $ WebP.encodeRgb8 100 (convertRGB8 dynimg)
         case mErr of
             Nothing -> pure ()
             Just err -> do
@@ -224,7 +224,7 @@ rgb8ToImageColor (PixelRGB8 r g b) =
 computeBlurhash :: DynamicImage -> Double -> Maybe Blurhash
 computeBlurhash dImg ratio = case encodeRGB8WithConfig config scaledDown of
     Left _ -> Nothing
-    Right lbs -> Just $ unsafeToBlurhash $ decodeUtf8Lenient $ toStrict lbs
+    Right lbs -> Just $ unsafeToBlurhash $ decodeUtf8Lenient $ BS.toStrict lbs
   where
     img = convertRGB8 dImg
     scaledDown =

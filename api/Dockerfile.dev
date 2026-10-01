@@ -4,6 +4,7 @@ RUN stack install --resolver lts-24.60 ghcid
 RUN apt-get update && \
 	apt install --no-install-recommends -y \
 	liblzma-dev \
+	libwebp-dev \
 	pkg-config \
 	postgresql-client \
 	libpq-dev

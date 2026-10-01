@@ -30,6 +30,7 @@
             xz
             # for api
             libpq
+            libwebp
             # for scanner
             pcre
             # linker
