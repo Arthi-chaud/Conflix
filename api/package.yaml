@@ -92,6 +92,7 @@ library:
     - th-abstraction
     - time
     - vector
+    - webp
 
 tests:
   api-test:

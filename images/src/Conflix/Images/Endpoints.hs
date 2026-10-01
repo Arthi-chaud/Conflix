@@ -19,7 +19,7 @@ import System.Directory
 
 type Endpoints =
     (OpenApiTag "Index" :> Summary "Index endpoint. Provides build number" :> Get '[JSON] IndexResponse)
-        :<|> (OpenApiTag "Images" :> (Capture "id" UUID :> Capture "quality" ImageQuality :> Get '[JPEG] JPEGImage))
+        :<|> (OpenApiTag "Images" :> (Capture "id" UUID :> Capture "quality" ImageQuality :> Get '[Webp] WebpImage))
 
 endpoints :: ServerT Endpoints AppM
 endpoints = index :<|> streamFile
@@ -27,12 +27,12 @@ endpoints = index :<|> streamFile
 index :: AppM IndexResponse
 index = IndexResponse "Welcome to Conflix's Image Server" <$> liftIO buildTagOrCommit
 
-streamFile :: UUID -> ImageQuality -> AppM JPEGImage
+streamFile :: UUID -> ImageQuality -> AppM WebpImage
 streamFile uuid Original = do
     rootImgDir <- view imgDir
     let targetImage = imagePath rootImgDir uuid Original
     liftIO (doesFileExist targetImage) >>= \case
-        True -> JPEGImage <$> liftIO (L.readFile targetImage)
+        True -> WebpImage <$> liftIO (L.readFile targetImage)
         False -> throwError $ mkError NotFound "Image not found"
 
 instance FromHttpApiData ImageQuality where
@@ -45,17 +45,17 @@ instance FromHttpApiData ImageQuality where
 instance ToParamSchema ImageQuality where
     toParamSchema = genericToParamSchema defaultSchemaOptions{constructorTagModifier = camelTo2 '_'}
 
-data JPEG
+data Webp
 
-instance Accept JPEG where
-    contentType _ = "image/jpeg"
+instance Accept Webp where
+    contentType _ = "image/webp"
 
-instance MimeRender JPEG JPEGImage where
+instance MimeRender Webp WebpImage where
     mimeRender _ = toLBS
 
-newtype JPEGImage = JPEGImage {toLBS :: L.ByteString}
+newtype WebpImage = WebpImage {toLBS :: L.ByteString}
 
-instance ToSchema JPEGImage where
+instance ToSchema WebpImage where
     declareNamedSchema _ =
         pure $
             NamedSchema (Just "Image") $

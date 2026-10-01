@@ -47,7 +47,7 @@ deleteImageDir :: FilePath -> UUID -> IO ()
 deleteImageDir fp uuid = void $ try @SomeException $ removeDirectory $ imageDir fp uuid
 
 imagePath :: FilePath -> UUID -> ImageQuality -> FilePath
-imagePath fp uuid q = imageDir fp uuid <> "/" <> fileName <> ".jpg"
+imagePath fp uuid q = imageDir fp uuid <> "/" <> fileName <> ".webp"
   where
     fileName = case q of
         Original -> "original"
