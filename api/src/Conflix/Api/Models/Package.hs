@@ -28,6 +28,8 @@ data Package = Package
     , artist :: Includeable Artist
     , poster :: Includeable (Maybe Image)
     , banner :: Includeable (Maybe Image)
+    , logo :: Includeable (Maybe Image)
+    , backdrop :: Includeable (Maybe Image)
     }
     deriving stock (Generic)
 
@@ -36,13 +38,17 @@ $(deriveRecordSerialiser ''Package "package")
 data PackageInclude
     = PackageArtist
     | PackagePoster
+    | PackageLogo
     | PackageBanner
+    | PackageBackdrop
     deriving stock (Eq, Ord, Bounded, Enum)
 instance StrEnum PackageInclude where
     toString = \case
         PackageArtist -> "artist"
         PackagePoster -> "poster"
         PackageBanner -> "banner"
+        PackageLogo -> "logo"
+        PackageBackdrop -> "backdrop"
 $(deriveEnumParser ''PackageInclude)
 
 data PackageSortingKey
@@ -64,8 +70,18 @@ data PackageFilter = Filter
     deriving stock (Eq, Show, Generic)
 instance OpenApi.ToSchema PackageFilter
 
-instance FromDbToModel (Db.Package Db.Result, Includeable (Maybe Image), Includeable (Maybe Image), Includeable Artist) Package where
-    toModel (Db.Package{..}, poster, banner, artist) = Package{..}
+instance
+    FromDbToModel
+        ( Db.Package Db.Result
+        , Includeable (Maybe Image)
+        , Includeable (Maybe Image)
+        , Includeable (Maybe Image)
+        , Includeable (Maybe Image)
+        , Includeable Artist
+        )
+        Package
+    where
+    toModel (Db.Package{..}, poster, banner, logo, backdrop, artist) = Package{..}
 
 instance FromDbToModel (Db.Package Db.Result) Package where
     toModel Db.Package{..} = Package{..}
@@ -73,3 +89,5 @@ instance FromDbToModel (Db.Package Db.Result) Package where
         artist = NotIncluded
         poster = NotIncluded
         banner = NotIncluded
+        logo = NotIncluded
+        backdrop = NotIncluded

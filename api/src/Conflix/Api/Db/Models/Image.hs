@@ -14,10 +14,10 @@ import GHC.Generics
 import Rel8
 import Rel8.TH
 
-data ImageType = Poster | Banner | Avatar | Thumbnail
+data ImageType = Poster | Banner | Avatar | Thumbnail | Logo | Backdrop
     deriving stock (Eq, Show, Bounded, Prelude.Enum, Generic)
 
-makeDBEnum ''ImageType "image_type" ["poster", "banner", "avatar", "thumbnail"]
+makeDBEnum ''ImageType "image_type" ["poster", "banner", "avatar", "thumbnail", "logo", "backdrop"]
 
 data Image f = Image
     { pk :: Column f Int64

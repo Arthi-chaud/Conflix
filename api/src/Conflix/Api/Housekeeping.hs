@@ -90,6 +90,8 @@ deleteOrphanImages = do
                             or_
                                 [ package.bannerPk ==. nullify image.pk
                                 , package.posterPk ==. nullify image.pk
+                                , package.logoPk ==. nullify image.pk
+                                , package.backdropPk ==. nullify image.pk
                                 ]
                     isMovieThumbnail <- exists $ do
                         movie <- each movieSchema
