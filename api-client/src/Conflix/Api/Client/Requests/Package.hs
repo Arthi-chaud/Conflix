@@ -1,6 +1,10 @@
-module Conflix.Api.Client.Requests.Package (getPackageIdByName) where
+module Conflix.Api.Client.Requests.Package (
+    getPackageIdByName,
+    getPackage,
+) where
 
 import Conflix.Api.Client.Models.IdResponse
+import Conflix.Api.Client.Models.Models
 import Conflix.Api.Client.Requests.Internal
 import Conflix.Api.Client.Type
 import Conflix.Common.Logger
@@ -23,3 +27,14 @@ getPackageIdByName artistId packageName = toApi $ \apiUrl logger -> do
             _ -> Nothing <$ logSearchError logger
   where
     logSearchError logger = logger LogAttention "Failed to find package by name" ["package name" .= packageName, "artist id" .= artistId]
+
+getPackage :: UUID.UUID -> Api (Maybe Package)
+getPackage packageId = toApi $ \apiUrl logger -> do
+    req <-
+        Http.parseRequest
+            ( apiUrl
+                <> "/packages/"
+                <> UUID.toString packageId
+                <> "?with=artist,poster,banner"
+            )
+    jsonRequest logger req (pure . Just)

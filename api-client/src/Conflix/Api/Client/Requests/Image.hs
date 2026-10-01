@@ -26,7 +26,7 @@ data Dto = Dto
 
 data SourceFile = FilePath T.Text | Bytes BS.ByteString
 
-data ImageType = Banner | Poster | Thumbnail | ArtistAvatar
+data ImageType = Banner | Poster | Thumbnail | ArtistAvatar | Logo | Backdrop
 
 data ImageUploadTarget = Artist | Package | Movie | Extra | Chapter
 
@@ -63,6 +63,8 @@ submitImage Dto{..} = toApi $ \apiUrl logger -> do
                         Poster -> "poster"
                         Thumbnail -> "thumbnail"
                         ArtistAvatar -> "avatar"
+                        Logo -> "logo"
+                        Backdrop -> "backdrop"
                   )
               ]
                 ++ case sourceFile of

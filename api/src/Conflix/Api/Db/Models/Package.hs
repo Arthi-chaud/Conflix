@@ -18,6 +18,8 @@ data Package f = Package
     , artistPk :: Column f Int64
     , posterPk :: Column f (Maybe Int64)
     , bannerPk :: Column f (Maybe Int64)
+    , logoPk :: Column f (Maybe Int64)
+    , backdropPk :: Column f (Maybe Int64)
     }
 
 deriveRel8able ''Package
@@ -36,5 +38,7 @@ packageSchema =
                 , artistPk = "artist_pk"
                 , posterPk = "poster_pk"
                 , bannerPk = "banner_pk"
+                , logoPk = "logo_pk"
+                , backdropPk = "backdrop_pk"
                 }
         }

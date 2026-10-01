@@ -72,11 +72,15 @@ instance FromMultipart Mem ImageUpload where
         validateImageType = \case
             (Banner, Package) -> Nothing
             (Poster, Package) -> Nothing
+            (Logo, Package) -> Nothing
+            (Backdrop, Package) -> Nothing
             (Avatar, Artist) -> Nothing
             (Thumbnail, Movie) -> Nothing
             (Thumbnail, Extra) -> Nothing
             (Thumbnail, Chapter) -> Nothing
             (Banner, _) -> Just "Banner images can only be linked to packages"
+            (Backdrop, _) -> Just "Backdrops can only be linked to packages"
+            (Logo, _) -> Just "Logos can only be linked to packages"
             (Poster, _) -> Just "Poster images can only be linked to packages"
             (Avatar, _) -> Just "Avatar images can only be linked to artists"
             (Thumbnail, _) -> Just "Thumbnail images can only be linked to movies,extras, or chapters"

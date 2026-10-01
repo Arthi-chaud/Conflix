@@ -87,6 +87,8 @@ instance StrEnum ImageType where
         Banner -> "banner"
         Thumbnail -> "thumbnail"
         Avatar -> "avatar"
+        Logo -> "logo"
+        Backdrop -> "backdrop"
 $(deriveEnumSerialiser ''ImageType)
 $(deriveEnumParser ''ImageType)
 $(deriveRecordSerialiser ''Image "image")

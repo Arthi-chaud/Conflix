@@ -16,7 +16,7 @@ import Rel8
 getPackageById :: (MonadDb m) => UUID -> With Model.PackageInclude -> m (Maybe Model.Package)
 getPackageById pid include = do
     mpackage <- withDb $ runMaybe $ select $ do
-        package@(p, _, _, _) <- getPackages_ Nothing Nothing Nothing include
+        package@(p, _, _, _, _, _) <- getPackages_ Nothing Nothing Nothing include
         where_ (p.uuid ==. lit pid)
         return package
     return $ packageToModel <$> mpackage
@@ -35,6 +35,8 @@ getPackages_ ::
         ( Package Expr
         , MaybeTable Expr (MaybeTable Expr (Image Expr))
         , MaybeTable Expr (MaybeTable Expr (Image Expr))
+        , MaybeTable Expr (MaybeTable Expr (Image Expr))
+        , MaybeTable Expr (MaybeTable Expr (Image Expr))
         , MaybeTable Expr (Artist Expr)
         )
 getPackages_ pfilter msort mpage include = do
@@ -48,18 +50,30 @@ getPackages_ pfilter msort mpage include = do
         return package
     poster <- includeImage package Model.PackagePoster (.posterPk)
     banner <- includeImage package Model.PackageBanner (.bannerPk)
+    logo <- includeImage package Model.PackageLogo (.logoPk)
+    backdrop <- includeImage package Model.PackageBackdrop (.backdropPk)
     artist <- includeArtist package
-    return (package, poster, banner, artist)
+    return (package, poster, banner, logo, backdrop, artist)
   where
     includeImage package flag getter = joinIncludeM flag include imageSchema (.pk) (getter package)
     includeArtist = joinInclude Model.PackageArtist include artistSchema (.pk) . (.artistPk)
 
-packageToModel :: (Db.Package Result, Maybe (Maybe (Image Result)), Maybe (Maybe (Image Result)), Maybe (Artist Result)) -> Model.Package
-packageToModel (p, mposter, mbanner, martist) =
+packageToModel ::
+    ( Db.Package Result
+    , Maybe (Maybe (Image Result))
+    , Maybe (Maybe (Image Result))
+    , Maybe (Maybe (Image Result))
+    , Maybe (Maybe (Image Result))
+    , Maybe (Artist Result)
+    ) ->
+    Model.Package
+packageToModel (p, mposter, mbanner, mlogo, mbackdrop, martist) =
     toModel
         ( p
         , fromMaybe $ toModelMaybe <$> mposter
         , fromMaybe $ toModelMaybe <$> mbanner
+        , fromMaybe $ toModelMaybe <$> mlogo
+        , fromMaybe $ toModelMaybe <$> mbackdrop
         , fromMaybe $ toModel <$> martist
         )
 

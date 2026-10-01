@@ -124,6 +124,8 @@ newPackage packageName date artistId posterId bannerId = do
                             (lit artistId)
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) posterId)
                             (maybe Rel8.null (Rel8.nullify . Rel8.lit) bannerId)
+                            Rel8.null
+                            Rel8.null
                         ]
                 , onConflict = Abort
                 , returning = Returning id

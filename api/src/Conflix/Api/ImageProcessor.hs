@@ -191,6 +191,8 @@ processImage ImageUpload{..} = do
             (ImageTarget.Chapter, _) -> update chapterSchema (.uuid) (\m -> m{DbChapter.thumbnailPk = imgPkRel}) resourceId
             (ImageTarget.Package, Banner) -> update packageSchema (.uuid) (\a -> a{bannerPk = imgPkRel}) resourceId
             (ImageTarget.Package, Poster) -> update packageSchema (.uuid) (\a -> a{posterPk = imgPkRel}) resourceId
+            (ImageTarget.Package, Logo) -> update packageSchema (.uuid) (\a -> a{logoPk = imgPkRel}) resourceId
+            (ImageTarget.Package, Backdrop) -> update packageSchema (.uuid) (\a -> a{backdropPk = imgPkRel}) resourceId
             (ImageTarget.Package, _) -> error "The impossible happened"
         let img' = computeStats imgModel dynimg
         void (updateImage img')
