@@ -7,6 +7,7 @@ import qualified Conflix.Matcher.Providers.Tmdb.Models as Tmdb
 import Control.Monad
 import Data.Functor
 import qualified Data.Text as T
+import Data.Time.Calendar.OrdinalDate (fromOrdinalDate)
 import System.Environment (getEnv)
 import Test.Hspec
 
@@ -31,7 +32,9 @@ spec =
             it "Parses the movie response" $ \api -> do
                 api.getMovie 25930 >>= \case
                     Nothing -> expectationFailure "Parsing failed"
-                    Just movie -> movie.title `shouldBe` "Madonna: Drowned World Tour 2001"
+                    Just movie -> do
+                        movie.title `shouldBe` "Madonna: Drowned World Tour 2001"
+                        movie.releaseDate `shouldBe` Just (fromOrdinalDate 2001 238)
   where
     itShouldMatchMovieId :: (HasCallStack) => T.Text -> T.Text -> T.Text -> Tmdb.Id -> SpecWith Api
     itShouldMatchMovieId testName artistName packageName expectedId = do
