@@ -25,16 +25,17 @@ data ArtistMatchResult = ArtistMatchResult
 
 runArtistMatch :: UUID -> Match ()
 runArtistMatch artistId = do
+    discogs <-
+        lift (asks (.discogsProvider))
+            `catchMaybe` throwError ProviderDisabled
     artist <- liftApi $ Api.getArtist artistId
-    matchRes <- matchArtist artist.name
+    matchRes <- matchArtist artist.name discogs
     logMatchResult artist.name matchRes
 
     when (artistImageCanBePosted artist) $ do
-        imageBs <- do
-            mdiscogs <- lift $ asks (.discogsProvider)
-            case liftA2 (,) matchRes.image mdiscogs of
-                Nothing -> pure Nothing
-                Just (img, discogs) -> liftIO $ discogs.getImage img
+        imageBs <- case matchRes.image of
+            Nothing -> pure Nothing
+            Just img -> liftIO $ discogs.getImage img
         whenJust imageBs $ \img ->
             liftApi' $
                 ApiImage.submitImage $
@@ -48,11 +49,8 @@ runArtistMatch artistId = do
     let dto = ArtistMetadataDto{discogsId = Just matchRes.discogsId, description = matchRes.description}
     liftApi' $ Api.postArtistMetadata artistId dto
 
-matchArtist :: T.Text -> Match ArtistMatchResult
-matchArtist artistName = do
-    discogs <-
-        lift (asks (.discogsProvider))
-            `catchMaybe` throwError ProviderDisabled
+matchArtist :: T.Text -> Discogs.Api -> Match ArtistMatchResult
+matchArtist artistName discogs = do
     matchingArtist <-
         ( liftIO (discogs.searchArtist artistName)
             <&> Discogs.filterSearchResults artistName
@@ -73,7 +71,7 @@ logMatchResult artistName res = do
         logger
             LogInfo
             "Matched Artist"
-            [ "artist name" .= artistName
+            [ "name" .= artistName
             , "discogs id" .= res.discogsId
             , "avatar" .= if isJust res.image then ("found" :: T.Text) else "not found"
             , "description" .= if isJust res.description then ("found" :: T.Text) else "not found"

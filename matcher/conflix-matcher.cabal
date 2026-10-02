@@ -22,6 +22,7 @@ source-repository head
 library
   exposed-modules:
       Conflix.Matcher.Match.Artist
+      Conflix.Matcher.Match.Package
       Conflix.Matcher.Match.Type
       Conflix.Matcher.Providers.Discogs
       Conflix.Matcher.Providers.Discogs.Api

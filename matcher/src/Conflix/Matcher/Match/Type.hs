@@ -11,6 +11,7 @@ module Conflix.Matcher.Match.Type (
 import Conflix.Api.Client.Type
 import Conflix.Common.Logger (Logger)
 import qualified Conflix.Matcher.Providers.Discogs.Api as Discogs
+import qualified Conflix.Matcher.Providers.Tmdb as Tmdb
 import Control.Monad.Except
 import Control.Monad.Reader
 
@@ -22,6 +23,7 @@ data MatchState = MatchState
     { apiUrl :: ApiUrl
     , logger :: Logger
     , discogsProvider :: Maybe Discogs.Api
+    , tmdbProvider :: Maybe Tmdb.Api
     }
 
 runMatch :: Match a -> MatchState -> IO (Either MatchError a)

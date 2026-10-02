@@ -46,8 +46,8 @@ data Image = Image
     , width :: Int
     , voteCount :: Int
     , language :: Maybe String
-    , filePath :: T.Text
-    -- ^ ISO-639-1 language code
+    , -- \^ ISO-639-1 language code
+      filePath :: T.Text
     }
 
 instance Aeson.FromJSON Image where
