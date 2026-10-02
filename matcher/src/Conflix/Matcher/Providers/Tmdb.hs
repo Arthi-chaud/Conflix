@@ -8,6 +8,7 @@ module Conflix.Matcher.Providers.Tmdb (
     prepareSearchTokens,
     filterSearchResults,
     normaliseMovieTitle,
+    pickBestImage,
 
     -- * Settings,
     TmdbSettings (..),
@@ -57,3 +58,6 @@ removeYearSuffix txt = maybe txt T.reverse (yearWithBrackets s <|> year s)
 -- | Using the artist + package name and a list fo search results, it select the best match, if any
 filterSearchResults :: T.Text -> T.Text -> [Tmdb.MovieSearchResult] -> Maybe Tmdb.MovieSearchResult
 filterSearchResults _ _ = fmap fst . uncons
+
+pickBestImage :: [Tmdb.Image] -> Maybe Tmdb.Image
+pickBestImage = fmap fst . uncons
