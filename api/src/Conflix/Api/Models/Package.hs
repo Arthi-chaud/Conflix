@@ -5,6 +5,7 @@ module Conflix.Api.Models.Package (
     PackageSortingKey (..),
     PackageInclude (..),
     PackageFilter (..),
+    UpdatePackage (..),
 ) where
 
 import qualified Conflix.Api.Db.Models as Db
@@ -69,6 +70,13 @@ data PackageFilter = Filter
     }
     deriving stock (Eq, Show, Generic)
 instance OpenApi.ToSchema PackageFilter
+
+newtype UpdatePackage = UpdatePackage
+    { releaseDate :: Maybe UTCTime
+    }
+    deriving stock (Generic)
+
+$(deriveRecordParser ''UpdatePackage "")
 
 instance
     FromDbToModel

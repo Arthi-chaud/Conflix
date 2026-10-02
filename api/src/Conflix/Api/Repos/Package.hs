@@ -1,4 +1,4 @@
-module Conflix.Api.Repos.Package (getPackageById, getPackages) where
+module Conflix.Api.Repos.Package (getPackageById, getPackages, updateFile) where
 
 import Conflix.Api.App
 import Conflix.Api.Db.Models as Db
@@ -84,3 +84,19 @@ instance SortKey PackageSortingKey where
         Sort PackageAddDate o -> (.registeredAt) >$< toOrder o
         Sort PackageReleaseDate o -> (.releaseDate) >$< nullsLast (toOrder o)
     defaultSort = (.pk) >$< asc
+
+updateFile :: (MonadDb m) => UUID -> Model.UpdatePackage -> m (Maybe Model.Package)
+updateFile packageId dto =
+    fmap (fmap toModel) <$> withDb $
+        Rel8.runMaybe $
+            Rel8.update $
+                Update
+                    { target = Db.packageSchema
+                    , updateWhere = \_ package -> package.uuid ==. lit packageId
+                    , set = const $ \package ->
+                        package
+                            { Db.releaseDate = maybe package.releaseDate (Rel8.nullify . lit) dto.releaseDate
+                            }
+                    , returning = Returning id
+                    , from = pure ()
+                    }

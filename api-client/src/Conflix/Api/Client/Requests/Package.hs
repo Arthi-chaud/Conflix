@@ -1,6 +1,7 @@
 module Conflix.Api.Client.Requests.Package (
     getPackageIdByName,
     getPackage,
+    updatePackage,
 ) where
 
 import Conflix.Api.Client.Models.IdResponse
@@ -8,8 +9,11 @@ import Conflix.Api.Client.Models.Models
 import Conflix.Api.Client.Requests.Internal
 import Conflix.Api.Client.Type
 import Conflix.Common.Logger
+import Data.Aeson (object)
+import Data.Functor
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
+import Data.Time (UTCTime)
 import qualified Data.UUID as UUID
 import qualified Network.HTTP.Client as Http
 import qualified Network.HTTP.Simple as Http
@@ -38,3 +42,14 @@ getPackage packageId = toApi $ \apiUrl logger -> do
                 <> "?with=artist,poster,banner"
             )
     jsonRequest logger req (pure . Just)
+
+updatePackage :: UUID.UUID -> UTCTime -> Api ()
+updatePackage packageId releaseDate = toApi $ \apiUrl logger -> do
+    req <-
+        Http.parseRequest
+            ( apiUrl
+                <> "/packages/"
+                <> UUID.toString packageId
+            )
+            <&> (\req -> Http.setRequestBodyJSON (object ["release_date" .= releaseDate]) req{Http.method = "PUT"})
+    emptyResponseRequest logger req

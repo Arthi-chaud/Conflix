@@ -2,12 +2,14 @@
 
 module Endpoints.PackageSpec (spec) where
 
-import qualified Conflix.Api.Db.Models
-import Data.Aeson (Value (Null), (.:))
+import Conflix.Api.Db.Models
+import Data.Aeson
 import qualified Data.ByteString.Char8 as BS
 import qualified Data.Text as T
+import Data.Time
 import qualified Data.UUID as UUID
 import Models
+import Network.HTTP.Types
 import Seed.Default
 import SetupApp
 import Test.Hspec
@@ -98,3 +100,15 @@ spec = withApp defaultRepo $ do
                 liftSpec $ length items `shouldBe` 2
                 items !! 0 `shouldBePackageModel` firstPackage
                 items !! 1 `shouldBePackageModel` secondPackage
+
+    describe "Update Package" $ do
+        let putPackageInfo uuid dto = request methodPut ("/packages/" <> UUID.toASCIIBytes uuid) [("Content-Type", "application/json")] (encode dto)
+        it "Set Release Date" $ do
+            let newReleaseDate = parseTimeOrError False defaultTimeLocale "%Y-%m-%d" "2026-10-02"
+            package <- artist2Package1 <$> getState
+            let expected = package{releaseDate = Just newReleaseDate}
+            let dto = object ["release_date" .= newReleaseDate]
+            res <- putPackageInfo package.uuid dto
+            statusShouldBe200 res
+            obj <- decodeJSONResObject res
+            obj `shouldBePackageModel` expected
