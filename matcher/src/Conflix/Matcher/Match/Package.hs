@@ -12,12 +12,13 @@ import Conflix.Matcher.Providers.Tmdb.Models
 import qualified Conflix.Matcher.Providers.Tmdb.Models as Tmdb
 import Control.Monad
 import Control.Monad.Error.Class
-import Control.Monad.Extra (whenJust, whenJustM)
+import Control.Monad.Extra
 import Control.Monad.Reader
-import Data.Bifunctor (Bifunctor (bimap))
+import Data.Bifunctor
 import Data.List (partition)
 import Data.Maybe
 import qualified Data.Text as T
+import Data.Time
 import Data.UUID
 
 data PackageMatchResult = PackageMatchResult
@@ -27,6 +28,7 @@ data PackageMatchResult = PackageMatchResult
     , logo :: Maybe Tmdb.Image
     , backdrop :: Maybe Tmdb.Image
     , rating :: Maybe Int
+    , releaseDate :: Maybe UTCTime
     , tmdbId :: Tmdb.Id
     }
 
@@ -57,6 +59,8 @@ runPackageMatch packageId = do
                                 , imageType = imageType
                                 , sourceFile = ApiImage.Bytes imageBytes
                                 }
+    whenJust matchRes.releaseDate $ \packageReleaseDate ->
+        liftApi' $ Api.updatePackage packageId packageReleaseDate
 
 -- let dto = ArtistMetadataDto{discogsId = Just matchRes.discogsId, description = matchRes.description}
 -- liftApi' $ Api.postArtistMetadata artistId dto
@@ -80,6 +84,7 @@ matchPackage artistName packageName tmdb = do
         (backdrop, banner) =
             bimap Tmdb.pickBestImage pickBestImage $
                 partition (\i -> isNothing i.language) movie.images.backdrops
+        releaseDate = flip UTCTime 0 <$> movie.releaseDate
     return PackageMatchResult{..}
 
 logMatchResult :: T.Text -> PackageMatchResult -> Match ()
@@ -96,6 +101,7 @@ logMatchResult packageName res = do
             , "banner" .= isFoundOrMissing (.banner)
             , "backdrop" .= isFoundOrMissing (.backdrop)
             , "logo" .= isFoundOrMissing (.logo)
+            , "release date" .= isFoundOrMissing (.releaseDate)
             ]
   where
     isFoundOrMissing :: (PackageMatchResult -> Maybe a) -> T.Text
