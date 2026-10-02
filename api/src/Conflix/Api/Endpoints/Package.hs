@@ -22,6 +22,11 @@ type API =
                 :> Summary "Get one package"
                 :> Get '[JSON] Package
              )
+                :<|> ( Capture "id" UUID
+                        :> ReqBody '[JSON] UpdatePackage
+                        :> Summary "Update info about a file"
+                        :> Put '[JSON] Package
+                     )
                 :<|> ( FilterQueryParam PackageFilter
                         :> IncludeQueryParam PackageInclude
                         :> SortQueryParam PackageSortingKey
@@ -32,7 +37,13 @@ type API =
            )
 
 endpoints :: ServerT API AppM
-endpoints = getPackage :<|> getPackages
+endpoints = getPackage :<|> updatePackage :<|> getPackages
+
+updatePackage :: UUID -> UpdatePackage -> AppM Package
+updatePackage packageId dto =
+    Repo.updateFile packageId dto >>= \case
+        Just file -> pure file
+        _ -> throwError $ mkError NotFound "File not found"
 
 getPackage :: UUID -> Maybe (With PackageInclude) -> AppM Package
 getPackage uuid include = do
