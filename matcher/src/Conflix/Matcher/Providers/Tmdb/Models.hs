@@ -8,6 +8,7 @@ module Conflix.Matcher.Providers.Tmdb.Models (
     Image (..),
 ) where
 
+import Control.Monad
 import Data.Aeson ((.:), (.:?))
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.TH as Aeson
@@ -60,7 +61,12 @@ instance Aeson.FromJSON Image where
         filePath <- obj .: "file_path"
         return Image{..}
 
-$(Aeson.deriveFromJSON Aeson.defaultOptions 'MovieImages)
-$(Aeson.deriveFromJSON Aeson.defaultOptions 'Movie)
-$(Aeson.deriveFromJSON Aeson.defaultOptions 'MovieSearchResult)
-$(Aeson.deriveFromJSON Aeson.defaultOptions 'Page)
+$( let
+    dtos = [''MovieImages, ''Movie, ''MovieSearchResult, ''Page]
+    opts =
+        Aeson.defaultOptions
+            { Aeson.fieldLabelModifier = Aeson.camelTo2 '_'
+            }
+    in
+    concat <$> forM dtos (Aeson.deriveFromJSON opts)
+ )
