@@ -29,6 +29,7 @@ data PackageMatchResult = PackageMatchResult
     , backdrop :: Maybe Tmdb.Image
     , rating :: Maybe Int
     , releaseDate :: Maybe UTCTime
+    , tagline :: Maybe T.Text
     , tmdbId :: Tmdb.Id
     }
 
@@ -62,8 +63,14 @@ runPackageMatch packageId = do
     whenJust matchRes.releaseDate $ \packageReleaseDate ->
         liftApi' $ Api.updatePackage packageId packageReleaseDate
 
--- let dto = ArtistMetadataDto{discogsId = Just matchRes.discogsId, description = matchRes.description}
--- liftApi' $ Api.postArtistMetadata artistId dto
+    let dto =
+            PackageMetadataDto
+                { tmdbId = Just matchRes.tmdbId
+                , description = matchRes.description
+                , rating = matchRes.rating
+                , tagline = matchRes.tagline
+                }
+    liftApi' $ Api.postPackageMetadata packageId dto
 
 matchPackage :: T.Text -> T.Text -> Tmdb.Api -> Match PackageMatchResult
 matchPackage artistName packageName tmdb = do
@@ -85,6 +92,11 @@ matchPackage artistName packageName tmdb = do
             bimap Tmdb.pickBestImage pickBestImage $
                 partition (\i -> isNothing i.language) movie.images.backdrops
         releaseDate = flip UTCTime 0 <$> movie.releaseDate
+        tagline = case movie.tagline of
+            Nothing -> Nothing
+            Just "" -> Nothing
+            _ -> movie.tagline
+
     return PackageMatchResult{..}
 
 logMatchResult :: T.Text -> PackageMatchResult -> Match ()
@@ -102,6 +114,7 @@ logMatchResult packageName res = do
             , "backdrop" .= isFoundOrMissing (.backdrop)
             , "logo" .= isFoundOrMissing (.logo)
             , "release date" .= isFoundOrMissing (.releaseDate)
+            , "tagline" .= isFoundOrMissing (.tagline)
             ]
   where
     isFoundOrMissing :: (PackageMatchResult -> Maybe a) -> T.Text

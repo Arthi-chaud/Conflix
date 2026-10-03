@@ -2,6 +2,7 @@ module Conflix.Api.Client.Requests.Package (
     getPackageIdByName,
     getPackage,
     updatePackage,
+    postPackageMetadata,
 ) where
 
 import Conflix.Api.Client.Models.IdResponse
@@ -39,7 +40,7 @@ getPackage packageId = toApi $ \apiUrl logger -> do
             ( apiUrl
                 <> "/packages/"
                 <> UUID.toString packageId
-                <> "?with=artist,poster,banner"
+                <> "?with=artist,poster,banner,logo,backdrop"
             )
     jsonRequest logger req (pure . Just)
 
@@ -52,4 +53,16 @@ updatePackage packageId releaseDate = toApi $ \apiUrl logger -> do
                 <> UUID.toString packageId
             )
             <&> (\req -> Http.setRequestBodyJSON (object ["release_date" .= releaseDate]) req{Http.method = "PUT"})
+    emptyResponseRequest logger req
+
+postPackageMetadata :: UUID.UUID -> PackageMetadataDto -> Api ()
+postPackageMetadata packageId dto = toApi $ \apiUrl logger -> do
+    req <-
+        Http.parseRequest
+            ( apiUrl
+                <> "/packages/"
+                <> UUID.toString packageId
+                <> "/metadata"
+            )
+            <&> (\req -> Http.setRequestBodyJSON dto req{Http.method = "POST"})
     emptyResponseRequest logger req

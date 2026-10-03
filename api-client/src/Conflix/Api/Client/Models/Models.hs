@@ -2,6 +2,7 @@ module Conflix.Api.Client.Models.Models (
     Artist (..),
     Package (..),
     ArtistMetadataDto (..),
+    PackageMetadataDto (..),
     Image (..),
 ) where
 
@@ -27,6 +28,14 @@ data ArtistMetadataDto = ArtistMetadataDto
     , discogsId :: Maybe Int
     }
 
+data PackageMetadataDto = PackageMetadataDto
+    { description :: Maybe T.Text
+    , tagline :: Maybe T.Text
+    , rating :: Maybe Int
+    -- ^ A number between 0 and 100
+    , tmdbId :: Maybe Int
+    }
+
 $( let
     dtos = [''Image, ''Artist, ''Package]
     opts =
@@ -36,7 +45,13 @@ $( let
     in
     concat <$> forM dtos (Aeson.deriveFromJSON opts)
  )
-$( Aeson.deriveToJSON
-    Aeson.defaultOptions{Aeson.fieldLabelModifier = Aeson.camelTo2 '_'}
-    ''ArtistMetadataDto
+
+$( let
+    dtos = [''ArtistMetadataDto, ''PackageMetadataDto]
+    opts =
+        Aeson.defaultOptions
+            { Aeson.fieldLabelModifier = Aeson.camelTo2 '_'
+            }
+    in
+    concat <$> forM dtos (Aeson.deriveToJSON opts)
  )
