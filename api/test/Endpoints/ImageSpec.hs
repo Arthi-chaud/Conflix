@@ -69,7 +69,7 @@ spec = withApp defaultRepo $ do
             img2 .: "blurhash" `shouldParse` String "UBE{ah-:8w%04V%K.R%e4oRk-pWE_2RRIBR*"
             img2 .: "colors" `shouldParse` (String <$> ["#887733", "#534221", "#becbaa", "#f0e0c", "#aca65d"])
 
-            liftSpec $ doesPathExist ("./test/data/img/" <> T.unpack imgId <> "/original.jpg") `shouldReturn` True
+            liftSpec $ doesPathExist ("./test/data/img/" <> T.unpack imgId <> "/original.webp") `shouldReturn` True
 
 postImage :: UUID -> ImageUploadTarget -> ImageType -> FilePath -> WaiSession st SResponse
 postImage rId rType imageType imagePath = WaiSession $ do
