@@ -1,9 +1,15 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Conflix.Api.Db.Models.Package (Package (..), packageSchema) where
+module Conflix.Api.Db.Models.Package (
+    Package (..),
+    packageSchema,
+    PackageMetadata (..),
+    packageMetadataSchema,
+) where
 
 import Data.Int
 import Data.Text
+import qualified Data.Text as T
 import Data.Time.Clock
 import Data.UUID
 import Rel8
@@ -40,5 +46,32 @@ packageSchema =
                 , bannerPk = "banner_pk"
                 , logoPk = "logo_pk"
                 , backdropPk = "backdrop_pk"
+                }
+        }
+
+data PackageMetadata f = PackageMetadata
+    { pk :: Column f Int64
+    , packagePk :: Column f Int64
+    , description :: Column f (Maybe T.Text)
+    , tagline :: Column f (Maybe T.Text)
+    , rating :: Column f (Maybe Int16)
+    -- ^ A number between 0 and 100
+    , tmdbId :: Column f (Maybe Int64)
+    }
+
+deriveRel8able ''PackageMetadata
+
+packageMetadataSchema :: TableSchema (PackageMetadata Name)
+packageMetadataSchema =
+    TableSchema
+        { name = QualifiedName "package_metadata" Nothing
+        , columns =
+            PackageMetadata
+                { pk = "pk"
+                , packagePk = "package_pk"
+                , description = "description"
+                , tmdbId = "tmdb_id"
+                , rating = "rating"
+                , tagline = "tagline"
                 }
         }

@@ -79,6 +79,7 @@ library
       Conflix.Api.Repos.Internal.Utils
       Conflix.Api.Repos.Movie
       Conflix.Api.Repos.Package
+      Conflix.Api.Repos.PackageMetadata
   other-modules:
       Paths_conflix_api
   autogen-modules:
@@ -204,6 +205,7 @@ test-suite api-test
       Endpoints.HousekeepingSpec
       Endpoints.ImageSpec
       Endpoints.MovieSpec
+      Endpoints.PackageMetadataSpec
       Endpoints.PackageSpec
       Endpoints.RegistrationSpec
       Models

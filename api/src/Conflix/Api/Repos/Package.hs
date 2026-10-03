@@ -16,7 +16,7 @@ import Rel8
 getPackageById :: (MonadDb m) => UUID -> With Model.PackageInclude -> m (Maybe Model.Package)
 getPackageById pid include = do
     mpackage <- withDb $ runMaybe $ select $ do
-        package@(p, _, _, _, _, _) <- getPackages_ Nothing Nothing Nothing include
+        package@(p, _, _, _, _, _, _) <- getPackages_ Nothing Nothing Nothing include
         where_ (p.uuid ==. lit pid)
         return package
     return $ packageToModel <$> mpackage
@@ -38,6 +38,7 @@ getPackages_ ::
         , MaybeTable Expr (MaybeTable Expr (Image Expr))
         , MaybeTable Expr (MaybeTable Expr (Image Expr))
         , MaybeTable Expr (Artist Expr)
+        , MaybeTable Expr (MaybeTable Expr (PackageMetadata Expr))
         )
 getPackages_ pfilter msort mpage include = do
     package <- paginate mpage $ sortWith msort $ do
@@ -53,7 +54,14 @@ getPackages_ pfilter msort mpage include = do
     logo <- includeImage package Model.PackageLogo (.logoPk)
     backdrop <- includeImage package Model.PackageBackdrop (.backdropPk)
     artist <- includeArtist package
-    return (package, poster, banner, logo, backdrop, artist)
+    mmetadata <-
+        joinIncludeM
+            Model.PackageExternalMetadata
+            include
+            packageMetadataSchema
+            (.packagePk)
+            (nullify package.pk)
+    return (package, poster, banner, logo, backdrop, artist, mmetadata)
   where
     includeImage package flag getter = joinIncludeM flag include imageSchema (.pk) (getter package)
     includeArtist = joinInclude Model.PackageArtist include artistSchema (.pk) . (.artistPk)
@@ -65,9 +73,10 @@ packageToModel ::
     , Maybe (Maybe (Image Result))
     , Maybe (Maybe (Image Result))
     , Maybe (Artist Result)
+    , Maybe (Maybe (PackageMetadata Result))
     ) ->
     Model.Package
-packageToModel (p, mposter, mbanner, mlogo, mbackdrop, martist) =
+packageToModel (p, mposter, mbanner, mlogo, mbackdrop, martist, mmetadata) =
     toModel
         ( p
         , fromMaybe $ toModelMaybe <$> mposter
@@ -75,6 +84,7 @@ packageToModel (p, mposter, mbanner, mlogo, mbackdrop, martist) =
         , fromMaybe $ toModelMaybe <$> mlogo
         , fromMaybe $ toModelMaybe <$> mbackdrop
         , fromMaybe $ toModel <$> martist
+        , fromMaybe $ toModelMaybe <$> mmetadata
         )
 
 instance SortKey PackageSortingKey where
