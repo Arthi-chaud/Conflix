@@ -29,7 +29,7 @@ services:
       test: ["CMD", "curl", "-f", "http://localhost:4000/"]
       interval: 3s
       timeout: 10s
-      retries: 10 # NOTE: Change me when building the first time
+      retries: 1000 # NOTE: Change me when building the first time
 
   images:
     init: true

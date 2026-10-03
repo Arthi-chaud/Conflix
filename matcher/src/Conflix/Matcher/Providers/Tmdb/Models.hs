@@ -29,6 +29,7 @@ data MovieSearchResult = MovieSearchResult
 data Movie = Movie
     { overview :: Maybe T.Text
     , title :: T.Text
+    , tagline :: Maybe T.Text
     , voteAverage :: Maybe Double
     -- ^ Between 0 and 10
     , releaseDate :: Maybe Day

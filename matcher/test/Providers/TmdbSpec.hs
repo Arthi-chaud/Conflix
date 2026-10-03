@@ -14,6 +14,14 @@ import Test.Hspec
 spec :: Spec
 spec =
     beforeAll setup $ do
+        describe "Get Movie" $ do
+            it "Parses the movie response" $ \api -> do
+                api.getMovie 25930 >>= \case
+                    Nothing -> expectationFailure "Parsing failed"
+                    Just movie -> do
+                        movie.title `shouldBe` "Madonna: Drowned World Tour 2001"
+                        movie.tagline `shouldBe` Just "Music makes the people come together."
+                        movie.releaseDate `shouldBe` Just (fromOrdinalDate 2001 238)
         describe "Search Package" $ do
             itShouldMatchMovieId "Exact Match" "Madonna" "Drowned World Tour 2001" 25930
             itShouldMatchMovieId "Exact Match" "Underworld" "Everything Everything" 19420
@@ -27,14 +35,6 @@ spec =
         -- itShouldMatchMovieId "International title" "Madonna" "In Bed With Madonna" 10174
         describe "Normalise Package Title" $ do
             it "Removes year with brackets" $ \_ -> Tmdb.normaliseMovieTitle "Live (1999)" `shouldBe` "Live"
-
-        describe "Get Movie" $ do
-            it "Parses the movie response" $ \api -> do
-                api.getMovie 25930 >>= \case
-                    Nothing -> expectationFailure "Parsing failed"
-                    Just movie -> do
-                        movie.title `shouldBe` "Madonna: Drowned World Tour 2001"
-                        movie.releaseDate `shouldBe` Just (fromOrdinalDate 2001 238)
   where
     itShouldMatchMovieId :: (HasCallStack) => T.Text -> T.Text -> T.Text -> Tmdb.Id -> SpecWith Api
     itShouldMatchMovieId testName artistName packageName expectedId = do
