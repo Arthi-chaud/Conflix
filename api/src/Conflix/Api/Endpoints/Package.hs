@@ -9,6 +9,7 @@ import Conflix.Api.Endpoints.Internal.Utils
 import Conflix.Api.Models.Includeable (With)
 import Conflix.Api.Models.Package
 import qualified Conflix.Api.Repos.Package as Repo
+import qualified Conflix.Api.Repos.PackageMetadata as Repo
 import Conflix.Common.OpenApi
 import Conflix.Common.Server
 import Data.UUID
@@ -27,6 +28,12 @@ type API =
                         :> Summary "Update info about a file"
                         :> Put '[JSON] Package
                      )
+                :<|> ( Capture "id" UUID
+                        :> "metadata"
+                        :> ReqBody '[JSON] PackageMetadataDto
+                        :> Summary "Add metadata from external providers"
+                        :> PostCreated '[JSON] NoContent
+                     )
                 :<|> ( FilterQueryParam PackageFilter
                         :> IncludeQueryParam PackageInclude
                         :> SortQueryParam PackageSortingKey
@@ -37,7 +44,7 @@ type API =
            )
 
 endpoints :: ServerT API AppM
-endpoints = getPackage :<|> updatePackage :<|> getPackages
+endpoints = getPackage :<|> updatePackage :<|> postPackageMetadata :<|> getPackages
 
 updatePackage :: UUID -> UpdatePackage -> AppM Package
 updatePackage packageId dto =
@@ -54,3 +61,9 @@ getPackage uuid include = do
 
 getPackages :: PackageFilter -> Maybe (With PackageInclude) -> SortParam PackageSortingKey -> PaginationParam -> AppM [Package]
 getPackages pfilter include sort page = Repo.getPackages pfilter (toSort sort PackageName) (toPagination page) (toIncludes include)
+
+postPackageMetadata :: UUID -> PackageMetadataDto -> AppM NoContent
+postPackageMetadata artistId dto =
+    Repo.addPackageMetadata dto artistId >>= \case
+        Nothing -> throwError $ mkError NotFound "Package not found"
+        Just _ -> pure NoContent
