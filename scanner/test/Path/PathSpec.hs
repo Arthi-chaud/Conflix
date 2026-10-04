@@ -9,8 +9,7 @@ import Conflix.Scanner.Path.PathSpec.Type
 import Control.Monad
 import Data.Functor
 import qualified Data.Text as T
-import Data.Time (UTCTime (utctDay))
-import Data.Time.Calendar.OrdinalDate
+import Data.Time.Calendar
 import Lens.Micro
 import Test.Hspec
 
@@ -64,4 +63,5 @@ spec =
                     zip parsedAsts pathSpecs
                         <&> (\(ast, (ty, _)) -> PathSpec_ "" ty ast)
         forM assembled $ maybe (fail "invalid regex") pure . compilePathSpec
-    toYear = fst . toOrdinalDate . utctDay
+    toYear date = case toGregorian date of
+        (year, _, _) -> year

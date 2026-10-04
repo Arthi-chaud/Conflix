@@ -43,7 +43,7 @@ import Control.Monad
 import Data.Bifunctor
 import Data.Functor.Identity
 import qualified Data.Text as T
-import Data.Time.Clock
+import Data.Time
 
 class Partial a where
     complete :: (MonadFail m, Alternative m) => a Maybe -> m (a Identity)
@@ -59,7 +59,7 @@ _fieldOrFail field fieldName =
 data PackageMetadataF f = PackageMetadataF
     { _artistName :: f T.Text
     , _name :: f T.Text
-    , _releaseDate :: f (Maybe UTCTime)
+    , _releaseDate :: f (Maybe Day)
     }
 
 type PartialPackageMetadata = PackageMetadataF Maybe

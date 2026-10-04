@@ -30,7 +30,7 @@ import Data.Int
 import Data.OpenApi (HasOneOf (oneOf))
 import qualified Data.OpenApi as OpenApi
 import Data.Text (Text)
-import Data.Time (UTCTime)
+import Data.Time (Day)
 import Data.UUID (UUID)
 import GHC.Generics
 import Lens.Micro
@@ -54,7 +54,7 @@ data RegistrationDTO = RegistrationDTO
 data PackageDTO = PackageDTO
     { artistName :: Text
     , name :: Text
-    , releaseDate :: Maybe UTCTime
+    , releaseDate :: Maybe Day
     }
     deriving stock (Generic)
 

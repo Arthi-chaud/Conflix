@@ -10,6 +10,7 @@ module Conflix.Api.Db.Models.Package (
 import Data.Int
 import Data.Text
 import qualified Data.Text as T
+import Data.Time (Day)
 import Data.Time.Clock
 import Data.UUID
 import Rel8
@@ -20,7 +21,7 @@ data Package f = Package
     , uuid :: Column f UUID
     , name :: Column f Text
     , registeredAt :: Column f UTCTime
-    , releaseDate :: Column f (Maybe UTCTime)
+    , releaseDate :: Column f (Maybe Day)
     , artistPk :: Column f Int64
     , posterPk :: Column f (Maybe Int64)
     , bannerPk :: Column f (Maybe Int64)
