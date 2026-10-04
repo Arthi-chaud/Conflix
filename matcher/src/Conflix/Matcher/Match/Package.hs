@@ -28,7 +28,7 @@ data PackageMatchResult = PackageMatchResult
     , logo :: Maybe Tmdb.Image
     , backdrop :: Maybe Tmdb.Image
     , rating :: Maybe Int
-    , releaseDate :: Maybe UTCTime
+    , releaseDate :: Maybe Day
     , tagline :: Maybe T.Text
     , tmdbId :: Tmdb.Id
     }
@@ -91,7 +91,7 @@ matchPackage artistName packageName tmdb = do
         (backdrop, banner) =
             bimap Tmdb.pickBestImage pickBestImage $
                 partition (\i -> isNothing i.language) movie.images.backdrops
-        releaseDate = flip UTCTime 0 <$> movie.releaseDate
+        releaseDate = movie.releaseDate
         tagline = case movie.tagline of
             Nothing -> Nothing
             Just "" -> Nothing

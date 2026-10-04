@@ -26,8 +26,8 @@ import qualified Conflix.Api.Models.Extra as Model
 import qualified Conflix.Api.Models.Movie as Model
 import Data.Int
 import qualified Data.Text as T
+import Data.Time
 import Lens.Micro.TH (makeLenses)
-import Log (UTCTime)
 import Rel8
 import Seed.Db
 
@@ -107,7 +107,7 @@ newFile path mquality mduration = do
                 , returning = Returning id
                 }
 
-newPackage :: T.Text -> Maybe UTCTime -> Int64 -> Maybe Int64 -> Maybe Int64 -> S (Db.Package Result)
+newPackage :: T.Text -> Maybe Day -> Int64 -> Maybe Int64 -> Maybe Int64 -> S (Db.Package Result)
 newPackage packageName date artistId posterId bannerId = do
     run1 $
         insert $

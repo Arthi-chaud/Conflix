@@ -29,7 +29,7 @@ data Package = Package
     { uuid :: UUID
     , name :: T.Text
     , registeredAt :: UTCTime
-    , releaseDate :: Maybe UTCTime
+    , releaseDate :: Maybe Day
     , artist :: Includeable Artist
     , poster :: Includeable (Maybe Image)
     , banner :: Includeable (Maybe Image)
@@ -89,7 +89,7 @@ data PackageFilter = Filter
 instance OpenApi.ToSchema PackageFilter
 
 newtype UpdatePackage = UpdatePackage
-    { releaseDate :: Maybe UTCTime
+    { releaseDate :: Maybe Day
     }
     deriving stock (Generic)
 

@@ -14,7 +14,7 @@ import Data.Aeson (object)
 import Data.Functor
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
-import Data.Time (UTCTime)
+import Data.Time (Day)
 import qualified Data.UUID as UUID
 import qualified Network.HTTP.Client as Http
 import qualified Network.HTTP.Simple as Http
@@ -44,7 +44,7 @@ getPackage packageId = toApi $ \apiUrl logger -> do
             )
     jsonRequest logger req (pure . Just)
 
-updatePackage :: UUID.UUID -> UTCTime -> Api ()
+updatePackage :: UUID.UUID -> Day -> Api ()
 updatePackage packageId releaseDate = toApi $ \apiUrl logger -> do
     req <-
         Http.parseRequest

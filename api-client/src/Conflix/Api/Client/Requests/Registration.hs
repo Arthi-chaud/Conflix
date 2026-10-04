@@ -21,7 +21,7 @@ import Data.Aeson ((.:))
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.TH as Aeson
 import qualified Data.Text as T
-import Data.Time (UTCTime)
+import Data.Time (Day)
 import Data.UUID (UUID)
 import qualified Network.HTTP.Client as Http
 import qualified Network.HTTP.Simple as Http
@@ -49,7 +49,7 @@ newtype FileDto = FileDto {path :: T.Text}
 data PackageDto = PackageDto
     { artistName :: T.Text
     , name :: T.Text
-    , releaseDate :: Maybe UTCTime
+    , releaseDate :: Maybe Day
     }
 $( let
     dtos = [''Dto, ''MovieDto, ''ExtraDto, ''PackageDto, ''FileDto]

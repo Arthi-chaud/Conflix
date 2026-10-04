@@ -16,7 +16,7 @@ import qualified Data.ByteString.Char8 as BS
 import Data.Maybe
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
-import Data.Time (UTCTime (UTCTime))
+import Data.Time (Day)
 import Data.Time.Calendar.OrdinalDate (fromOrdinalDate)
 import Data.Word
 import Lens.Micro
@@ -125,7 +125,7 @@ applyRegexMatch m groupStr metadata =
                 "performance" -> Performance
                 _ -> OtherExtra
   where
-    readYear = yearToUTCTime <$> readMaybe (T.unpack groupStr)
+    readYear = yearToDay <$> readMaybe (T.unpack groupStr)
     readIndex = readMaybe (T.unpack groupStr)
 
 -- | Sets value if it hasn't been set previously
@@ -134,5 +134,5 @@ l ?|= v = l %= Just . fromMaybe v
 
 infix 4 ?|=
 
-yearToUTCTime :: Word32 -> UTCTime
-yearToUTCTime year = UTCTime (fromOrdinalDate (fromIntegral year) 1) (toEnum 0)
+yearToDay :: Word32 -> Day
+yearToDay year = fromOrdinalDate (fromIntegral year) 0
