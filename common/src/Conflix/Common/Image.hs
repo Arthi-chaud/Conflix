@@ -44,7 +44,11 @@ createImageDir :: FilePath -> UUID -> IO ()
 createImageDir fp uuid = createDirectoryIfMissing True $ imageDir fp uuid
 
 deleteImageDir :: FilePath -> UUID -> IO ()
-deleteImageDir fp uuid = void $ try @SomeException $ removeDirectory $ imageDir fp uuid
+deleteImageDir fp uuid =
+    void $
+        try @SomeException $
+            removeDirectoryRecursive $
+                imageDir fp uuid
 
 imagePath :: FilePath -> UUID -> ImageQuality -> FilePath
 imagePath fp uuid q = imageDir fp uuid <> "/" <> fileName <> ".webp"
