@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://gist.githubusercontent.com/Arthi-chaud/3f1943dabae9ed25db814e47789a7947/raw/bbd946a9cb2d089546931db832ee0fe6c6c57eb1/hpack.schema.json
 name:                conflix-images
 version:             0.1.0.0
 github:              "githubuser/images"
