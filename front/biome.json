@@ -6,7 +6,6 @@
 		"useIgnoreFile": true,
 		"defaultBranch": "main"
 	},
-	"root": false,
 	"extends": "//",
 	"formatter": {
 		"lineWidth": 80
@@ -20,7 +19,7 @@
 			"!**/.yarn/**",
 			"!**/dist/**",
 			"!**/package.json",
-			"!**/.expo/**"
+			"!**/.expo"
 		]
 	},
 	"linter": {
