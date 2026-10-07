@@ -1,0 +1,69 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.1.3/schema.json",
+	"vcs": {
+		"enabled": false,
+		"clientKind": "git",
+		"useIgnoreFile": true,
+		"defaultBranch": "main"
+	},
+	"root": false,
+	"extends": "//",
+	"formatter": {
+		"lineWidth": 80
+	},
+	"files": {
+		"includes": [
+			"**",
+			"!**/android",
+			"!**/ios",
+			"!**/assets",
+			"!**/.yarn/**",
+			"!**/dist/**",
+			"!**/package.json",
+			"!**/.expo/**"
+		]
+	},
+	"linter": {
+		"rules": {
+			"style": {
+				"noParameterAssign": "off",
+				"noNonNullAssertion": "off",
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"paths": {
+							"format-duration": "Use wrapper from 'theme/provider'",
+							"@mui/icons-material": "Use icons in 'src/components/icons'"
+						}
+					}
+				}
+			},
+			"performance": {
+				"noAccumulatingSpread": "off"
+			},
+			"suspicious": {
+				"noExtraNonNullAssertion": "warn",
+				"noExplicitAny": "off",
+				"noConsole": "error",
+				"noArrayIndexKey": "off"
+			},
+			"correctness": {
+				"useExhaustiveDependencies": "off",
+				"useHookAtTopLevel": "off"
+			},
+			"complexity": {
+				"noBannedTypes": "off",
+				"noForEach": "off"
+			},
+			"nursery": {}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		},
+		"parser": {
+			"unsafeParameterDecoratorsEnabled": true
+		}
+	}
+}
