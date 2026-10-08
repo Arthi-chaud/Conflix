@@ -8,7 +8,7 @@ on:
     paths:
       - 'stack.yaml.lock' 
       - '*/package.yaml'
-      - '.github/workflows/cache.yml'
+      - '.github/workflows/cache_haskell.yml'
 
 jobs:
   Build:

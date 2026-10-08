@@ -103,6 +103,25 @@ services:
       mq:
         condition: service_healthy
 
+
+  front:
+    init: true
+    restart: "on-failure"
+    build:
+      context: ./front
+      dockerfile: Dockerfile.dev
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - 4004:80
+    volumes:
+      - ./front/src:/app/src
+      - ./front/app.json:/app/app.json
+      - ./front/package.json:/app/package.json
+      - front_deps:/app/node_modules
+      - front_expo_cache:/app/.expo
+
   db:
     image: postgres:alpine3.22
     healthcheck:
@@ -129,4 +148,6 @@ volumes:
   root_stack:
   project_stack:
   rabbitmq_data:
+  front_deps:
+  front_expo_cache:
 

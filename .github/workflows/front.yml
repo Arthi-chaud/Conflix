@@ -1,0 +1,48 @@
+name: "Front"
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - front/**
+      - .github/actions/cache-front/*
+      - .github/workflows/front.yml
+
+defaults:
+  run:
+    working-directory: ./front/
+
+jobs:
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v6
+      - name: Restore Dependencies
+        uses: ./.github/actions/cache-front
+      - name: Install Dependencies
+        run: yarn install
+      - name: Run tsc
+        run: yarn tsc
+      - name: Build
+        run: yarn expo export --platform web
+  Test: 
+    #NOTE: does notdo anything, for the sake of consistency across the project
+    runs-on: ubuntu-latest
+    steps: 
+      - name: Check out the repo
+        uses: actions/checkout@v6
+  Lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v6
+      - name: Restore Dependencies
+        uses: ./.github/actions/cache-front
+      - name: Install Dependencies
+        run: yarn install
+      - name: Run Linter
+        run: yarn lint 
+      - name: Run formatter
+        run: yarn format
+

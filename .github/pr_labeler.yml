@@ -23,10 +23,13 @@ ci:
 - changed-files:
   - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
 
+front:
+- changed-files:
+  - any-glob-to-any-file: ['front/**', '.github/workflows/front.*']
+
 dev-side:
 - changed-files:
   - any-glob-to-any-file: ['**/Dockerfile.dev', 'docker-compose.dev.*']
-
 
 dependencies:
 - changed-files:

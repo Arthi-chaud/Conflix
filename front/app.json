@@ -1,0 +1,22 @@
+{
+	"expo": {
+		"name": "conflix",
+		"slug": "conflix",
+		"version": "1.0.0",
+		"orientation": "portrait",
+		"scheme": "conflix",
+		"userInterfaceStyle": "automatic",
+		"ios": {},
+		"android": {
+			"predictiveBackGestureEnabled": false
+		},
+		"web": {
+			"output": "static"
+		},
+		"plugins": ["expo-router"],
+		"experiments": {
+			"typedRoutes": true,
+			"reactCompiler": true
+		}
+	}
+}

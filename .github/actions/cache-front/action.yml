@@ -1,0 +1,17 @@
+name: "Cache (Front)"
+description: "Cache for Front"
+runs:
+  using: "composite"
+  steps:
+    - name: Setup node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+    - name: Cache
+      uses: actions/cache@v6
+      with:
+        path: |
+          ./front/node_modules
+        key: front-${{ hashFiles('front/yarn.lock') }}
+        restore-keys: front-
