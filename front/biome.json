@@ -26,16 +26,7 @@
 		"rules": {
 			"style": {
 				"noParameterAssign": "off",
-				"noNonNullAssertion": "off",
-				"noRestrictedImports": {
-					"level": "error",
-					"options": {
-						"paths": {
-							"format-duration": "Use wrapper from 'theme/provider'",
-							"@mui/icons-material": "Use icons in 'src/components/icons'"
-						}
-					}
-				}
+				"noNonNullAssertion": "off"
 			},
 			"performance": {
 				"noAccumulatingSpread": "off"
