@@ -13,7 +13,6 @@ defaults:
     working-directory: ./front/
 
 jobs:
-
   Typecheck:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,25 @@
+name: "Cache (Front)"
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'front/package.json'
+      - 'front/yarn.lock'
+      - '.github/workflows/cache_front.yml'
+
+defaults:
+  run:
+    working-directory: ./front/
+
+jobs:
+  Cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v6
+      - name: Restore Dependencies
+        uses: ./.github/actions/cache-front
+      - name: Install Dependencies
+        run: yarn install
