@@ -13,7 +13,7 @@ defaults:
     working-directory: ./front/
 
 jobs:
-  Typecheck:
+  Build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
@@ -24,7 +24,15 @@ jobs:
         run: yarn install
       - name: Run tsc
         run: yarn tsc
-  Biome:
+      - name: Build
+        run: yarn expo export --platform web
+  Test: 
+    #NOTE: does notdo anything, for the sake of consistency across the project
+    runs-on: ubuntu-latest
+    steps: 
+      - name: Check out the repo
+        uses: actions/checkout@v6
+  Lint:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
