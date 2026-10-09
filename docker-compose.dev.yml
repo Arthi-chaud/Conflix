@@ -1,4 +1,19 @@
 services:
+  traefik:
+    image: traefik:v3.7
+    restart: "on-failure"
+    command:
+      - "--api.insecure=true"
+      - "--accesslog=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=WARN"
+    ports:
+      - 4000:80
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
   api:
     init: true
     restart: "on-failure"
@@ -13,23 +28,28 @@ services:
     env_file: .env
     environment:
       VERSION: dev
-      PORT: 4000
+      PORT: 4001
       LOG_LEVEL: 0
       POSTGRES_HOST: db
       IMG_DIR: /app/data/img
       RABBITMQ_HOST: conflix-mq
     ports:
-      - 4000:4000
+      - 4001:4001
     volumes:
       - ./:/app
       - ./data/img:/app/data/img
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/"]
+      test: ["CMD", "curl", "-f", "http://localhost:4001/"]
       interval: 3s
       timeout: 10s
       retries: 1000 # NOTE: Change me when building the first time
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=PathPrefix(`/api/`)"
+      - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
+      - "traefik.http.routers.api.middlewares=strip-api@docker"
 
   images:
     init: true
@@ -39,17 +59,22 @@ services:
       dockerfile: Dockerfile.dev
     environment:
       VERSION: dev
-      PORT: 4001
+      PORT: 4002
       LOG_LEVEL: 0
       POSTGRES_HOST: db
       IMG_DIR: /app/data/img
     ports:
-      - 4001:4001
+      - 4002:4002
     volumes:
       - ./:/app
       - ./data/img:/app/data/img
       - root_stack:/root/.stack
       - project_stack:/app/.stack-work
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.images.rule=PathPrefix(`/images/`)"
+      - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
+      - "traefik.http.routers.images.middlewares=strip-images@docker"
 
   scanner:
     init: true
@@ -58,12 +83,12 @@ services:
       context: ./scanner
       dockerfile: Dockerfile.dev
     ports:
-      - 4002:4002
+      - 4003:4003
     environment:
       VERSION: dev
-      PORT: 4002
+      PORT: 4003
       LOG_LEVEL: 0
-      API_URL: "http://api:4000"
+      API_URL: "http://api:4001"
       LIBRARY_ROOT: /videos/
     env_file:
       - .env.path
@@ -76,6 +101,11 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scanner.rule=PathPrefix(`/scanner/`)"
+      - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
+      - "traefik.http.routers.scanner.middlewares=strip-scanner@docker"
 
   matcher:
     init: true
@@ -84,14 +114,14 @@ services:
       context: ./matcher
       dockerfile: Dockerfile.dev
     ports:
-      - 4003:4003
+      - 4004:4004
     env_file:
       - .env
     environment:
       VERSION: dev
-      PORT: 4003
+      PORT: 4004
       LOG_LEVEL: 0
-      API_URL: "http://api:4000"
+      API_URL: "http://api:4001"
       RABBITMQ_HOST: conflix-mq
     volumes:
       - ./:/app
@@ -114,13 +144,16 @@ services:
       api:
         condition: service_healthy
     ports:
-      - 4004:80
+      - 4005:80
     volumes:
       - ./front/src:/app/src
       - ./front/app.json:/app/app.json
       - ./front/package.json:/app/package.json
       - front_deps:/app/node_modules
       - front_expo_cache:/app/.expo
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.front.rule=PathPrefix(`/`)"
 
   db:
     image: postgres:alpine3.22
