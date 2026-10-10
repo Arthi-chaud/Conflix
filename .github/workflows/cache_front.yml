@@ -9,6 +9,10 @@ on:
       - 'front/yarn.lock'
       - '.github/workflows/cache_front.yml'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
 defaults:
   run:
     working-directory: ./front/

@@ -8,6 +8,11 @@ on:
       - .github/actions/cache-front/*
       - .github/workflows/front.yml
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
 defaults:
   run:
     working-directory: ./front/
