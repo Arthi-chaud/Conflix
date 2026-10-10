@@ -9,6 +9,11 @@ on:
       - '.github/actions/setup-haskell/*'
       - '.github/workflows/api.yml'
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
 jobs:
   Build:
     runs-on: ubuntu-latest

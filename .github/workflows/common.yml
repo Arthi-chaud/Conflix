@@ -6,6 +6,11 @@ on:
       - 'common/**'
       - '.github/workflows/common.yml'
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
 jobs:
   # NOTE: No build step, because depending librarires will also build it
 

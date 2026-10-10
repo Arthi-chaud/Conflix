@@ -6,6 +6,10 @@ on:
       - 'api-client/**'
       - '.github/workflows/api-client.yml'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
 jobs:
   # NOTE: No build step, because depending librarires will also build it
 
