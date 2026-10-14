@@ -1,0 +1,138 @@
+import type * as yup from "yup";
+import {
+	type PackageInclude,
+	type PackageSortingKey,
+	type PackageWithRelations,
+	PackageWithRelationsSchema,
+} from "@/models/package";
+import { PageSchema } from "@/models/page";
+import type { SortOrder } from "@/models/sort";
+import { Service } from "./api";
+import type { InfiniteQuery, Query } from "./query";
+
+type Id = string;
+
+export const getPackage = <I extends PackageInclude | never = never>(
+	packageId: Id,
+	includes: I[] = [],
+): Query<PackageWithRelations<I>> =>
+	mkApiQuery({
+		path: `/packages/${packageId}`,
+		queryArgs: { includes },
+		validator: PackageWithRelationsSchema(includes),
+	});
+
+export const getPackages = <I extends PackageInclude | never = never>(options: {
+	filters: Partial<{ artist: Id }>;
+	sort: PackageSortingKey;
+	order: SortOrder;
+	include: I[];
+}): InfiniteQuery<PackageWithRelations<I>> =>
+	mkApiInfiniteQuery({
+		path: `/packages`,
+		validator: PackageWithRelationsSchema(options.include),
+		queryArgs: {
+			sortKey: options.sort,
+			sortOrder: options.order,
+			filters: options.filters,
+			includes: options.include,
+		},
+	});
+
+type MkApiQueryArgs<Data = never> = {
+	path: string;
+	queryArgs?: {
+		query?: Record<string, string | undefined | null>;
+		includes?: string[];
+	};
+	service?: Service;
+	validator?: yup.Schema<Data>;
+};
+
+export const mkApiQuery = <Data>(arg: MkApiQueryArgs<Data>): Query<Data> => {
+	const service = arg.service ?? Service.Api;
+	//TODO: sanitise query
+	const queryKey = [
+		service,
+		arg.path,
+		arg.queryArgs?.includes
+			?.sort((a, b) => a.localeCompare(b))
+			.map((s) => `include-${s}`),
+		...Object.entries(arg.queryArgs?.query ?? {})
+			.filter(([_, value]) => value !== undefined && value !== null)
+			.map(([key, value]) => `query-${key}:${value}`),
+	].filter((q): q is string => !!q);
+	return {
+		key: queryKey,
+		exec: (api) =>
+			api.fetchAndValidate({
+				route: arg.path,
+				service,
+				validator: arg.validator,
+				queryParams:
+					arg.queryArgs === undefined
+						? {}
+						: {
+								...arg.queryArgs?.query,
+								with: arg.queryArgs?.includes?.join(","),
+							},
+			}),
+	};
+};
+
+type MkApiInfiniteQueryArgs<Data = unknown> = {
+	path: string;
+	service?: Service;
+	validator: yup.Schema<Data>;
+	queryArgs: {
+		sortKey: string;
+		sortOrder: string;
+		includes: string[];
+		filters?: Record<string, string | undefined | null>;
+	};
+};
+
+export const mkApiInfiniteQuery = <Data>(
+	arg: MkApiInfiniteQueryArgs<Data>,
+): InfiniteQuery<Data> => {
+	const service = arg.service ?? Service.Api;
+	//TODO: sanitise filters
+	const queryKey = [
+		service,
+		arg.path,
+		`sort-${arg.queryArgs.sortKey}`,
+		`order-${arg.queryArgs.sortOrder}`,
+		arg.queryArgs?.includes
+			?.sort((a, b) => a.localeCompare(b))
+			.map((s) => `include-${s}`),
+		...filtersToQueryKey(arg.queryArgs.filters ?? {}),
+	].filter((q): q is string => !!q);
+	return {
+		key: queryKey,
+		exec: (api, context) =>
+			api.fetchAndValidate({
+				route: arg.path,
+				service,
+				queryParams: {
+					sort: arg.queryArgs?.sortKey,
+					order: arg.queryArgs?.sortOrder,
+					with: arg.queryArgs?.includes?.join(","),
+					take: context.pageParam?.take.toString(),
+					skip: context.pageParam?.skip.toString(),
+				},
+				validator: PageSchema(arg.validator),
+			}),
+	};
+};
+
+const filtersToQueryKey = (
+	filters: Record<string, string | null | undefined>,
+) => {
+	const queryKey: string[] = [];
+	Object.entries(filters).forEach(([key, value]) => {
+		if (value !== undefined && value !== null) {
+			queryKey.push(`filter-${key}-${value}`);
+		}
+	});
+	return queryKey;
+};
