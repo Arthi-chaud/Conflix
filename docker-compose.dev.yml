@@ -149,6 +149,7 @@ services:
       - ./front/src:/app/src
       - ./front/assets:/app/assets
       - ./front/app.config.ts:/app/app.config.ts
+      - ./front/babel.config.js:/app/babel.config.js
       - ./front/index.ts:/app/index.ts
       - ./front/package.json:/app/package.json
       - front_deps:/app/node_modules

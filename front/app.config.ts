@@ -9,9 +9,12 @@ export default (_: ConfigContext): ExpoConfig => ({
 	orientation: "portrait",
 	userInterfaceStyle: "automatic",
 	updates: { enabled: false },
-	ios: {},
+	ios: {
+		bundleIdentifier: "com.arthichaud.conflix",
+	},
 	android: {
 		predictiveBackGestureEnabled: false,
+		package: "com.arthichaud.conflix",
 	},
 
 	web: {
