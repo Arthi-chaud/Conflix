@@ -2,19 +2,35 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { Provider } from "jotai";
-import { useEffect, useState } from "react";
+import { Provider, useAtomValue } from "jotai";
+import { useEffect, useMemo, useState } from "react";
+import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
 import { apiAtom } from "@/state/api";
+import { colorSchemePreference } from "@/state/color-scheme";
 import { store as store_ } from "@/state/store";
+import { AppThemes } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({
+	duration: 1000,
+	fade: true,
+});
 
 export default function RootLayout() {
 	const [store] = useState(() => {
 		store_.set(apiAtom, new Api(""));
 		return store_;
 	});
+
+	const colorSchemePref = useAtomValue(colorSchemePreference);
+	const rnColorScheme = useColorScheme();
+	const actualColorScheme = useMemo(() => {
+		if (colorSchemePref === "system") {
+			return rnColorScheme ?? "light";
+		}
+		return colorSchemePref;
+	}, [rnColorScheme, colorSchemePref]);
 	//TODO: Set query opts
 	const [queryClient] = useState(() => new QueryClient());
 	const [loaded, error] = useFonts({
@@ -37,7 +53,14 @@ export default function RootLayout() {
 				<ThemeProvider value={DefaultTheme}>
 					<Stack
 						screenOptions={{
-							headerTitleStyle: { fontFamily: "Manrope", fontWeight: 500 },
+							statusBarStyle: actualColorScheme === "light" ? "dark" : "light",
+							headerShown: false,
+							contentStyle: {
+								backgroundColor: (actualColorScheme === "light"
+									? AppThemes.light
+									: AppThemes.dark
+								).colors.background,
+							},
 						}}
 					/>
 				</ThemeProvider>
