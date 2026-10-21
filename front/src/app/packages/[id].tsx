@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { getPackage } from "@/api/queries";
 import { useQuery } from "@/api/query";
-
+import { Text } from "@/primitives/text";
 export default function PackagePage() {
 	const { id: packageId } = useLocalSearchParams<{ id: string }>();
 	const { data: packageData } = useQuery(
@@ -11,7 +11,7 @@ export default function PackagePage() {
 	return (
 		<View>
 			{packageData && (
-				<Text>
+				<Text variant="itemText" color="primary">
 					{`${packageData.name} by ${packageData.artist.name} (has poster: ${packageData.poster !== null}). Desc: ${packageData.metadata.description}`}
 				</Text>
 			)}
