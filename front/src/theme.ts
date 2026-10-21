@@ -1,5 +1,8 @@
+import { Appearance } from "react-native";
 import { Easing } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
+import { colorSchemePreference } from "@/state/color-scheme";
+import { store } from "@/state/store";
 
 export const Animations = {
 	fades: {
@@ -151,5 +154,15 @@ declare module "react-native-unistyles" {
 StyleSheet.configure({
 	themes: AppThemes,
 	// breakpoints: Breakpoints, //TODO: uncomment when breakpoints will be set
-	settings: { initialTheme: () => "light" }, // TODO: Initial color scheme
+	settings: {
+		initialTheme: () => {
+			const pref = store.get(colorSchemePreference);
+			if (pref === "system") {
+				const appearance = Appearance.getColorScheme();
+				if (appearance === "unspecified") return "light";
+				return appearance ?? "light";
+			}
+			return pref;
+		},
+	},
 });
