@@ -73,7 +73,7 @@ export const fontSizeAndLineHeight = (rem: number, lineHeightRatio = 1.5) => ({
 });
 
 export const TextVariants = {
-	resourceTitle: {
+	title: {
 		overflow: "visible" as const,
 		...fontSizeAndLineHeight(2, 1.2),
 		...BaseTheme.fontStyles.semiBold,
