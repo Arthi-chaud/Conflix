@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { Provider } from "jotai";
 import { useEffect, useState } from "react";
@@ -34,11 +34,13 @@ export default function RootLayout() {
 	return (
 		<Provider store={store}>
 			<QueryClientProvider client={queryClient}>
-				<Stack
-					screenOptions={{
-						headerTitleStyle: { fontFamily: "Manrope", fontWeight: 500 },
-					}}
-				/>
+				<ThemeProvider value={DefaultTheme}>
+					<Stack
+						screenOptions={{
+							headerTitleStyle: { fontFamily: "Manrope", fontWeight: 500 },
+						}}
+					/>
+				</ThemeProvider>
 			</QueryClientProvider>
 		</Provider>
 	);
