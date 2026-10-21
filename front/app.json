@@ -11,7 +11,8 @@
 			"predictiveBackGestureEnabled": false
 		},
 		"web": {
-			"output": "static"
+			"bundler": "metro",
+			"output": "single"
 		},
 		"plugins": [
 			"expo-router",
