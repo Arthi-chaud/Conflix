@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { Button, View } from "react-native";
+import { View } from "react-native";
 import { getPackages } from "@/api/queries";
 import { useInfiniteQuery } from "@/api/query";
 import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
+import { Button } from "@/primitives/button";
 import { Icon, Play } from "@/primitives/icons";
 import { Text } from "@/primitives/text";
 import { colorSchemePreference } from "@/state/color-scheme";
@@ -26,7 +27,7 @@ export default function TabLayout() {
 	// 	}
 	// }, [packages]);
 	return (
-		<View>
+		<View style={{ alignItems: "flex-start" }}>
 			<Button
 				title="Switch color theme"
 				onPress={() => {
@@ -37,13 +38,35 @@ export default function TabLayout() {
 					);
 				}}
 			></Button>
-			<Icon icon={Play} />
+			<Icon icon={Play} color="primary" />
 			<Text content="I am text" variant="title" />
 			<Text content="I am text" variant="secondaryTitle" />
 			<Text content="I am text" variant="thirdTitle" />
 			<Text content="I am text" variant="buttonLabel" />
 			<Text content="I am text" variant="itemLabel" />
 			<Text content="I am text" variant="itemText" />
+			<Button icon={Play} title="AA" variant="text" onPress={() => {}} />
+			<Button
+				icon={Play}
+				title="AA"
+				variant="text"
+				size="small"
+				onPress={() => {}}
+			/>
+			<Button icon={Play} title="AA" variant="filled" onPress={() => {}} />
+
+			<Button
+				icon={Play}
+				title="AA"
+				variant="filled"
+				size="small"
+				onPress={() => {}}
+			/>
+			<Button icon={Play} variant="filled" onPress={() => {}} />
+			<Button icon={Play} variant="text" onPress={() => {}} />
+
+			<Button title="AA" variant="text" onPress={() => {}} />
+			<Button title="AA" variant="filled" onPress={() => {}} />
 		</View>
 	);
 }
