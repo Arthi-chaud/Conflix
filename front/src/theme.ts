@@ -42,7 +42,7 @@ export const BaseTheme = {
 	},
 
 	animations: Animations,
-	borderRadius: 8, // TODO Normalise?
+	borderRadius: { tile: 8, button: 32 }, // TODO Normalise?
 	fontStyles: {
 		light: {
 			fontFamily: FontFamily,
