@@ -22,6 +22,14 @@ spec =
                         movie.title `shouldBe` "Madonna: Drowned World Tour 2001"
                         movie.tagline `shouldBe` Just "Music makes the people come together."
                         movie.releaseDate `shouldBe` Just (fromOrdinalDate 2001 238)
+        describe "Get Movie" $ do
+            it "Sets the description to null when empty string" $ \api -> do
+                api.getMovie 68575 >>= \case
+                    Nothing -> expectationFailure "Parsing failed"
+                    Just movie -> do
+                        movie.title `shouldBe` "Superbus - Live à Paris"
+                        movie.tagline `shouldBe` Nothing
+                        movie.overview `shouldBe` Nothing
         describe "Search Package" $ do
             itShouldMatchMovieId "Exact Match" "Madonna" "Drowned World Tour 2001" 25930
             itShouldMatchMovieId "Exact Match" "Underworld" "Everything Everything" 19420

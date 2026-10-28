@@ -63,7 +63,7 @@ instance Aeson.FromJSON Image where
         return Image{..}
 
 $( let
-    dtos = [''MovieImages, ''Movie, ''MovieSearchResult, ''Page]
+    dtos = [''MovieImages, ''MovieSearchResult, ''Page]
     opts =
         Aeson.defaultOptions
             { Aeson.fieldLabelModifier = Aeson.camelTo2 '_'
@@ -71,3 +71,15 @@ $( let
     in
     concat <$> forM dtos (Aeson.deriveFromJSON opts)
  )
+
+instance Aeson.FromJSON Movie where
+    parseJSON = Aeson.withObject "TMDb Movie" $ \obj -> do
+        overview <- nonEmptyText <$> (obj .:? "overview")
+        tagline <- nonEmptyText <$> (obj .:? "tagline")
+        title <- obj .: "title"
+        voteAverage <- obj .:? "vote_average"
+        releaseDate <- obj .:? "release_date"
+        images <- obj .: "images"
+        return Movie{..}
+      where
+        nonEmptyText txt = txt >>= \s -> if T.null s then Nothing else Just s
