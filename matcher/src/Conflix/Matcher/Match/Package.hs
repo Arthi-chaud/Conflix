@@ -92,10 +92,7 @@ matchPackage artistName packageName tmdb = do
             bimap Tmdb.pickBestImage pickBestImage $
                 partition (\i -> isNothing i.language) movie.images.backdrops
         releaseDate = movie.releaseDate
-        tagline = case movie.tagline of
-            Nothing -> Nothing
-            Just "" -> Nothing
-            _ -> movie.tagline
+        tagline = movie.tagline
 
     return PackageMatchResult{..}
 
