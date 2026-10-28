@@ -21,3 +21,5 @@ export const ImageSchema = yup
 	.camelCase();
 
 export type Image = yup.InferType<typeof ImageSchema>;
+
+export type ImageQuality = "original";
