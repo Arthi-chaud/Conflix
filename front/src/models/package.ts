@@ -14,7 +14,7 @@ export const PackageSchema = yup
 export const PackageMetadataSchema = yup
 	.object({
 		tmdbId: yup.number().required().nullable(),
-		description: yup.string().required().nullable(),
+		description: yup.string().nullable().default(null), //TODO: allow empty strings
 		tagline: yup.string().required().nullable(),
 		rating: yup.number().required().nullable(),
 	})

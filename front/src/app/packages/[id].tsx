@@ -4,6 +4,7 @@ import { getPackage } from "@/api/queries";
 import { useQuery } from "@/api/query";
 import { Image } from "@/components/image";
 import { Text } from "@/primitives/text";
+
 export default function PackagePage() {
 	const { id: packageId } = useLocalSearchParams<{ id: string }>();
 	const { data: packageData } = useQuery(

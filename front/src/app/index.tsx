@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { getPackages } from "@/api/queries";
 import { useInfiniteQuery } from "@/api/query";
@@ -20,12 +21,6 @@ export default function TabLayout() {
 		}),
 	);
 	const router = useRouter();
-	// useEffect(() => {
-	// 	const firstItem = packages.data?.pages.at(0)?.at(0);
-	// 	if (firstItem) {
-	// 		router.push(`/packages/${firstItem.id}`);
-	// 	}
-	// }, [packages]);
 	return (
 		<View style={{ alignItems: "flex-start" }}>
 			<Button
