@@ -1,4 +1,5 @@
 import type * as yup from "yup";
+import type { Image, ImageQuality } from "@/models/image";
 
 export enum Service {
 	Api = "api",
@@ -16,6 +17,10 @@ type FetchArgs = {
 };
 
 export class Api {
+	getImageUrl(image: Image, q: ImageQuality) {
+		return `${this.instanceUrl}/images/${image.id}/${q}`;
+	}
+
 	// NOTE: On web app, instanceUrl will be the empty string
 	// We assume that the app will always be served behind the reverse proxy
 	// So /api will hit the Api directly
