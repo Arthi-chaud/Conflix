@@ -6,6 +6,7 @@ import { Provider, useAtomValue } from "jotai";
 import { useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
+import { Navigation } from "@/components/nav";
 import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
 import { store as store_ } from "@/state/store";
@@ -51,18 +52,21 @@ export default function RootLayout() {
 		<Provider store={store}>
 			<QueryClientProvider client={queryClient}>
 				<ThemeProvider value={DefaultTheme}>
-					<Stack
-						screenOptions={{
-							statusBarStyle: actualColorScheme === "light" ? "dark" : "light",
-							headerShown: false,
-							contentStyle: {
-								backgroundColor: (actualColorScheme === "light"
-									? AppThemes.light
-									: AppThemes.dark
-								).colors.background,
-							},
-						}}
-					/>
+					<Navigation>
+						<Stack
+							screenOptions={{
+								statusBarStyle:
+									actualColorScheme === "light" ? "dark" : "light",
+								headerShown: false,
+								contentStyle: {
+									backgroundColor: (actualColorScheme === "light"
+										? AppThemes.light
+										: AppThemes.dark
+									).colors.background,
+								},
+							}}
+						/>
+					</Navigation>
 				</ThemeProvider>
 			</QueryClientProvider>
 		</Provider>
