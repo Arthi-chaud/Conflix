@@ -147,7 +147,7 @@ const styles = StyleSheet.create((theme) => ({
 				normal: {
 					gap: theme.gap(1),
 					paddingVertical: theme.gap(1),
-					paddingHorizontal: theme.gap(2),
+					paddingHorizontal: theme.gap(1.5),
 				},
 			},
 			width: {
