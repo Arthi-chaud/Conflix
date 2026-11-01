@@ -19,7 +19,9 @@ export const Icon = withUnistyles(
 			<Icon
 				key={theme.name}
 				style={style as any}
-				size={size === "small" ? theme.fontSize.rem(1) : undefined}
+				size={
+					size === "small" ? theme.fontSize.rem(1) : theme.fontSize.rem(1.5)
+				}
 				color={
 					color === "inverse"
 						? theme.op.colors.text.primary
@@ -34,3 +36,10 @@ export const Icon = withUnistyles(
 export type IconType = React.FunctionComponent<IconProps>;
 // https://iconsax-react.pages.dev/
 export const Play = Iconsax.Play;
+//Nav
+export const Home = Iconsax.Home2;
+export const Artists = Iconsax.Profile2User;
+export const Movies = Iconsax.VideoHorizontal;
+export const Extras = Iconsax.Video;
+export const Videos = Extras;
+export const Settings = Iconsax.Setting2;
