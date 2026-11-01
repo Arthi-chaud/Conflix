@@ -1,4 +1,5 @@
-import { type ComponentProps, useCallback } from "react";
+import { type Href, Link } from "expo-router";
+import { type ComponentProps, Fragment } from "react";
 import {
 	type GestureResponderEvent,
 	Pressable as P,
@@ -9,14 +10,17 @@ import Animated, {
 	useSharedValue,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
+import type { RequireAtLeastOne } from "type-fest";
 
 type Props = {
-	onPress: (e: GestureResponderEvent) => void;
 	onLongPress?: (e: GestureResponderEvent) => void;
 	children: React.ReactNode;
 	disabled?: boolean;
 	style?: ComponentProps<typeof View>["style"];
-};
+} & RequireAtLeastOne<{
+	href: Href;
+	onPress: (e: GestureResponderEvent) => void;
+}>;
 
 export const Pressable = ({
 	onPress,
@@ -24,22 +28,39 @@ export const Pressable = ({
 	style,
 	disabled,
 	onLongPress,
+	href,
 }: Props) => {
 	const opacity = useSharedValue(1);
 	const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 	const longPress = disabled ? undefined : onLongPress;
 	const press = disabled ? undefined : onPress;
+	const Container = href
+		? (props: any) => (
+				<Link
+					href={href}
+					{...props}
+					style={{
+						// NOTE: For web
+						justifyContent: "center",
+						alignItems: "center",
+						display: "flex",
+					}}
+				/>
+			)
+		: Fragment;
 	return (
-		<P
-			disabled={disabled}
-			android_disableSound={true}
-			onPress={press}
-			onLongPress={longPress}
-		>
-			<Animated.View style={[styles.root, animatedStyle, style]}>
-				{children}
-			</Animated.View>
-		</P>
+		<Container>
+			<P
+				disabled={disabled}
+				android_disableSound={true}
+				onPress={press}
+				onLongPress={longPress}
+			>
+				<Animated.View style={[styles.root, animatedStyle, style]}>
+					{children}
+				</Animated.View>
+			</P>
+		</Container>
 	);
 };
 
