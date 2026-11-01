@@ -47,9 +47,9 @@ services:
       retries: 1000 # NOTE: Change me when building the first time
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.api.rule=PathPrefix(`/api/`)"
+      - "traefik.http.routers.conflix-dev-api.rule=PathPrefix(`/api/`)"
       - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
-      - "traefik.http.routers.api.middlewares=strip-api@docker"
+      - "traefik.http.routers.conflix-dev-api.middlewares=strip-api@docker"
 
   images:
     init: true
@@ -72,9 +72,9 @@ services:
       - project_stack:/app/.stack-work
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.images.rule=PathPrefix(`/images/`)"
+      - "traefik.http.routers.conflix-dev-images.rule=PathPrefix(`/images/`)"
       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
-      - "traefik.http.routers.images.middlewares=strip-images@docker"
+      - "traefik.http.routers.conflix-dev-images.middlewares=strip-images@docker"
 
   scanner:
     init: true
@@ -103,9 +103,9 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.scanner.rule=PathPrefix(`/scanner/`)"
+      - "traefik.http.routers.conflix-dev-scanner.rule=PathPrefix(`/scanner/`)"
       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
-      - "traefik.http.routers.scanner.middlewares=strip-scanner@docker"
+      - "traefik.http.routers.conflix-dev-scanner.middlewares=strip-scanner@docker"
 
   matcher:
     init: true
@@ -143,8 +143,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    ports:
-      - 4005:80
+    expose:
+      - 80
     volumes:
       - ./front/src:/app/src
       - ./front/assets:/app/assets
@@ -156,7 +156,7 @@ services:
       - front_expo_cache:/app/.expo
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.front.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.conflix-dev-front.rule=PathPrefix(`/`)"
 
   db:
     image: postgres:alpine3.22
