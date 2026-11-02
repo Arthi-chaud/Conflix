@@ -55,6 +55,7 @@ export const Pressable = ({
 				android_disableSound={true}
 				onPress={press}
 				onLongPress={longPress}
+				style={href ? { flex: 1 } : undefined}
 			>
 				<Animated.View style={[styles.root, animatedStyle, style]}>
 					{children}
@@ -67,7 +68,9 @@ export const Pressable = ({
 const styles = StyleSheet.create((theme) => ({
 	root: {
 		borderRadius: theme.borderRadius.tile,
-		paddingHorizontal: theme.gap(1),
+		padding: theme.gap(1),
 		overflow: "hidden",
+		// TODO: animate
+		_hover: { backgroundColor: theme.colors.skeleton },
 	},
 }));

@@ -1,4 +1,4 @@
-import type { Href } from "expo-router";
+import { type Href, usePathname } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -28,9 +28,10 @@ const NavigationBar = () => {
 		<View style={styles.root}>
 			<View style={styles.content}>
 				<View style={[styles.group, styles.leading]}>
-					<Pressable style={styles.icon}>
+					<Pressable style={styles.icon} href="/">
 						<Text variant="secondaryTitle" content="Conflix" />
 					</Pressable>
+					<Divider v />
 					<NavigationItem icon={Artists} label="Artists" href="/artists" />
 					<Divider v />
 					<NavigationItem icon={Movies} label="Movies" href="/packages" />
@@ -58,10 +59,16 @@ const NavigationItem = ({
 	label: string;
 	href: Href;
 }) => {
+	const p = usePathname();
+	const isSelected = p === href;
 	return (
 		<Pressable style={styles.itemContainer} href={href}>
-			<Icon icon={icon} />
-			<Text content={label} variant="itemLabel" />
+			<Icon icon={icon} variant={isSelected ? "Bold" : undefined} />
+			<Text
+				content={label}
+				variant="itemLabel"
+				style={{ fontWeight: isSelected ? "bold" : undefined }}
+			/>
 		</Pressable>
 	);
 };
@@ -71,11 +78,12 @@ const styles = StyleSheet.create((theme) => ({
 		backgroundColor: theme.colors.background,
 	},
 	content: {
-		padding: theme.gap(2),
+		paddingVertical: theme.gap(1),
+		paddingHorizontal: theme.gap(2),
 		flexDirection: "row",
 		justifyContent: "space-between",
 	},
-	icon: { paddingRight: theme.gap(4) },
+	icon: {},
 	group: {
 		gap: theme.gap(1),
 		flexDirection: "row",
