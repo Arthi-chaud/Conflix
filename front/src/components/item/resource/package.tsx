@@ -11,7 +11,7 @@ export const PackageItem = ({
 	package: PackageWithRelations<"poster" | "artist"> | undefined;
 }) => {
 	return (
-		<Pressable style={styles.root} onPress={() => {}}>
+		<Pressable style={styles.root} href={p ? `/packages/${p.id}` : undefined}>
 			<View style={styles.leading}>
 				<Image image={p?.poster} quality="original" containerRatio="poster" />
 			</View>
@@ -31,7 +31,7 @@ const styles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
 		flexDirection: "row",
-		paddingHorizontal: theme.gap(2),
+		paddingHorizontal: theme.gap(1),
 		paddingVertical: theme.gap(1),
 		gap: theme.gap(2),
 	},
