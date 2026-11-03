@@ -67,7 +67,10 @@ const NavigationItem = ({
 			<Text
 				content={label}
 				variant="itemLabel"
-				style={{ fontWeight: isSelected ? "bold" : undefined }}
+				style={[
+					{ fontWeight: isSelected ? "bold" : undefined },
+					styles.navItemText,
+				]}
 			/>
 		</Pressable>
 	);
@@ -96,4 +99,7 @@ const styles = StyleSheet.create((theme) => ({
 	},
 	leading: {},
 	trailing: {},
+	navItemText: {
+		display: { xs: "none", md: undefined },
+	},
 }));
