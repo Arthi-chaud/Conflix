@@ -70,6 +70,7 @@ const styles = StyleSheet.create((theme) => ({
 		borderRadius: theme.borderRadius.tile,
 		padding: theme.gap(1),
 		overflow: "hidden",
+		userSelect: "none",
 		// TODO: animate
 		_hover: { backgroundColor: theme.colors.ripple },
 	},
