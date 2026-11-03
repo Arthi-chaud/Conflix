@@ -71,6 +71,6 @@ const styles = StyleSheet.create((theme) => ({
 		padding: theme.gap(1),
 		overflow: "hidden",
 		// TODO: animate
-		_hover: { backgroundColor: theme.colors.skeleton },
+		_hover: { backgroundColor: theme.colors.ripple },
 	},
 }));

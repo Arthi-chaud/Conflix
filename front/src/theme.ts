@@ -111,6 +111,7 @@ export const LightTheme = {
 			error: "#ff2c2c",
 		},
 		skeleton: "rgba(0, 0, 0, 0.18)",
+		ripple: "rgba(0, 0, 0, 0.08)",
 		error: "#ff2c2c",
 		success: "green",
 		divider: "rgba(0, 0, 0, 0.18)",
@@ -128,6 +129,7 @@ export const DarkTheme = {
 			onAccentSurface: "#000000",
 		},
 		skeleton: "rgba(255, 255, 255, 0.13)",
+		ripple: "rgba(255, 255, 255, 0.08)",
 		error: "#ff2c2c",
 		success: "green",
 		divider: "rgba(255, 255, 255, 0.13)",
@@ -136,7 +138,14 @@ export const DarkTheme = {
 	},
 };
 
-export const Breakpoints = {};
+// Note: Values are taken from the Unistyles doc
+export const Breakpoints = {
+	xs: 0,
+	sm: 576,
+	md: 768,
+	lg: 992,
+	xl: 1200,
+} as const;
 
 export const AppThemes = {
 	light: { ...LightTheme, op: DarkTheme },
@@ -153,7 +162,7 @@ declare module "react-native-unistyles" {
 
 StyleSheet.configure({
 	themes: AppThemes,
-	// breakpoints: Breakpoints, //TODO: uncomment when breakpoints will be set
+	breakpoints: Breakpoints, //TODO: uncomment when breakpoints will be set
 	settings: {
 		initialTheme: () => {
 			const pref = store.get(colorSchemePreference);
