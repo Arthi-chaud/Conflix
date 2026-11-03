@@ -7,7 +7,7 @@ type IconStyle = { color?: string; size?: number };
 type Props = {
 	icon: IconType;
 	style?: IconStyle | IconStyle[];
-	color: "primary" | "secondary" | "inverse";
+	color?: "primary" | "secondary" | "inverse";
 	size?: "small" | "normal";
 	variant?: IconProps["variant"];
 };
@@ -25,7 +25,7 @@ export const Icon = withUnistyles(
 				color={
 					color === "inverse"
 						? theme.op.colors.text.primary
-						: theme.colors.text[color]
+						: theme.colors.text[color ?? "primary"]
 				}
 				variant={variant ?? "Outline"}
 			/>
