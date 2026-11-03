@@ -26,6 +26,7 @@ export const Divider = ({ withInsets, ...props }: DividerProps) => {
 
 const styles = StyleSheet.create((theme) => ({
 	root: {
+		userSelect: "none",
 		variants: {
 			variant: { withInsets: {}, default: {} },
 			direction: {

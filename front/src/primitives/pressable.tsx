@@ -70,8 +70,11 @@ const styles = StyleSheet.create((theme) => ({
 		borderRadius: theme.borderRadius.tile,
 		padding: theme.gap(1),
 		overflow: "hidden",
-		userSelect: "none",
-		// TODO: animate
+		userSelect: "all",
+		backgroundColor: "transparent",
+		transitionTimingFunction: "quad",
+		transitionProperty: "background-color",
+		transitionDuration: `.${theme.animations.fades.duration}s`,
 		_hover: { backgroundColor: theme.colors.ripple },
 	},
 }));
