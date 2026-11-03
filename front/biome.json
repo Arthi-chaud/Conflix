@@ -1,12 +1,12 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.1.3/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"root": true,
 	"vcs": {
 		"enabled": false,
 		"clientKind": "git",
 		"useIgnoreFile": true,
 		"defaultBranch": "main"
 	},
-	"extends": "//",
 	"formatter": {
 		"lineWidth": 80
 	},

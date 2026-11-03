@@ -24,7 +24,7 @@ export default function PackagesList() {
 		}),
 	);
 	const packages = useMemo(
-		() => packagesData?.pages.flatMap((p) => p) ?? [],
+		() => packagesData?.pages.flat() ?? [],
 		[packagesData],
 	);
 

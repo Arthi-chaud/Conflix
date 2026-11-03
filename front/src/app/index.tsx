@@ -26,7 +26,6 @@ export default function TabLayout() {
 			<Button
 				title="Switch color theme"
 				onPress={() => {
-					console.log("switcing theme");
 					store.set(
 						colorSchemePreference,
 						store.get(colorSchemePreference) === "light" ? "dark" : "light",
