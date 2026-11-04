@@ -49,6 +49,7 @@ const styles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
 		flexDirection: "row",
+		alignItems: "center",
 		paddingHorizontal: theme.gap(1),
 		paddingVertical: theme.gap(1),
 		gap: theme.gap(2),
