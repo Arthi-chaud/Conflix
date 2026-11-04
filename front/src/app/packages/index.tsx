@@ -1,49 +1,18 @@
-import { LegendList } from "@legendapp/list/react-native";
-import { useMemo } from "react";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { getPackages } from "@/api/queries";
-import { useInfiniteQuery } from "@/api/query";
+import InfiniteList from "@/components/infinite/list";
 import { PackageItem } from "@/components/item/resource/package";
 import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
-import { Divider } from "@/primitives/divider";
-
-const List = withUnistyles(LegendList);
 
 export default function PackagesList() {
-	const {
-		data: packagesData,
-		fetchNextPage,
-		hasNextPage,
-	} = useInfiniteQuery(
-		getPackages({
-			filters: {},
-			sort: PackageSortingKey.Name,
-			order: SortOrder.Asc,
-			include: ["artist", "poster", "metadata", "banner", "backdrop"],
-		}),
-	);
-	const packages = useMemo(
-		() => packagesData?.pages.flat() ?? [],
-		[packagesData],
-	);
+	const query = getPackages({
+		filters: {},
+		sort: PackageSortingKey.Name,
+		order: SortOrder.Asc,
+		include: ["artist", "poster", "metadata", "banner", "backdrop"],
+	});
 
 	return (
-		<List
-			style={styles.root}
-			data={packages}
-			renderItem={({ item }) => <PackageItem package={item} />}
-			keyExtractor={(item) => item.id}
-			ItemSeparatorComponent={() => <Divider h withInsets />}
-			recycleItems={true}
-			onEndReached={() => hasNextPage && fetchNextPage()}
-		/>
+		<InfiniteList query={query} render={(p) => <PackageItem package={p} />} />
 	);
 }
-
-const styles = StyleSheet.create((theme) => ({
-	root: {
-		flex: 1,
-		padding: theme.gap(1),
-	},
-}));
