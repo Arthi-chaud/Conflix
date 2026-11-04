@@ -4,7 +4,7 @@ import { PackageItem } from "@/components/item/resource/package";
 import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
 
-export default function PackagesList() {
+export default function PackagesPage() {
 	const query = getPackages({
 		filters: {},
 		sort: PackageSortingKey.Name,
