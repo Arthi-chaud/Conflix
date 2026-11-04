@@ -1,6 +1,6 @@
 import { getExtras } from "@/api/queries";
 import InfiniteView from "@/components/infinite";
-import { ExtraItem } from "@/components/item/resource/extra";
+import { ExtraTile } from "@/components/item/resource/extra";
 import { ExtraSortingKey } from "@/models/extra";
 import { SortOrder } from "@/models/sort";
 
@@ -15,8 +15,8 @@ export default function ExtrasPage() {
 	return (
 		<InfiniteView
 			query={query}
-			render={(p) => <ExtraItem extra={p} />}
-			layout="list"
+			render={(p) => <ExtraTile extra={p} />}
+			layout="grid"
 		/>
 	);
 }
