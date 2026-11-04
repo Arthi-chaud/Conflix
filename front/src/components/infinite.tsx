@@ -5,26 +5,41 @@ import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
 
 const LList = withUnistyles(LegendList);
+const LGrid = withUnistyles(LegendList, (theme, rt) => {
+	const breakpoint =
+		rt.breakpoint === "portrait"
+			? "sm"
+			: rt.breakpoint === "landscape"
+				? "md"
+				: (rt.breakpoint ?? "sm");
+	const colCount = theme.layout.grid.columnCount[breakpoint];
+	return { numColumns: colCount };
+});
 
-export default function InfiniteList<T extends { id: string }>({
+export default function InfiniteView<T extends { id: string }>({
 	query,
+	layout,
 	render,
 }: {
 	query: InfiniteQuery<T>;
+	layout: "grid" | "list";
 	render: (item: T | undefined) => ReactNode;
 }) {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
+	const Container = layout === "grid" ? LGrid : LList;
 
 	return (
-		<LList
+		<Container
 			style={styles.root}
 			data={items}
 			renderItem={({ item }) => render(item as T | undefined)}
 			keyExtractor={(item, idx) =>
 				item === undefined ? `skeleton-${idx}` : (item as T).id
 			}
-			ItemSeparatorComponent={() => <Divider h withInsets />}
+			ItemSeparatorComponent={
+				layout === "list" ? () => <Divider h withInsets /> : undefined
+			}
 			recycleItems={true}
 			onEndReached={() => hasNextPage && fetchNextPage()}
 		/>

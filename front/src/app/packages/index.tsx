@@ -1,5 +1,5 @@
 import { getPackages } from "@/api/queries";
-import InfiniteList from "@/components/infinite/list";
+import InfiniteView from "@/components/infinite";
 import { PackageItem } from "@/components/item/resource/package";
 import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
@@ -13,6 +13,10 @@ export default function PackagesPage() {
 	});
 
 	return (
-		<InfiniteList query={query} render={(p) => <PackageItem package={p} />} />
+		<InfiniteView
+			query={query}
+			render={(p) => <PackageItem package={p} />}
+			layout="list"
+		/>
 	);
 }

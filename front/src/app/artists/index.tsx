@@ -1,5 +1,5 @@
 import { getArtists } from "@/api/queries";
-import InfiniteList from "@/components/infinite/list";
+import InfiniteView from "@/components/infinite";
 import { ArtistItem } from "@/components/item/resource/artist";
 import { ArtistSortingKey } from "@/models/artist";
 import { SortOrder } from "@/models/sort";
@@ -12,6 +12,10 @@ export default function ArtistsPage() {
 	});
 
 	return (
-		<InfiniteList query={query} render={(a) => <ArtistItem artist={a} />} />
+		<InfiniteView
+			query={query}
+			render={(a) => <ArtistItem artist={a} />}
+			layout="list"
+		/>
 	);
 }
