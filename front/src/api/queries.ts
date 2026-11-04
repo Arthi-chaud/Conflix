@@ -1,5 +1,11 @@
 import type * as yup from "yup";
 import {
+	type ArtistInclude,
+	type ArtistSortingKey,
+	type ArtistWithRelations,
+	ArtistWithRelationsSchema,
+} from "@/models/artist";
+import {
 	type PackageInclude,
 	type PackageSortingKey,
 	type PackageWithRelations,
@@ -11,6 +17,22 @@ import { Service } from "./api";
 import type { InfiniteQuery, Query } from "./query";
 
 type Id = string;
+
+export const getArtists = <I extends ArtistInclude | never = never>(options: {
+	sort: ArtistSortingKey;
+	order: SortOrder;
+	include: I[];
+}): InfiniteQuery<ArtistWithRelations<I>> =>
+	mkApiInfiniteQuery({
+		path: `/artists`,
+		validator: ArtistWithRelationsSchema(options.include),
+		queryArgs: {
+			sortKey: options.sort,
+			sortOrder: options.order,
+			includes: options.include,
+			filters: {},
+		},
+	});
 
 export const getPackage = <I extends PackageInclude | never = never>(
 	packageId: Id,
