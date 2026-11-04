@@ -1,7 +1,8 @@
 import type { Href } from "expo-router";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import type { Image } from "@/components/image";
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 
@@ -16,11 +17,11 @@ export const ListItem = ({
 	title?: string;
 	subtitle?: string | null;
 	leading?: ReactNode;
-	leadingRatio?: "poster" | "square" | "thumbnail";
+	leadingRatio?: ComponentProps<typeof Image>["containerRatio"];
 	href?: Href;
 	onPress?: () => void;
 }) => {
-	styles.useVariants({ leading: leadingRatio ?? "square" });
+	styles.useVariants({ leading: leadingRatio ?? "avatar" });
 	return (
 		<Pressable
 			disabled={title === undefined}
@@ -61,7 +62,7 @@ const styles = StyleSheet.create((theme) => ({
 			leading: {
 				poster: { aspectRatio: 2 / 3 },
 				thumbnail: { aspectRatio: 16 / 9 },
-				square: { aspectRatio: 1 },
+				avatar: { aspectRatio: 1 },
 			},
 		},
 	},

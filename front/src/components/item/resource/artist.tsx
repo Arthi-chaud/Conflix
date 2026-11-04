@@ -12,7 +12,7 @@ export const ArtistItem = ({
 			href={a ? `/artists/${a.id}` : undefined}
 			title={a?.name}
 			subtitle={null}
-			leadingRatio="square"
+			leadingRatio="avatar"
 			leading={
 				<Image image={a?.image} quality="original" containerRatio="avatar" />
 			}
