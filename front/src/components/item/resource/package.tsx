@@ -7,11 +7,16 @@ export const PackageItem = ({
 }: {
 	package: PackageWithRelations<"poster" | "artist"> | undefined;
 }) => {
+	const subtitle = p
+		? p.releaseDate
+			? `${p.artist.name} • ${p.releaseDate.getFullYear()}`
+			: p.artist.name
+		: undefined;
 	return (
 		<ListItem
 			href={p ? `/packages/${p.id}` : undefined}
 			title={p?.name}
-			subtitle={p?.artist.name}
+			subtitle={subtitle}
 			leadingRatio="poster"
 			leading={
 				<Image image={p?.poster} quality="original" containerRatio="poster" />
