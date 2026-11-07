@@ -1,8 +1,9 @@
 import { LegendList } from "@legendapp/list/react-native";
-import { type ReactNode, useMemo } from "react";
+import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
+import { ControlsComponent } from "./controls";
 
 const LList = withUnistyles(LegendList);
 const LGrid = withUnistyles(LegendList, (theme, rt) => {
@@ -20,10 +21,12 @@ export default function InfiniteView<T extends { id: string }>({
 	query,
 	layout,
 	render,
+	controls,
 }: {
 	query: InfiniteQuery<T>;
 	layout: "grid" | "list";
 	render: (item: T | undefined) => ReactNode;
+	controls?: ComponentProps<typeof ControlsComponent>;
 }) {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
@@ -33,6 +36,9 @@ export default function InfiniteView<T extends { id: string }>({
 		<Container
 			style={styles.root}
 			data={items}
+			ListHeaderComponent={
+				controls && (() => <ControlsComponent {...controls} />)
+			}
 			renderItem={({ item }) => render(item as T | undefined)}
 			keyExtractor={(item, idx) =>
 				item === undefined ? `skeleton-${idx}` : (item as T).id

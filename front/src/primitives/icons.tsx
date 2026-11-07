@@ -43,3 +43,5 @@ export const Movies = Iconsax.VideoHorizontal;
 export const Extras = Iconsax.Video;
 export const Videos = Extras;
 export const Settings = Iconsax.Setting2;
+export const Grid = Iconsax.Grid2;
+export const List = Iconsax.RowVertical;
