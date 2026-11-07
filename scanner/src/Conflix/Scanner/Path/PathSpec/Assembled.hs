@@ -16,8 +16,8 @@ assemblePathSpecs parsers = posterMatchers ++ artistPosterMatchers ++ bannerMatc
     artistPosterMatchers = concatPathSpecs parsers [File ArtistAvatarPath]
     extraMatchers = concatPathSpecs parsers [Directory PackagePath, File ExtraPath]
     movieMatchers =
-        concatPathSpecs parsers [File MoviePath]
-            ++ concatPathSpecs parsers [Directory PackagePath, File MoviePath]
+        concatPathSpecs parsers [Directory PackagePath, File MoviePath]
+            ++ concatPathSpecs parsers [File MoviePath]
 
 concatPathSpecs ::
     -- | The list of parsers
