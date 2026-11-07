@@ -16,6 +16,7 @@ data ExtraType
     | Backdrops
     | Performance
     | OtherExtra
+    deriving stock (Eq, Show)
 
 instance Aeson.ToJSON ExtraType where
     toJSON = \case
