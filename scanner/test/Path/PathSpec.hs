@@ -29,13 +29,17 @@ spec =
                     (fmap (fmap toYear) <$> res ^? package' . releaseDate) `shouldBe` Just (pure $ Just 1995)
 
             describe "Extras" $ do
-                it "Artist/Package/Index - Name" $ \specs -> do
-                    res <- doParseMetadata specs "Madonna/The Video Collection/01 Ray of Light.mp4"
-                    (res ^? package' . artistName) `shouldBe` Just "Madonna"
-                    (res ^? package' . name) `shouldBe` Just "The Video Collection"
-                    (res ^? extra . artistName) `shouldBe` Just "Madonna"
-                    (res ^? extra . name) `shouldBe` Just "Ray of Light"
+                it "Artist/Package/Index - Name-type" $ \specs -> do
+                    res <-
+                        doParseMetadata
+                            specs
+                            "The Corrs/Live At Lansdowne Road/01 Breathless (Music Video)-other.mkv"
+                    (res ^? package' . artistName) `shouldBe` Just "The Corrs"
+                    (res ^? package' . name) `shouldBe` Just "Live At Lansdowne Road"
+                    (res ^? extra . artistName) `shouldBe` Just "The Corrs"
                     (res ^? extra . index) `shouldBe` Just (pure $ Just 1)
+                    (res ^? extra . Conflix.Scanner.Metadata.type_) `shouldBe` Just (pure OtherExtra)
+                    (res ^? extra . name) `shouldBe` Just "Breathless (Music Video)"
 
             describe "Avatars" $ do
                 it "Artist/image" $ \specs -> do
@@ -50,7 +54,7 @@ spec =
     pathSpecs =
         [ (File MoviePath, "<LibraryRoot>/<Artist> - <Name>( \\(<Year>\\))?")
         , (File MoviePath, "<MovieName>( \\(<MovieYear>\\))?")
-        , (File ExtraPath, "<PackageName>/(<Index> )?<ExtraName>")
+        , (File ExtraPath, "<PackageName>/(<Index> )?<ExtraName>(-<ExtraType>)?")
         , (Directory PackagePath, "<LibraryRoot>/<Artist>")
         , (File ArtistAvatarPath, "<LibraryRoot>/<Artist>/artist")
         ]

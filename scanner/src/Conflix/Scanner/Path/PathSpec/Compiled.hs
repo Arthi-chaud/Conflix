@@ -83,7 +83,7 @@ metadataGroup = \case
     PackageYear -> "\\d{4}"
     MovieYear -> "\\d{4}"
     ExtraIndex -> "\\d+"
-    _ -> "[[:alnum:]]+(?:\\s[[:alnum:]]+)*"
+    _ -> "[^\\\\\\/]*?"
 
 applyRegexMatch :: PathSpecMetadata -> T.Text -> PartialMetadata -> PartialMetadata
 applyRegexMatch m groupStr metadata =
