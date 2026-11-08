@@ -22,7 +22,10 @@ export const Tile = ({
 	href?: Href;
 	onPress?: () => void;
 }) => {
-	styles.useVariants({ image: imageRatio ?? "avatar" });
+	styles.useVariants({
+		image: imageRatio ?? "avatar",
+		hasSubtitle: subtitle !== null,
+	});
 	return (
 		<Pressable
 			disabled={title === undefined}
@@ -37,7 +40,7 @@ export const Tile = ({
 					containerRatio={imageRatio ?? "avatar"}
 				/>
 			</View>
-			<View>
+			<View style={styles.labels}>
 				{/*TODO: Skeleton*/}
 				<Text content={title ?? ""} variant="itemLabel" numberOfLines={1} />
 				{/*TODO: Skeleton*/}
@@ -53,6 +56,7 @@ const styles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
 		padding: theme.gap(1),
+		gap: theme.gap(1),
 	},
 	image: {
 		variants: {
@@ -63,5 +67,12 @@ const styles = StyleSheet.create((theme) => ({
 			},
 		},
 	},
-	label: { flex: 1, justifyContent: "space-evenly" },
+	labels: {
+		variants: {
+			hasSubtitle: {
+				true: {},
+				false: { alignItems: "center", paddingBottom: theme.gap(0.5) },
+			},
+		},
+	},
 }));

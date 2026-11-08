@@ -1,18 +1,26 @@
 import { getPackages } from "@/api/queries";
-import { useLayoutControl } from "@/components/infinite/controls";
+import {
+	useLayoutControl,
+	useSortControl,
+} from "@/components/infinite/controls";
 import InfiniteView from "@/components/infinite/index";
 import { PackageItem, PackageTile } from "@/components/item/resource/package";
 import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
 
 export default function PackagesPage() {
+	const [layout, layoutControl] = useLayoutControl({ default: "grid" });
+	const [{ sort, order }, sortControl] = useSortControl({
+		defaultSort: PackageSortingKey.Name,
+		defaultOrder: SortOrder.Asc,
+		sortingKeys: Object.values(PackageSortingKey),
+	});
 	const query = getPackages({
 		filters: {},
-		sort: PackageSortingKey.Name,
-		order: SortOrder.Asc,
+		sort,
+		order,
 		include: ["artist", "poster", "metadata", "banner", "backdrop"],
 	});
-	const [layout, layoutControl] = useLayoutControl({ default: "grid" });
 	return (
 		<InfiniteView
 			query={query}
@@ -22,7 +30,7 @@ export default function PackagesPage() {
 					: (p) => <PackageTile package={p} />
 			}
 			layout={layout}
-			controls={{ layout: layoutControl }}
+			controls={{ layout: layoutControl, sort: sortControl }}
 		/>
 	);
 }

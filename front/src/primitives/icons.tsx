@@ -45,3 +45,5 @@ export const Videos = Extras;
 export const Settings = Iconsax.Setting2;
 export const Grid = Iconsax.Grid2;
 export const List = Iconsax.RowVertical;
+export const Asc = Iconsax.ArrowUp3;
+export const Desc = Iconsax.ArrowDown3;
