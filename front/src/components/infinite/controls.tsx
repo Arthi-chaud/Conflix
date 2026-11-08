@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { Menu, MenuItem } from "@/components/menu";
 import { SortOrder } from "@/models/sort";
 import { Button } from "@/primitives/button";
 import { Asc, Desc, Grid, List } from "@/primitives/icons";
@@ -77,17 +78,24 @@ export const ControlsComponent = ({
 		<View style={styles.root}>
 			{sort && (
 				<>
-					<Button
+					<Menu
 						icon={sort.icon}
 						title={sort.itemLabel(sort.selected)}
-						onPress={sort.onOrderUpdate}
-						variant="text"
-					/>
+						variant="filled"
+					>
+						{sort.sortingKeys.map((s) => (
+							<MenuItem
+								key={`${s}-${s === sort.selected}`}
+								label={sort.itemLabel(s)}
+								onPress={() => sort.onUpdate(s)}
+								icon={s === sort.selected ? sort.icon : undefined}
+							/>
+						))}
+					</Menu>
 				</>
 			)}
-			<View style={{ flex: 1 }} />
 			{layout && (
-				<Button icon={layout.icon} onPress={layout.onUpdate} variant="text" />
+				<Button icon={layout.icon} onPress={layout.onUpdate} variant="filled" />
 			)}
 		</View>
 	);
@@ -96,8 +104,10 @@ export const ControlsComponent = ({
 const styles = StyleSheet.create((theme) => ({
 	root: {
 		gap: theme.gap(1),
+		paddingHorizontal: theme.gap(1),
+		paddingVertical: theme.gap(0.5),
 		flexDirection: "row",
-		justifyContent: "space-between",
+		justifyContent: "flex-end",
 		width: "100%",
 	},
 }));

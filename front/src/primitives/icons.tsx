@@ -1,8 +1,9 @@
 import type { IconProps } from "iconsax-react-nativejs";
 import * as Iconsax from "iconsax-react-nativejs";
+import type { ViewStyle } from "react-native";
 import { useUnistyles, withUnistyles } from "react-native-unistyles";
 
-type IconStyle = { color?: string; size?: number };
+type IconStyle = { color?: string; size?: number } & ViewStyle;
 
 type Props = {
 	icon: IconType;
