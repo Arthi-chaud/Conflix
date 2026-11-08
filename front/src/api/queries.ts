@@ -159,7 +159,7 @@ export const mkApiInfiniteQuery = <Data>(
 				route: arg.path,
 				service,
 				queryParams: {
-					sort: arg.queryArgs?.sortKey,
+					sort_by: arg.queryArgs?.sortKey,
 					order: arg.queryArgs?.sortOrder,
 					with: arg.queryArgs?.includes?.join(","),
 					take: context.pageParam?.take.toString(),

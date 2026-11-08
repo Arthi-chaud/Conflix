@@ -1,10 +1,9 @@
-import { useCallback } from "react";
+import { type ComponentProps, useCallback } from "react";
 import {
 	Pressable,
 	type ButtonProps as RNButtonProps,
 	Text,
 	type TextStyle,
-	View,
 	type ViewStyle,
 } from "react-native";
 import Animated, {
@@ -13,7 +12,6 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
-import type { RequireExactlyOne } from "type-fest";
 import { Icon, type IconType } from "@/primitives/icons";
 import { Animations } from "@/theme";
 
@@ -21,10 +19,7 @@ type ButtonProps = UnistylesVariants<typeof styles> & {
 	labelStyle?: TextStyle;
 	size?: "normal" | "small";
 	containerStyle?: ViewStyle;
-} & RequireExactlyOne<{
-		onPress: NonNullable<RNButtonProps["onPress"]>;
-		propagateToParent: true;
-	}> &
+} & ComponentProps<typeof Pressable> &
 	(
 		| {
 				icon?: IconType;
@@ -64,13 +59,14 @@ export const Button = (props: ButtonProps) => {
 		width: props.width ?? "fitContent",
 		disabled: props.disabled ?? false,
 	});
-	const Container = props.propagateToParent ? View : Pressable;
+	const Container = Pressable;
 	return (
 		<Animated.View
 			style={[styles.container, animatedStyle, props.containerStyle]}
 		>
 			<Container
 				android_disableSound
+				{...props}
 				style={[styles.content]}
 				onPress={!props.disabled ? props.onPress : undefined}
 				onPressIn={!props.disabled ? handlePress : undefined}
