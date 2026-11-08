@@ -5,20 +5,32 @@ import { StyleSheet } from "react-native-unistyles";
 import { Menu, MenuItem } from "@/components/menu";
 import { SortOrder } from "@/models/sort";
 import { Button } from "@/primitives/button";
-import { Asc, Desc, Grid, List } from "@/primitives/icons";
+import { Asc, Desc, Grid, LargeGrid, List } from "@/primitives/icons";
+
+export type Layout = "grid" | "list" | "large-grid";
 
 export const useLayoutControl = ({
 	default: defaultLayout,
+	allowLargeGrid,
 }: {
-	default: "grid" | "list";
+	allowLargeGrid?: boolean;
+	default: Layout;
 }) => {
-	const [layout, setLayout] = useState(defaultLayout);
+	const [layout, setLayout] = useState<Layout>(defaultLayout);
+	const next =
+		layout === "list"
+			? ("grid" as const)
+			: layout === "grid"
+				? allowLargeGrid
+					? ("large-grid" as const)
+					: ("list" as const)
+				: ("list" as const);
 
 	return [
-		layout,
+		layout as Layout,
 		{
-			icon: layout === "list" ? Grid : List,
-			onUpdate: () => setLayout((l) => (l === "list" ? "grid" : "list")),
+			icon: next === "list" ? List : next === "large-grid" ? LargeGrid : Grid,
+			onUpdate: () => setLayout(next as Layout),
 		},
 	] as const;
 };

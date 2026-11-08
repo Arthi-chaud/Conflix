@@ -1,26 +1,25 @@
 import type { Href } from "expo-router";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Image as ImageComponent } from "@/components/image";
-import type { Image } from "@/models/image";
+import type { Image as ImageComponent } from "@/components/image";
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 
 export const Tile = ({
 	title,
 	subtitle,
-	image,
 	href,
 	onPress,
 	imageRatio,
+	children,
 }: {
 	title?: string;
 	subtitle?: string | null;
-	image?: Image | null;
 	imageRatio?: ComponentProps<typeof ImageComponent>["containerRatio"];
 	href?: Href;
 	onPress?: () => void;
+	children?: ReactNode;
 }) => {
 	styles.useVariants({
 		image: imageRatio ?? "avatar",
@@ -33,13 +32,7 @@ export const Tile = ({
 			href={href}
 			onPress={onPress ?? (() => {})}
 		>
-			<View style={styles.image}>
-				<ImageComponent
-					image={image}
-					quality="original"
-					containerRatio={imageRatio ?? "avatar"}
-				/>
-			</View>
+			<View style={styles.image}>{children}</View>
 			<View style={styles.labels}>
 				{/*TODO: Skeleton*/}
 				<Text content={title ?? ""} variant="itemLabel" numberOfLines={1} />
