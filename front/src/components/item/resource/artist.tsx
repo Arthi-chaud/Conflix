@@ -32,7 +32,8 @@ export const ArtistTile = ({
 			title={a?.name}
 			subtitle={null}
 			imageRatio="avatar"
-			image={a?.image}
-		/>
+		>
+			<Image image={a?.image} quality="original" containerRatio="avatar" />
+		</Tile>
 	);
 };

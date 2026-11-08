@@ -39,6 +39,16 @@ export const BaseTheme = {
 				xl: 8,
 			} satisfies Record<keyof typeof Breakpoints, number>,
 		},
+
+		largeGrid: {
+			columnCount: {
+				xs: 1,
+				sm: 2,
+				md: 2,
+				lg: 3,
+				xl: 4,
+			} satisfies Record<keyof typeof Breakpoints, number>,
+		},
 	},
 
 	animations: Animations,

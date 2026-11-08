@@ -15,8 +15,13 @@ export const ExtraTile = ({
 			title={e?.name}
 			subtitle={subtitle}
 			imageRatio="thumbnail"
-			image={e?.thumbnail}
-		/>
+		>
+			<Image
+				image={e?.thumbnail}
+				quality="original"
+				containerRatio="thumbnail"
+			/>
+		</Tile>
 	);
 };
 

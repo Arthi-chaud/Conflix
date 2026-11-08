@@ -1,19 +1,34 @@
 import { LegendList } from "@legendapp/list/react-native";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import {
+	StyleSheet,
+	type UnistylesBreakpoints,
+	withUnistyles,
+} from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
-import { ControlsComponent } from "./controls";
+import { ControlsComponent, type Layout } from "./controls";
+
+const resolveBreakpoint = (
+	breakpoint: keyof UnistylesBreakpoints | undefined,
+) => {
+	return breakpoint === "portrait"
+		? "sm"
+		: breakpoint === "landscape"
+			? "md"
+			: (breakpoint ?? "sm");
+};
 
 const LList = withUnistyles(LegendList);
 const LGrid = withUnistyles(LegendList, (theme, rt) => {
-	const breakpoint =
-		rt.breakpoint === "portrait"
-			? "sm"
-			: rt.breakpoint === "landscape"
-				? "md"
-				: (rt.breakpoint ?? "sm");
-	const colCount = theme.layout.grid.columnCount[breakpoint];
+	const colCount =
+		theme.layout.grid.columnCount[resolveBreakpoint(rt.breakpoint)];
+	return { numColumns: colCount };
+});
+
+const LLargeGrid = withUnistyles(LegendList, (theme, rt) => {
+	const colCount =
+		theme.layout.largeGrid.columnCount[resolveBreakpoint(rt.breakpoint)];
 	return { numColumns: colCount };
 });
 
@@ -24,13 +39,14 @@ export default function InfiniteView<T extends { id: string }>({
 	controls,
 }: {
 	query: InfiniteQuery<T>;
-	layout: "grid" | "list";
+	layout: Layout;
 	render: (item: T | undefined) => ReactNode;
 	controls?: ComponentProps<typeof ControlsComponent>;
 }) {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
-	const Container = layout === "grid" ? LGrid : LList;
+	const Container =
+		layout === "grid" ? LGrid : layout === "large-grid" ? LLargeGrid : LList;
 
 	return (
 		<Container
