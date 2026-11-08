@@ -1,0 +1,8 @@
+{
+	"sorting": {
+		"artist": { "name": "Name" },
+		"package": { "releaseDate": "Release Date" },
+		"extra": { "index": "Index" },
+		"common": { "addDate": "Add Date", "title": "Title" }
+	}
+}

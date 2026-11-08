@@ -41,3 +41,16 @@ export enum ArtistSortingKey {
 	AddDate = "add_date",
 	Name = "name",
 }
+
+export const translateArtistSortingKey = (
+	s: ArtistSortingKey,
+): TranslationKey => {
+	switch (s) {
+		case ArtistSortingKey.AddDate: {
+			return "sorting.common.addDate";
+		}
+		case ArtistSortingKey.Name: {
+			return "sorting.artist.name";
+		}
+	}
+};

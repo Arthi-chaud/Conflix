@@ -5,7 +5,10 @@ import {
 } from "@/components/infinite/controls";
 import InfiniteView from "@/components/infinite/index";
 import { PackageItem, PackageTile } from "@/components/item/resource/package";
-import { PackageSortingKey } from "@/models/package";
+import {
+	PackageSortingKey,
+	translatePackageSortingKey,
+} from "@/models/package";
 import { SortOrder } from "@/models/sort";
 
 export default function PackagesPage() {
@@ -13,6 +16,7 @@ export default function PackagesPage() {
 	const [{ sort, order }, sortControl] = useSortControl({
 		defaultSort: PackageSortingKey.Name,
 		defaultOrder: SortOrder.Asc,
+		translate: translatePackageSortingKey,
 		sortingKeys: Object.values(PackageSortingKey),
 	});
 	const query = getPackages({
