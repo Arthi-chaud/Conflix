@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Menu, MenuItem } from "@/components/menu";
@@ -28,10 +29,12 @@ export const useSortControl = <SortingKey extends string>({
 	defaultSort,
 	defaultOrder,
 	sortingKeys,
+	translate,
 }: {
 	defaultSort: SortingKey;
 	defaultOrder: SortOrder;
 	sortingKeys: SortingKey[];
+	translate: (s: SortingKey) => TranslationKey;
 }) => {
 	const [{ sort, order }, setSort] = useState({
 		sort: defaultSort,
@@ -43,7 +46,7 @@ export const useSortControl = <SortingKey extends string>({
 		{
 			selected: sort,
 			sortingKeys,
-			itemLabel: (s: SortingKey) => s.replaceAll("_", " "), //TODO
+			itemLabel: translate,
 			icon: order === SortOrder.Asc ? Asc : Desc,
 			onOrderUpdate: () =>
 				setSort(({ sort, order: o }) => ({
@@ -74,19 +77,20 @@ export const ControlsComponent = ({
 	layout?: LayoutControl;
 	sort?: SortControl<any>;
 }) => {
+	const { t } = useTranslation();
 	return (
 		<View style={styles.root}>
 			{sort && (
 				<>
 					<Menu
 						icon={sort.icon}
-						title={sort.itemLabel(sort.selected)}
+						title={t(sort.itemLabel(sort.selected))}
 						variant="filled"
 					>
 						{sort.sortingKeys.map((s) => (
 							<MenuItem
 								key={`${s}-${s === sort.selected}`}
-								label={sort.itemLabel(s)}
+								label={t(sort.itemLabel(s))}
 								onPress={() => sort.onUpdate(s)}
 								icon={s === sort.selected ? sort.icon : undefined}
 							/>

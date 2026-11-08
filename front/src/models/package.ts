@@ -51,3 +51,19 @@ export enum PackageSortingKey {
 	ReleaseDate = "release_date",
 	Name = "name",
 }
+
+export const translatePackageSortingKey = (
+	s: PackageSortingKey,
+): TranslationKey => {
+	switch (s) {
+		case PackageSortingKey.AddDate: {
+			return "sorting.common.addDate";
+		}
+		case PackageSortingKey.ReleaseDate: {
+			return "sorting.package.releaseDate";
+		}
+		case PackageSortingKey.Name: {
+			return "sorting.common.title";
+		}
+	}
+};

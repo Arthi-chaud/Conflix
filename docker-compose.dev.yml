@@ -148,9 +148,11 @@ services:
     volumes:
       - ./front/src:/app/src
       - ./front/assets:/app/assets
+      - ./front/translations:/app/translations
       - ./front/app.config.ts:/app/app.config.ts
       - ./front/babel.config.js:/app/babel.config.js
       - ./front/index.ts:/app/index.ts
+      - ./front/tsconfig.json:/app/tsconfig.json
       - ./front/package.json:/app/package.json
       - front_deps:/app/node_modules
       - front_expo_cache:/app/.expo

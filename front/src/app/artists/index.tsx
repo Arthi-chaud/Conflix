@@ -5,7 +5,7 @@ import {
 } from "@/components/infinite/controls";
 import InfiniteView from "@/components/infinite/index";
 import { ArtistItem, ArtistTile } from "@/components/item/resource/artist";
-import { ArtistSortingKey } from "@/models/artist";
+import { ArtistSortingKey, translateArtistSortingKey } from "@/models/artist";
 import { SortOrder } from "@/models/sort";
 
 export default function ArtistsPage() {
@@ -13,6 +13,7 @@ export default function ArtistsPage() {
 	const [{ sort, order }, sortControl] = useSortControl({
 		defaultSort: ArtistSortingKey.Name,
 		defaultOrder: SortOrder.Asc,
+		translate: translateArtistSortingKey,
 		sortingKeys: Object.values(ArtistSortingKey),
 	});
 	const query = getArtists({

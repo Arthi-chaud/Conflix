@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import i18next from "i18next";
 import { Provider, useAtomValue } from "jotai";
 import { useEffect, useMemo, useState } from "react";
+import { initReactI18next } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
 import { Navigation } from "@/components/nav";
@@ -11,6 +13,7 @@ import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
 import { store as store_ } from "@/state/store";
 import { AppThemes } from "@/theme";
+import resources from "@/translations";
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({
@@ -43,6 +46,18 @@ export default function RootLayout() {
 			SplashScreen.hideAsync();
 		}
 	}, [loaded, error]);
+
+	useEffect(() => {
+		i18next.use(initReactI18next).init({
+			interpolation: {
+				escapeValue: false,
+			},
+			returnEmptyString: false,
+			fallbackLng: "en",
+			lng: "en",
+			resources,
+		});
+	});
 
 	if (!loaded && !error) {
 		return null;
