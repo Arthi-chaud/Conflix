@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { SortOrder } from "@/models/sort";
 import { Button } from "@/primitives/button";
-import { Grid, type IconType, List } from "@/primitives/icons";
-
-export type LayoutControl = { icon: IconType; onUpdate: () => void };
+import { Asc, Desc, Grid, List } from "@/primitives/icons";
 
 export const useLayoutControl = ({
 	default: defaultLayout,
@@ -22,17 +21,81 @@ export const useLayoutControl = ({
 	] as const;
 };
 
-export const ControlsComponent = ({ layout }: { layout?: LayoutControl }) => {
+export type LayoutControl = ReturnType<typeof useLayoutControl>[1];
+
+export const useSortControl = <SortingKey extends string>({
+	defaultSort,
+	defaultOrder,
+	sortingKeys,
+}: {
+	defaultSort: SortingKey;
+	defaultOrder: SortOrder;
+	sortingKeys: SortingKey[];
+}) => {
+	const [{ sort, order }, setSort] = useState({
+		sort: defaultSort,
+		order: defaultOrder,
+	});
+
+	return [
+		{ sort, order },
+		{
+			selected: sort,
+			sortingKeys,
+			itemLabel: (s: SortingKey) => s.replaceAll("_", " "), //TODO
+			icon: order === SortOrder.Asc ? Asc : Desc,
+			onOrderUpdate: () =>
+				setSort(({ sort, order: o }) => ({
+					sort,
+					order: o === SortOrder.Asc ? SortOrder.Desc : SortOrder.Asc,
+				})),
+			onUpdate: (sortingKey: SortingKey) =>
+				setSort(({ sort: s, order: o }) => ({
+					sort: sortingKey,
+					order:
+						s === sortingKey
+							? o === SortOrder.Asc
+								? SortOrder.Desc
+								: SortOrder.Asc
+							: SortOrder.Asc,
+				})),
+		},
+	] as const;
+};
+export type SortControl<T extends string> = ReturnType<
+	typeof useSortControl<T>
+>[1];
+
+export const ControlsComponent = ({
+	layout,
+	sort,
+}: {
+	layout?: LayoutControl;
+	sort?: SortControl<any>;
+}) => {
 	return (
 		<View style={styles.root}>
+			{sort && (
+				<>
+					<Button
+						icon={sort.icon}
+						title={sort.itemLabel(sort.selected)}
+						onPress={sort.onOrderUpdate}
+						variant="text"
+					/>
+				</>
+			)}
 			<View style={{ flex: 1 }} />
-			{layout && <Button icon={layout.icon} onPress={layout.onUpdate} />}
+			{layout && (
+				<Button icon={layout.icon} onPress={layout.onUpdate} variant="text" />
+			)}
 		</View>
 	);
 };
 
-const styles = StyleSheet.create(() => ({
+const styles = StyleSheet.create((theme) => ({
 	root: {
+		gap: theme.gap(1),
 		flexDirection: "row",
 		justifyContent: "space-between",
 		width: "100%",
