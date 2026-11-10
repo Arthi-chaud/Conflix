@@ -131,48 +131,44 @@ export const ControlsComponent = ({
 	return (
 		<View style={styles.root}>
 			{filter && (
-				<>
-					<Menu
-						icon={Filter}
-						title={
-							filter.selected === null
-								? t("filter.buttonLabel")
-								: t(filter.itemLabel(filter.selected))
-						}
-						variant="filled"
-					>
-						{filter.types.map((type) => (
-							<MenuItem
-								key={`${type}-${type === filter.selected}`}
-								label={t(filter.itemLabel(type))}
-								onPress={() =>
-									type === filter.selected
-										? filter.onUpdate(null)
-										: filter.onUpdate(type)
-								}
-								icon={type === filter.selected ? Check : undefined}
-							/>
-						))}
-					</Menu>
-				</>
+				<Menu
+					icon={Filter}
+					title={
+						filter.selected === null
+							? t("filter.buttonLabel")
+							: t(filter.itemLabel(filter.selected))
+					}
+					variant="filled"
+				>
+					{filter.types.map((type) => (
+						<MenuItem
+							key={`${type}-${type === filter.selected}`}
+							label={t(filter.itemLabel(type))}
+							onPress={() =>
+								type === filter.selected
+									? filter.onUpdate(null)
+									: filter.onUpdate(type)
+							}
+							icon={type === filter.selected ? Check : undefined}
+						/>
+					))}
+				</Menu>
 			)}
 			{sort && (
-				<>
-					<Menu
-						icon={sort.icon}
-						title={t(sort.itemLabel(sort.selected))}
-						variant="filled"
-					>
-						{sort.sortingKeys.map((s) => (
-							<MenuItem
-								key={`${s}-${s === sort.selected}`}
-								label={t(sort.itemLabel(s))}
-								onPress={() => sort.onUpdate(s)}
-								icon={s === sort.selected ? sort.icon : undefined}
-							/>
-						))}
-					</Menu>
-				</>
+				<Menu
+					icon={sort.icon}
+					title={t(sort.itemLabel(sort.selected))}
+					variant="filled"
+				>
+					{sort.sortingKeys.map((s) => (
+						<MenuItem
+							key={`${s}-${s === sort.selected}`}
+							label={t(sort.itemLabel(s))}
+							onPress={() => sort.onUpdate(s)}
+							icon={s === sort.selected ? sort.icon : undefined}
+						/>
+					))}
+				</Menu>
 			)}
 			{layout && (
 				<Button icon={layout.icon} onPress={layout.onUpdate} variant="filled" />
