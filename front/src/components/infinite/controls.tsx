@@ -5,7 +5,15 @@ import { StyleSheet } from "react-native-unistyles";
 import { Menu, MenuItem } from "@/components/menu";
 import { SortOrder } from "@/models/sort";
 import { Button } from "@/primitives/button";
-import { Asc, Desc, Grid, LargeGrid, List } from "@/primitives/icons";
+import {
+	Asc,
+	Check,
+	Desc,
+	Filter,
+	Grid,
+	LargeGrid,
+	List,
+} from "@/primitives/icons";
 
 export type Layout = "grid" | "list" | "large-grid";
 
@@ -82,16 +90,72 @@ export type SortControl<T extends string> = ReturnType<
 	typeof useSortControl<T>
 >[1];
 
+export const useTypeFilterControl = <Type extends string>({
+	default: defaultType,
+	types,
+	translate,
+}: {
+	default?: Type;
+	types: readonly Type[];
+	translate: (t: Type) => TranslationKey;
+}) => {
+	const [selectedType, selectType] = useState<Type | null>(defaultType ?? null);
+
+	return [
+		selectedType,
+		{
+			selected: selectedType,
+			itemLabel: translate,
+			types,
+			onUpdate: (newType: Type | null) => {
+				selectType(newType);
+			},
+		},
+	] as const;
+};
+
+export type TypeFilterControl<T extends string> = ReturnType<
+	typeof useTypeFilterControl<T>
+>[1];
+
 export const ControlsComponent = ({
 	layout,
+	filter,
 	sort,
 }: {
 	layout?: LayoutControl;
+	filter?: TypeFilterControl<any>;
 	sort?: SortControl<any>;
 }) => {
 	const { t } = useTranslation();
 	return (
 		<View style={styles.root}>
+			{filter && (
+				<>
+					<Menu
+						icon={Filter}
+						title={
+							filter.selected === null
+								? t("filter.buttonLabel")
+								: t(filter.itemLabel(filter.selected))
+						}
+						variant="filled"
+					>
+						{filter.types.map((type) => (
+							<MenuItem
+								key={`${type}-${type === filter.selected}`}
+								label={t(filter.itemLabel(type))}
+								onPress={() =>
+									type === filter.selected
+										? filter.onUpdate(null)
+										: filter.onUpdate(type)
+								}
+								icon={type === filter.selected ? Check : undefined}
+							/>
+						))}
+					</Menu>
+				</>
+			)}
 			{sort && (
 				<>
 					<Menu
