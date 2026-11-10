@@ -21,6 +21,7 @@ import Data.Functor.Contravariant
 import Data.Maybe (isJust)
 import Data.UUID
 import Rel8
+import qualified TupleTH as Tuple
 
 getChapterById :: (MonadDb m) => UUID -> With ChapterInclude -> m (Maybe Model.Chapter)
 getChapterById cid include = do
@@ -47,7 +48,7 @@ getChapters_ ::
         , MaybeTable Expr (Artist Expr)
         )
 getChapters_ cfilter msort mpage include = do
-    chapter <- paginate mpage $ sortWith msort $ do
+    paginate mpage $ sortWith msort $(Tuple.proj 4 0) $ do
         chapter <- each chapterSchema
         ifFilter (.movie) cfilter $ \movieId' -> do
             movieId <- (.uuid) <$> joinMovie chapter
@@ -56,13 +57,12 @@ getChapters_ cfilter msort mpage include = do
             artistPk <- (.artistPk) <$> joinMovie chapter
             artistId <- (.uuid) <$> join_ artistSchema (.pk) artistPk
             where_ (lit artistId' ==. artistId)
-        return chapter
-    thumbnail <- joinIncludeM ChapterThumbnail include imageSchema (.pk) chapter.thumbnailPk
-    movie <- joinInclude ChapterMovie include movieSchema (.pk) chapter.moviePk
-    artist <- ifWith ChapterArtist include $ do
-        artistPk <- (.artistPk) <$> joinMovie chapter
-        join_ artistSchema (.pk) artistPk
-    return (chapter, thumbnail, movie, artist)
+        thumbnail <- joinIncludeM ChapterThumbnail include imageSchema (.pk) chapter.thumbnailPk
+        movie <- joinInclude ChapterMovie include movieSchema (.pk) chapter.moviePk
+        artist <- ifWith ChapterArtist include $ do
+            artistPk <- (.artistPk) <$> joinMovie chapter
+            join_ artistSchema (.pk) artistPk
+        return (chapter, thumbnail, movie, artist)
   where
     joinMovie chapter = join_ movieSchema (.pk) chapter.moviePk
 
@@ -77,10 +77,10 @@ chapterToModel (p, mthumbnail, mmovie, martist) =
 
 instance SortKey ChapterSortingKey where
     type Table ChapterSortingKey = Db.Chapter
-    defaultSort = (.pk) >$< asc
-    sort = \case
-        Sort ChapterName o -> (.name) >$< toOrder o
-        Sort ChapterStartTime o -> (.startTime) >$< toOrder o
+    defaultSort f = (.pk) . f >$< asc
+    sort f = \case
+        Sort ChapterName o -> (.name) . f >$< toOrder o
+        Sort ChapterStartTime o -> (.startTime) . f >$< toOrder o
 
 data ChapterCreationError = MovieNotFound | InvalidTimes | ChapterAlreadyExists
 
