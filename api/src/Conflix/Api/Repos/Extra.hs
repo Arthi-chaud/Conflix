@@ -12,6 +12,7 @@ import Conflix.Api.Repos.Internal.Utils
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
+import qualified TupleTH as Tuple
 
 getExtraById :: (MonadDb m) => UUID -> With ExtraInclude -> m (Maybe Model.Extra)
 getExtraById mid include = do
@@ -39,7 +40,7 @@ getExtras_ ::
         , MaybeTable Expr (File Expr)
         )
 getExtras_ efilter msort mpage include = do
-    extra <- paginate mpage $ sortWith msort $ do
+    paginate mpage $ sortWith msort $(Tuple.proj 5 0) $ do
         extra <- each extraSchema
         ifFilter (.package) efilter $ \packageId' -> do
             packageId <- (.uuid) <$> join_ packageSchema (.pk) extra.packagePk
@@ -49,14 +50,13 @@ getExtras_ efilter msort mpage include = do
             where_ (lit artistId' ==. artistId)
         ifFilter (.extra_type) efilter $ \type_ -> do
             where_ (lit (Enum type_) ==. Db.extraType extra)
-        return extra
-    package <- joinInclude ExtraPackage include packageSchema (.pk) extra.packagePk
-    thumbnail <- joinIncludeM ExtraThumbnail include imageSchema (.pk) extra.thumbnailPk
-    artist <- ifWith ExtraArtist include $ do
-        artistPk <- (.artistPk) <$> join_ packageSchema (.pk) extra.packagePk
-        join_ artistSchema (.pk) artistPk
-    file <- joinInclude ExtraFile include fileSchema (.pk) extra.filePk
-    return (extra, thumbnail, package, artist, file)
+        package <- joinInclude ExtraPackage include packageSchema (.pk) extra.packagePk
+        thumbnail <- joinIncludeM ExtraThumbnail include imageSchema (.pk) extra.thumbnailPk
+        artist <- ifWith ExtraArtist include $ do
+            artistPk <- (.artistPk) <$> join_ packageSchema (.pk) extra.packagePk
+            join_ artistSchema (.pk) artistPk
+        file <- joinInclude ExtraFile include fileSchema (.pk) extra.filePk
+        return (extra, thumbnail, package, artist, file)
 
 extraToModel :: (Db.Extra Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Extra
 extraToModel (p, mthumbnail, mpackage, martist, mfile) =
@@ -70,8 +70,8 @@ extraToModel (p, mthumbnail, mpackage, martist, mfile) =
 
 instance SortKey ExtraSortingKey where
     type Table ExtraSortingKey = Db.Extra
-    sort = \case
-        Sort ExtraName o -> (.name) >$< toOrder o
-        Sort ExtraAddDate o -> (.registeredAt) >$< toOrder o
-        Sort ExtraIndex o -> (.index) >$< nullsLast (toOrder o)
-    defaultSort = (.pk) >$< asc
+    sort f = \case
+        Sort ExtraName o -> (.name) . f >$< toOrder o
+        Sort ExtraAddDate o -> (.registeredAt) . f >$< toOrder o
+        Sort ExtraIndex o -> (.index) . f >$< nullsLast (toOrder o)
+    defaultSort f = ((.pk) . f) >$< asc

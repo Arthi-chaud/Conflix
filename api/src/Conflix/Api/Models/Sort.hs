@@ -28,5 +28,5 @@ data Sort k = Sort {sortBy :: k, order :: SortOrder} deriving stock (Eq, Show)
 
 class SortKey a where
     type Table a :: (Type -> Type) -> Type
-    sort :: Sort a -> R.Order ((Table a) R.Expr)
-    defaultSort :: R.Order ((Table a) R.Expr)
+    sort :: (b -> (Table a) R.Expr) -> Sort a -> R.Order b
+    defaultSort :: (b -> (Table a) R.Expr) -> R.Order b

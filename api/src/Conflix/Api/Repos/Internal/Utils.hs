@@ -35,8 +35,8 @@ paginate = \case
     Nothing -> id
     Just (Pagination{..}) -> limit pageSize . offset skip
 
-sortWith :: forall k table. (SortKey k, table ~ Sort.Table k) => Maybe (Sort k) -> Query (table Expr) -> Query (table Expr)
-sortWith msort = orderBy (maybe mempty sort msort <> defaultSort @k)
+sortWith :: forall a k table. (SortKey k, table ~ Sort.Table k) => Maybe (Sort k) -> (a -> table Expr) -> Query a -> Query a
+sortWith msort f = orderBy (maybe mempty (sort f) msort <> defaultSort @k f)
 
 ifFilter :: (filter -> Maybe a) -> Maybe filter -> (a -> Query ()) -> Query ()
 ifFilter get filtr = forM_ (filtr >>= get)

@@ -12,6 +12,7 @@ import Conflix.Api.Repos.Internal.Utils
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
+import qualified TupleTH as Tuple
 
 getArtistById :: (MonadDb m) => UUID -> With Model.ArtistInclude -> m (Maybe Model.Artist)
 getArtistById aid include = do
@@ -35,18 +36,17 @@ getArtists_ ::
     With Model.ArtistInclude ->
     Query (Db.Artist Expr, MaybeTable Expr (MaybeTable Expr (Db.Image Expr)), MaybeTable Expr (MaybeTable Expr (Db.ArtistMetadata Expr)))
 getArtists_ afilter msort mpage include = do
-    artist <- paginate mpage $ sortWith msort $ do
+    paginate mpage $ sortWith msort $(Tuple.proj 3 0) $ do
         artist <- each artistSchema
         ifFilter (.name) afilter $ \artistName -> do
             where_ (artist.name ==. lit artistName)
-        return artist
-    mimage <- joinIncludeM Model.ArtistImage include imageSchema (.pk) artist.imagePk
-    mmetadata <- joinIncludeM Model.ArtistExternalMetadata include artistMetadataSchema (.artistPk) (nullify artist.pk)
-    return (artist, mimage, mmetadata)
+        mimage <- joinIncludeM Model.ArtistImage include imageSchema (.pk) artist.imagePk
+        mmetadata <- joinIncludeM Model.ArtistExternalMetadata include artistMetadataSchema (.artistPk) (nullify artist.pk)
+        return (artist, mimage, mmetadata)
 
 instance SortKey ArtistSortingKey where
     type Table ArtistSortingKey = Db.Artist
-    sort = \case
-        Sort ArtistName o -> (.name) >$< toOrder o
-        Sort ArtistAddDate o -> (.registeredAt) >$< toOrder o
-    defaultSort = (.pk) >$< asc
+    sort f = \case
+        Sort ArtistName o -> (.name) . f >$< toOrder o
+        Sort ArtistAddDate o -> (.registeredAt) . f >$< toOrder o
+    defaultSort f = (.pk) . f >$< asc

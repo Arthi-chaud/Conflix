@@ -12,6 +12,7 @@ import Conflix.Api.Repos.Internal.Utils
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
+import qualified TupleTH as Tuple
 
 getMovieById :: (MonadDb m) => UUID -> With MovieInclude -> m (Maybe Model.Movie)
 getMovieById mid include = do
@@ -39,7 +40,7 @@ getMovies_ ::
         , MaybeTable Expr (File Expr)
         )
 getMovies_ mfilter msort mpage include = do
-    movie <- paginate mpage $ sortWith msort $ do
+    paginate mpage $ sortWith msort $(Tuple.proj 5 0) $ do
         movie <- each movieSchema
         ifFilter (.package) mfilter $ \packageId' -> do
             packageId <- (.uuid) <$> join_ packageSchema (.pk) movie.packagePk
@@ -49,14 +50,13 @@ getMovies_ mfilter msort mpage include = do
             where_ (lit artistId' ==. artistId)
         ifFilter (.movie_type) mfilter $ \type_ -> do
             where_ (lit (Enum type_) ==. Db.movieType movie)
-        return movie
-    package <- joinInclude MoviePackage include packageSchema (.pk) movie.packagePk
-    thumbnail <- joinIncludeM MovieThumbnail include imageSchema (.pk) movie.thumbnailPk
-    artist <- ifWith MovieArtist include $ do
-        artistPk <- (.artistPk) <$> join_ packageSchema (.pk) movie.packagePk
-        join_ artistSchema (.pk) artistPk
-    file <- joinInclude MovieFile include fileSchema (.pk) movie.filePk
-    return (movie, thumbnail, package, artist, file)
+        package <- joinInclude MoviePackage include packageSchema (.pk) movie.packagePk
+        thumbnail <- joinIncludeM MovieThumbnail include imageSchema (.pk) movie.thumbnailPk
+        artist <- ifWith MovieArtist include $ do
+            artistPk <- (.artistPk) <$> join_ packageSchema (.pk) movie.packagePk
+            join_ artistSchema (.pk) artistPk
+        file <- joinInclude MovieFile include fileSchema (.pk) movie.filePk
+        return (movie, thumbnail, package, artist, file)
 
 movieToModel :: (Db.Movie Result, Maybe (Maybe (Image Result)), Maybe (Package Result), Maybe (Artist Result), Maybe (File Result)) -> Model.Movie
 movieToModel (p, mthumbnail, mpackage, martist, mfile) =
@@ -70,7 +70,7 @@ movieToModel (p, mthumbnail, mpackage, martist, mfile) =
 
 instance SortKey MovieSortingKey where
     type Table MovieSortingKey = Db.Movie
-    sort = \case
-        Sort MovieName o -> (.name) >$< toOrder o
-        Sort MovieAddDate o -> (.registeredAt) >$< toOrder o
-    defaultSort = (.pk) >$< asc
+    sort f = \case
+        Sort MovieName o -> (.name) . f >$< toOrder o
+        Sort MovieAddDate o -> (.registeredAt) . f >$< toOrder o
+    defaultSort f = (.pk) . f >$< asc

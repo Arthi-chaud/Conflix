@@ -12,6 +12,7 @@ import Conflix.Api.Repos.Internal.Utils
 import Data.Functor.Contravariant
 import Data.UUID
 import Rel8
+import qualified TupleTH as Tuple
 
 getPackageById :: (MonadDb m) => UUID -> With Model.PackageInclude -> m (Maybe Model.Package)
 getPackageById pid include = do
@@ -41,27 +42,26 @@ getPackages_ ::
         , MaybeTable Expr (MaybeTable Expr (PackageMetadata Expr))
         )
 getPackages_ pfilter msort mpage include = do
-    package <- paginate mpage $ sortWith msort $ do
+    paginate mpage $ sortWith msort $(Tuple.proj 7 0) $ do
         package <- each packageSchema
         ifFilter (.artist) pfilter $ \artistId' -> do
             artistId <- (.uuid) <$> join_ artistSchema (.pk) package.artistPk
             where_ (lit artistId' ==. artistId)
         ifFilter (.name) pfilter $ \packageName -> do
             where_ (package.name ==. lit packageName)
-        return package
-    poster <- includeImage package Model.PackagePoster (.posterPk)
-    banner <- includeImage package Model.PackageBanner (.bannerPk)
-    logo <- includeImage package Model.PackageLogo (.logoPk)
-    backdrop <- includeImage package Model.PackageBackdrop (.backdropPk)
-    artist <- includeArtist package
-    mmetadata <-
-        joinIncludeM
-            Model.PackageExternalMetadata
-            include
-            packageMetadataSchema
-            (.packagePk)
-            (nullify package.pk)
-    return (package, poster, banner, logo, backdrop, artist, mmetadata)
+        poster <- includeImage package Model.PackagePoster (.posterPk)
+        banner <- includeImage package Model.PackageBanner (.bannerPk)
+        logo <- includeImage package Model.PackageLogo (.logoPk)
+        backdrop <- includeImage package Model.PackageBackdrop (.backdropPk)
+        artist <- includeArtist package
+        mmetadata <-
+            joinIncludeM
+                Model.PackageExternalMetadata
+                include
+                packageMetadataSchema
+                (.packagePk)
+                (nullify package.pk)
+        return (package, poster, banner, logo, backdrop, artist, mmetadata)
   where
     includeImage package flag getter = joinIncludeM flag include imageSchema (.pk) (getter package)
     includeArtist = joinInclude Model.PackageArtist include artistSchema (.pk) . (.artistPk)
@@ -89,11 +89,11 @@ packageToModel (p, mposter, mbanner, mlogo, mbackdrop, martist, mmetadata) =
 
 instance SortKey PackageSortingKey where
     type Table PackageSortingKey = Db.Package
-    sort = \case
-        Sort PackageName o -> (.name) >$< toOrder o
-        Sort PackageAddDate o -> (.registeredAt) >$< toOrder o
-        Sort PackageReleaseDate o -> (.releaseDate) >$< nullsLast (toOrder o)
-    defaultSort = (.pk) >$< asc
+    sort f = \case
+        Sort PackageName o -> (.name) . f >$< toOrder o
+        Sort PackageAddDate o -> (.registeredAt) . f >$< toOrder o
+        Sort PackageReleaseDate o -> (.releaseDate) . f >$< nullsLast (toOrder o)
+    defaultSort f = (.pk) . f >$< asc
 
 updateFile :: (MonadDb m) => UUID -> Model.UpdatePackage -> m (Maybe Model.Package)
 updateFile packageId dto =

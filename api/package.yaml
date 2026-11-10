@@ -91,6 +91,7 @@ library:
     - template-haskell
     - th-abstraction
     - time
+    - tuple-th
     - vector
     - webp
 

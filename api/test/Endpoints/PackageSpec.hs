@@ -100,6 +100,15 @@ spec = withApp defaultRepo $ do
                 liftSpec $ length items `shouldBe` 2
                 items !! 0 `shouldBePackageModel` firstPackage
                 items !! 1 `shouldBePackageModel` secondPackage
+            it "Release date, with includes" $ do
+                res <- get "/packages?sort_by=release_date&with=artist,banner"
+                firstPackage <- artist2Package1 <$> getState
+                secondPackage <- artist1Package1 <$> getState
+                statusShouldBe200 res
+                items <- decodeJSONResArray res
+                liftSpec $ length items `shouldBe` 2
+                items !! 0 `shouldBePackageModel` firstPackage
+                items !! 1 `shouldBePackageModel` secondPackage
 
     describe "Update Package" $ do
         let putPackageInfo uuid dto = request methodPut ("/packages/" <> UUID.toASCIIBytes uuid) [("Content-Type", "application/json")] (encode dto)
