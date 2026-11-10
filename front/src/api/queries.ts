@@ -8,6 +8,7 @@ import {
 import {
 	type ExtraInclude,
 	type ExtraSortingKey,
+	type ExtraType,
 	type ExtraWithRelations,
 	ExtraWithRelationsSchema,
 } from "@/models/extra";
@@ -41,7 +42,7 @@ export const getArtists = <I extends ArtistInclude | never = never>(options: {
 	});
 
 export const getExtras = <I extends ExtraInclude | never = never>(options: {
-	filters: Partial<{ artist: string; package: string }>;
+	filters: Partial<{ artist: string; package: string; extra_type: ExtraType }>;
 	sort: ExtraSortingKey;
 	order: SortOrder;
 	include: I[];
@@ -154,19 +155,22 @@ export const mkApiInfiniteQuery = <Data>(
 	].filter((q): q is string => !!q);
 	return {
 		key: queryKey,
-		exec: (api, context) =>
-			api.fetchAndValidate({
+		exec: (api, context) => {
+			const { sortKey, sortOrder, includes, filters } = arg.queryArgs;
+			return api.fetchAndValidate({
 				route: arg.path,
 				service,
 				queryParams: {
-					sort_by: arg.queryArgs?.sortKey,
-					order: arg.queryArgs?.sortOrder,
-					with: arg.queryArgs?.includes?.join(","),
+					sort_by: sortKey,
+					order: sortOrder,
+					with: includes?.join(","),
 					take: context.pageParam?.take.toString(),
 					skip: context.pageParam?.skip.toString(),
+					...filters,
 				},
 				validator: PageSchema(arg.validator),
-			}),
+			});
+		},
 	};
 };
 

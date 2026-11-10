@@ -4,5 +4,18 @@
 		"package": { "releaseDate": "Release Date" },
 		"extra": { "index": "Index" },
 		"common": { "addDate": "Add Date", "title": "Title" }
+	},
+	"filter": { "buttonLabel": "Filter" },
+	"extras": {
+		"type": {
+			"trailer": "Trailer",
+			"interview": "Interview",
+			"behindTheScenes": "Behind The Scenes",
+			"musicVideo": "Music Video",
+			"alternateView": "Alternative View",
+			"backdrops": "Backdrops",
+			"performance": "Performance",
+			"other": "Other"
+		}
 	}
 }

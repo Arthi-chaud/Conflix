@@ -47,5 +47,7 @@ export const Settings = Iconsax.Setting2;
 export const Grid = Iconsax.Grid2;
 export const LargeGrid = Iconsax.RowVertical;
 export const List = Iconsax.HamburgerMenu;
+export const Filter = Iconsax.Filter;
+export const Check = Iconsax.TickCircle;
 export const Asc = Iconsax.ArrowUp3;
 export const Desc = Iconsax.ArrowDown3;

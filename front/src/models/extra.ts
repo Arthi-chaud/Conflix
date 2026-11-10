@@ -52,3 +52,36 @@ export enum ExtraSortingKey {
 	Name = "name",
 	Index = "index",
 }
+
+export const translateExtraSortingKey = (
+	s: ExtraSortingKey,
+): TranslationKey => {
+	switch (s) {
+		case ExtraSortingKey.AddDate: {
+			return "sorting.common.addDate";
+		}
+		case ExtraSortingKey.Name: {
+			return "sorting.common.title";
+		}
+		case ExtraSortingKey.Index: {
+			return "sorting.extra.index";
+		}
+	}
+};
+
+export const translateExtraType = (t: ExtraType): TranslationKey => {
+	switch (t) {
+		case "behind_the_scenes": {
+			return `extras.type.behindTheScenes`;
+		}
+		case "alternate_view": {
+			return `extras.type.alternateView`;
+		}
+		case "music_video": {
+			return `extras.type.musicVideo`;
+		}
+		default: {
+			return `extras.type.${t}`;
+		}
+	}
+};

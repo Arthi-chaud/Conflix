@@ -53,7 +53,7 @@ export const PackageLargeTile = ({
 	package:
 		| PackageWithRelations<"banner" | "backdrop" | "poster" | "artist">
 		| undefined;
-	backdropFallback: boolean;
+	backdropFallback?: boolean;
 }) => {
 	const src = backdropFallback ? (p?.banner ?? p?.backdrop) : p?.banner;
 	return (
