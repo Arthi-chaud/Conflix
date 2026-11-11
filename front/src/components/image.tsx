@@ -18,6 +18,7 @@ type Props = {
 	shadowStyle?: Pick<ViewStyle, "boxShadow">;
 	quality: ImageQuality;
 	containerRatio: "poster" | "avatar" | "thumbnail";
+	borderRadius?: boolean;
 	variant?: "fill" | "circle" | "center";
 	style?: ViewStyle;
 };
@@ -30,6 +31,7 @@ export const Image = ({
 	variant,
 	shadowStyle,
 	style,
+	borderRadius,
 }: Props) => {
 	const api = useApi();
 	const innerAspectRatio = useMemo(() => {
@@ -47,6 +49,7 @@ export const Image = ({
 		shape: variant === "circle" ? "circle" : undefined,
 		align: variant === "center" ? "center" : "bottom",
 		normalizedThumbnail: variant === "fill",
+		hasBorderRadius: borderRadius ?? true,
 	});
 	const [loadStatus, setLoadStatus] = useState<"done" | "loading" | "error">(
 		"loading",
@@ -134,8 +137,13 @@ const styles = StyleSheet.create((theme) => ({
 	},
 	innerContainer: {
 		backgroundColor: theme.colors.skeleton,
-		borderRadius: theme.borderRadius.tile,
 		variants: {
+			hasBorderRadius: {
+				true: {
+					borderRadius: theme.borderRadius.tile,
+				},
+				false: {},
+			},
 			imageType: {
 				tall: { height: "100%", width: undefined },
 				wide: { height: undefined, width: "100%" },
@@ -152,7 +160,14 @@ const styles = StyleSheet.create((theme) => ({
 		position: "absolute",
 		bottom: 0,
 		overflow: "hidden",
-		borderRadius: theme.borderRadius.tile,
+		variants: {
+			hasBorderRadius: {
+				true: {
+					borderRadius: theme.borderRadius.tile,
+				},
+				false: {},
+			},
+		},
 	},
 	fallbackContainer: {
 		flex: 1,
