@@ -31,15 +31,9 @@ export const ListItem = ({
 		>
 			{leading && <View style={styles.leading}>{leading}</View>}
 			<View style={styles.label}>
-				{/*TODO: skeleton for text*/}
-				<Text content={title ?? ""} variant="itemLabel" selectable={false} />
-				{/*TODO: skeleton for text*/}
+				<Text content={title} variant="itemLabel" selectable={false} />
 				{subtitle !== null && (
-					<Text
-						content={subtitle ?? ""}
-						variant="itemText"
-						selectable={false}
-					/>
+					<Text content={subtitle} variant="itemText" selectable={false} />
 				)}
 			</View>
 		</Pressable>

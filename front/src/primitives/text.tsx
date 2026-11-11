@@ -1,5 +1,10 @@
+import { t } from "i18next";
 import type { ReactNode } from "react";
-import { Text as RNText, type TextProps as RNTextProps } from "react-native";
+import {
+	Text as RNText,
+	type TextProps as RNTextProps,
+	View,
+} from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import type { RequireExactlyOne } from "type-fest";
 import { TextVariants } from "@/theme";
@@ -7,7 +12,7 @@ import { TextVariants } from "@/theme";
 type TextProps = UnistylesVariants<typeof styles> &
 	RNTextProps &
 	RequireExactlyOne<{
-		content: string;
+		content: string | undefined;
 		children: ReactNode;
 	}>;
 
@@ -15,6 +20,7 @@ export const Text = ({ content, children, ...props }: TextProps) => {
 	styles.useVariants({
 		variant: props.variant,
 		color: props.color,
+		loading: content === undefined && !children,
 	});
 	return (
 		<RNText
@@ -22,7 +28,7 @@ export const Text = ({ content, children, ...props }: TextProps) => {
 			style={[styles.text, props.style]}
 			android_hyphenationFrequency={"normal"}
 		>
-			{content ?? children}
+			{content ?? children ?? "LOADING"}
 		</RNText>
 	);
 };
@@ -38,6 +44,16 @@ const styles = StyleSheet.create((theme) => ({
 				default: { color: theme.colors.text.primary },
 			},
 			variant: TextVariants,
+			loading: {
+				true: {
+					color: "transparent",
+					userSelect: "none",
+					backgroundColor: theme.colors.skeleton,
+					borderRadius: theme.borderRadius.button,
+				},
+				false: {},
+			},
 		},
 	},
+	skeleton: {},
 }));
