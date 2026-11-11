@@ -29,7 +29,7 @@ export const Header = ({
 const LargeViewBreakpoint: keyof UnistylesBreakpoints = "md";
 
 const styles = StyleSheet.create((theme, rt) => ({
-	root: { wisth: "100%", alignItems: "center" },
+	root: { width: "100%", alignItems: "center" },
 	container: {
 		maxWidth: Breakpoints.lg,
 		width: "100%",

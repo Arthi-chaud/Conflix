@@ -34,11 +34,9 @@ export const Tile = ({
 		>
 			<View style={styles.image}>{children}</View>
 			<View style={styles.labels}>
-				{/*TODO: Skeleton*/}
-				<Text content={title ?? ""} variant="itemLabel" numberOfLines={1} />
-				{/*TODO: Skeleton*/}
+				<Text content={title} variant="itemLabel" numberOfLines={1} />
 				{subtitle !== null && (
-					<Text content={subtitle ?? ""} variant="itemText" numberOfLines={1} />
+					<Text content={subtitle} variant="itemText" numberOfLines={1} />
 				)}
 			</View>
 		</Pressable>
