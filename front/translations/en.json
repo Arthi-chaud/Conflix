@@ -17,5 +17,6 @@
 			"performance": "Performance",
 			"other": "Other"
 		}
-	}
+	},
+	"nav": { "artists": "Artists", "packages": "DVDs", "extras": "Extras" }
 }

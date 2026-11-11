@@ -5,7 +5,7 @@ export default function TabLayout() {
 	const router = useRouter();
 
 	useEffect(() => {
-		router.replace("/packages/index");
+		router.replace("/packages");
 	}, []);
 
 	return null;

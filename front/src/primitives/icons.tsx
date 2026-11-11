@@ -42,6 +42,7 @@ export const Home = Iconsax.Home2;
 export const Artists = Iconsax.Profile2User;
 export const Movies = Iconsax.VideoHorizontal;
 export const Extras = Iconsax.Video;
+export const Disc = Iconsax.Cd;
 export const Videos = Extras;
 export const Settings = Iconsax.Setting2;
 export const Grid = Iconsax.Grid2;
