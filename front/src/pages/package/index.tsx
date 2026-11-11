@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { ScrollView } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { getPackage } from "@/api/queries";
 import { useQuery } from "@/api/query";
@@ -17,12 +17,12 @@ export function PackagePage() {
 		]),
 	);
 	return (
-		<View style={styles.root}>
+		<ScrollView style={styles.root}>
 			<Header package={packageData} />
-		</View>
+		</ScrollView>
 	);
 }
 
-const styles = StyleSheet.create((theme) => ({
-	root: { flex: 1, padding: theme.gap(3) },
+const styles = StyleSheet.create(() => ({
+	root: { flex: 1 },
 }));

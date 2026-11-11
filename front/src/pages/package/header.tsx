@@ -1,5 +1,11 @@
-import { View } from "react-native";
-import { StyleSheet, type UnistylesBreakpoints } from "react-native-unistyles";
+import type { ReactNode } from "react";
+import { processColor, View } from "react-native";
+import { GradientMaskView } from "react-native-gradient-mask";
+import {
+	StyleSheet,
+	type UnistylesBreakpoints,
+	withUnistyles,
+} from "react-native-unistyles";
 import { Image } from "@/components/image";
 import type { PackageWithRelations } from "@/models/package";
 import { Text } from "@/primitives/text";
@@ -8,10 +14,25 @@ import { Breakpoints } from "@/theme";
 export const Header = ({
 	package: p,
 }: {
-	package: PackageWithRelations<"artist" | "poster" | "metadata"> | undefined;
+	package:
+		| PackageWithRelations<"artist" | "poster" | "metadata" | "backdrop">
+		| undefined;
 }) => {
+	styles.useVariants({ hasBackdrop: !!p?.backdrop });
 	return (
 		<View style={styles.root}>
+			{p?.backdrop && (
+				<View style={styles.backdropContainer}>
+					<GradientMask>
+						<Image
+							borderRadius={false}
+							image={p.backdrop}
+							containerRatio="thumbnail"
+							quality="original"
+						/>
+					</GradientMask>
+				</View>
+			)}
 			<View style={styles.container}>
 				<View style={styles.posterContainer}>
 					<Image image={p?.poster} containerRatio="poster" quality="original" />
@@ -26,19 +47,65 @@ export const Header = ({
 	);
 };
 
+const UGradientMask = withUnistyles(GradientMaskView);
+const VerticalGradientMask = withUnistyles(GradientMaskView, (_, rt) => ({
+	locations: rt.screen.width >= Breakpoints.md ? [0, 0.1] : [0, 0],
+}));
+const GradientMask = ({ children }: { children: ReactNode }) => {
+	const colors = [
+		processColor("rgba(0,0,0,0)")!,
+		processColor("rgba(0,0,0,1)")!,
+	] as any;
+	return (
+		<VerticalGradientMask
+			colors={colors}
+			direction="right"
+			style={[styles.gradientMask, styles.gradientMaskVertical]}
+		>
+			<VerticalGradientMask
+				colors={colors}
+				direction="left"
+				style={[styles.gradientMask, styles.gradientMaskVertical]}
+			>
+				<UGradientMask
+					colors={colors}
+					locations={[0, 0.45]}
+					direction="bottom"
+					style={styles.gradientMask}
+				>
+					{children}
+				</UGradientMask>
+			</VerticalGradientMask>
+		</VerticalGradientMask>
+	);
+};
+
 const LargeViewBreakpoint: keyof UnistylesBreakpoints = "md";
 
 const styles = StyleSheet.create((theme, rt) => ({
 	root: { width: "100%", alignItems: "center" },
+	backdropContainer: {
+		width: "100%",
+		maxWidth: Breakpoints.md,
+		aspectRatio: 16 / 9,
+	},
 	container: {
 		maxWidth: Breakpoints.lg,
 		width: "100%",
 		gap: theme.gap(3),
 		flexDirection: { xs: "column", [LargeViewBreakpoint]: "row" },
 		maxHeight: { md: rt.screen.height / 2 },
+		variants: {
+			hasBackdrop: {
+				true: {
+					top: { xs: "-15%", [LargeViewBreakpoint]: "-10%" },
+				},
+				false: {},
+			},
+		},
 	},
 	posterContainer: {
-		aspectRatio: { xs: 1.5, sm: 2, [LargeViewBreakpoint]: 1 },
+		aspectRatio: { xs: 1.5, sm: 1.75, [LargeViewBreakpoint]: 1 },
 		flex: { xs: undefined, [LargeViewBreakpoint]: 1 },
 	},
 	textContainer: {
@@ -47,4 +114,6 @@ const styles = StyleSheet.create((theme, rt) => ({
 		justifyContent: "center",
 		gap: { xs: theme.gap(2), [LargeViewBreakpoint]: theme.gap(5) },
 	},
+	gradientMask: { flex: 1 },
+	gradientMaskVertical: {},
 }));
