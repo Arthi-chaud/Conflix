@@ -1,13 +1,14 @@
 import { type Href, usePathname } from "expo-router";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Divider } from "@/primitives/divider";
 import {
 	Artists,
+	Disc,
 	Icon,
 	type IconType,
-	Movies,
 	Settings,
 	Videos,
 } from "@/primitives/icons";
@@ -24,6 +25,7 @@ export const Navigation = ({ children }: { children: ReactNode }) => {
 };
 
 const NavigationBar = () => {
+	const { t } = useTranslation();
 	return (
 		<View style={styles.root}>
 			<View style={styles.content}>
@@ -32,11 +34,23 @@ const NavigationBar = () => {
 						<Text variant="secondaryTitle" content="Conflix" />
 					</Pressable>
 					<Divider v />
-					<NavigationItem icon={Artists} label="Artists" href="/artists" />
+					<NavigationItem
+						icon={Artists}
+						label={t("nav.artists")}
+						href="/artists"
+					/>
 					<Divider v />
-					<NavigationItem icon={Movies} label="Movies" href="/packages" />
+					<NavigationItem
+						icon={Disc}
+						label={t("nav.packages")}
+						href="/packages"
+					/>
 					<Divider v />
-					<NavigationItem icon={Videos} label="Extras" href="/extras" />
+					<NavigationItem
+						icon={Videos}
+						label={t("nav.extras")}
+						href="/extras"
+					/>
 				</View>
 
 				<View style={[styles.group, styles.trailing]}>
