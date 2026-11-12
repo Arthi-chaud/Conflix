@@ -8,23 +8,23 @@ export const Rating = ({
 	// Out of 100
 	rating: number | undefined;
 }) => {
-	ratingStyles.useVariants({ skeleton: rating === undefined });
+	styles.useVariants({ skeleton: rating === undefined });
 	return (
-		<View style={ratingStyles.root}>
+		<View style={styles.root}>
 			{[0, 0, 0, 0, 0].map((_, idx) => (
 				<Icon
 					key={idx}
 					icon={Star}
 					size="small"
 					color="primary"
-					style={ratingStyles.star(rating ?? 0, idx)}
+					style={styles.star(rating ?? 0, idx)}
 				/>
 			))}
 		</View>
 	);
 };
 
-const ratingStyles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme) => ({
 	root: {
 		flexDirection: "row",
 		gap: theme.gap(0.25),

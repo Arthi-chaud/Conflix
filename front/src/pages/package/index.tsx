@@ -6,6 +6,7 @@ import { getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
 import { MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
+import { BackgroundGradient } from "./background-gradient";
 import { Header } from "./header";
 
 export function PackagePage() {
@@ -39,6 +40,7 @@ export function PackagePage() {
 	}, [moviesData]);
 	return (
 		<ScrollView style={styles.root}>
+			<BackgroundGradient image={packageData?.poster} />
 			<Header package={packageData} stats={{ duration: singleMovieDuration }} />
 		</ScrollView>
 	);
