@@ -13,6 +13,12 @@ import {
 	ExtraWithRelationsSchema,
 } from "@/models/extra";
 import {
+	type MovieInclude,
+	type MovieSortingKey,
+	type MovieWithRelations,
+	MovieWithRelationsSchema,
+} from "@/models/movie";
+import {
 	type PackageInclude,
 	type PackageSortingKey,
 	type PackageWithRelations,
@@ -77,6 +83,23 @@ export const getPackages = <I extends PackageInclude | never = never>(options: {
 	mkApiInfiniteQuery({
 		path: `/packages`,
 		validator: PackageWithRelationsSchema(options.include),
+		queryArgs: {
+			sortKey: options.sort,
+			sortOrder: options.order,
+			filters: options.filters,
+			includes: options.include,
+		},
+	});
+
+export const getMovies = <I extends MovieInclude | never = never>(options: {
+	filters: Partial<{ package: Id }>;
+	sort: MovieSortingKey;
+	order: SortOrder;
+	include: I[];
+}): InfiniteQuery<MovieWithRelations<I>> =>
+	mkApiInfiniteQuery({
+		path: `/movies`,
+		validator: MovieWithRelationsSchema(options.include),
 		queryArgs: {
 			sortKey: options.sort,
 			sortOrder: options.order,

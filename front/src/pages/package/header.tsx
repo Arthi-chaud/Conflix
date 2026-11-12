@@ -10,13 +10,17 @@ import { Image } from "@/components/image";
 import type { PackageWithRelations } from "@/models/package";
 import { Text } from "@/primitives/text";
 import { Breakpoints } from "@/theme";
+import { formatMovieDuration } from "@/utils/duration";
+import { Rating } from "./rating";
 
 export const Header = ({
 	package: p,
+	stats,
 }: {
 	package:
 		| PackageWithRelations<"artist" | "poster" | "metadata" | "backdrop">
 		| undefined;
+	stats: { duration: number | undefined | null };
 }) => {
 	styles.useVariants({ hasBackdrop: !!p?.backdrop });
 	return (
@@ -41,6 +45,37 @@ export const Header = ({
 					<Text content={p?.name} variant="title" />
 
 					<Text content={p?.artist.name} variant="secondaryTitle" />
+					{(p?.metadata.rating !== null ||
+						!!p?.releaseDate ||
+						stats.duration !== null) && (
+						<View style={styles.stats}>
+							{[
+								p?.releaseDate !== null && (
+									<Text content={p?.releaseDate?.getFullYear()?.toString()} />
+								),
+								stats.duration !== null && (
+									<Text
+										content={
+											stats.duration === undefined
+												? undefined
+												: formatMovieDuration(stats.duration)
+										}
+									/>
+								),
+								p?.metadata.rating !== null && (
+									<Rating rating={p?.metadata.rating} />
+								),
+							]
+								.filter((s) => !!s)
+								.reduce((rest, curr) => (
+									<>
+										{rest}
+										<Text content="•" />
+										{curr}
+									</>
+								)) || null}
+						</View>
+					)}
 				</View>
 			</View>
 		</View>
@@ -60,12 +95,12 @@ const GradientMask = ({ children }: { children: ReactNode }) => {
 		<VerticalGradientMask
 			colors={colors}
 			direction="right"
-			style={[styles.gradientMask, styles.gradientMaskVertical]}
+			style={styles.gradientMask}
 		>
 			<VerticalGradientMask
 				colors={colors}
 				direction="left"
-				style={[styles.gradientMask, styles.gradientMaskVertical]}
+				style={styles.gradientMask}
 			>
 				<UGradientMask
 					colors={colors}
@@ -115,5 +150,5 @@ const styles = StyleSheet.create((theme, rt) => ({
 		gap: { xs: theme.gap(2), [LargeViewBreakpoint]: theme.gap(5) },
 	},
 	gradientMask: { flex: 1 },
-	gradientMaskVertical: {},
+	stats: { flexDirection: "row", alignItems: "center", gap: theme.gap(0.75) },
 }));
