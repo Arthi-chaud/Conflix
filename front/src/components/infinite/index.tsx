@@ -1,23 +1,10 @@
 import { LegendList } from "@legendapp/list/react-native";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
-import {
-	StyleSheet,
-	type UnistylesBreakpoints,
-	withUnistyles,
-} from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
+import { resolveBreakpoint } from "@/theme";
 import { ControlsComponent, type Layout } from "./controls";
-
-const resolveBreakpoint = (
-	breakpoint: keyof UnistylesBreakpoints | undefined,
-) => {
-	return breakpoint === "portrait"
-		? "sm"
-		: breakpoint === "landscape"
-			? "md"
-			: (breakpoint ?? "sm");
-};
 
 const LList = withUnistyles(LegendList);
 const LGrid = withUnistyles(LegendList, (theme, rt) => {

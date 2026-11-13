@@ -6,6 +6,12 @@ import {
 	ArtistWithRelationsSchema,
 } from "@/models/artist";
 import {
+	type ChapterInclude,
+	type ChapterSortingKey,
+	type ChapterWithRelations,
+	ChapterWithRelationsSchema,
+} from "@/models/chapter";
+import {
 	type ExtraInclude,
 	type ExtraSortingKey,
 	type ExtraType,
@@ -56,6 +62,23 @@ export const getExtras = <I extends ExtraInclude | never = never>(options: {
 	mkApiInfiniteQuery({
 		path: `/extras`,
 		validator: ExtraWithRelationsSchema(options.include),
+		queryArgs: {
+			sortKey: options.sort,
+			sortOrder: options.order,
+			includes: options.include,
+			filters: options.filters,
+		},
+	});
+
+export const getChapters = <I extends ChapterInclude | never = never>(options: {
+	filters: Partial<{ movie: string }>;
+	sort: ChapterSortingKey;
+	order: SortOrder;
+	include: I[];
+}): InfiniteQuery<ChapterWithRelations<I>> =>
+	mkApiInfiniteQuery({
+		path: `/chapters`,
+		validator: ChapterWithRelationsSchema(options.include),
 		queryArgs: {
 			sortKey: options.sort,
 			sortOrder: options.order,
