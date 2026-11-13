@@ -1,6 +1,6 @@
 import { Appearance } from "react-native";
 import { Easing } from "react-native-reanimated";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, type UnistylesBreakpoints } from "react-native-unistyles";
 import { colorSchemePreference } from "@/state/color-scheme";
 import { store } from "@/state/store";
 
@@ -156,6 +156,16 @@ export const Breakpoints = {
 	lg: 992,
 	xl: 1200,
 } as const;
+
+export const resolveBreakpoint = (
+	breakpoint: keyof UnistylesBreakpoints | undefined,
+) => {
+	return breakpoint === "portrait"
+		? "sm"
+		: breakpoint === "landscape"
+			? "md"
+			: (breakpoint ?? "sm");
+};
 
 export const AppThemes = {
 	light: { ...LightTheme, op: DarkTheme },

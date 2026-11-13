@@ -41,7 +41,7 @@ const styles = StyleSheet.create((theme) => ({
 	gradient: {
 		width: "100dvw" as any,
 		height: "100dvh" as any,
-		position: "fixed" as "absolute",
+		position: "absolute",
 		top: 0,
 		left: 0,
 		zIndex: -1,

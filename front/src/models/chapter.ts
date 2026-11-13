@@ -31,3 +31,7 @@ export const ChapterWithRelationsSchema = <
 export type ChapterWithRelations<
 	Include extends ChapterInclude | never = never,
 > = yup.InferType<ReturnType<typeof ChapterWithRelationsSchema<Include>>>;
+
+export enum ChapterSortingKey {
+	StartTime = "start_time",
+}
