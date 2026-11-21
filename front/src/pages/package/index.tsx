@@ -1,21 +1,22 @@
 import { useLocalSearchParams } from "expo-router";
-import { Fragment, useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { useMemo } from "react";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { getChapters, getMovies, getPackage } from "@/api/queries";
+import { getChapters, getExtras, getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
-import { ChapterSortingKey } from "@/models/chapter";
-import { MovieSortingKey } from "@/models/movie";
+import { Infinite } from "@/components/infinite";
+import { ChapterTile } from "@/components/item/resource/chapter";
+import { ExtraTile } from "@/components/item/resource/extra";
+import { ChapterSortingKey, type ChapterWithRelations } from "@/models/chapter";
+import { ExtraSortingKey, type ExtraWithRelations } from "@/models/extra";
+import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
-import { Text } from "@/primitives/text";
 import { Breakpoints } from "@/theme";
 import { BackgroundGradient } from "./background-gradient";
 import { ChaptersRow } from "./chapters-row";
 import { Header } from "./header";
 
 export function PackagePage() {
-	const { t } = useTranslation();
 	const { id: packageId } = useLocalSearchParams<{ id: string }>();
 	const { data: packageData } = useQuery(
 		getPackage(packageId, [
@@ -35,14 +36,6 @@ export function PackagePage() {
 		}),
 	);
 	const movies = moviesData?.pages.flat() ?? [];
-	const chapterQueries = movies.map((movie) =>
-		getChapters({
-			filters: { movie: movie.id },
-			sort: ChapterSortingKey.StartTime,
-			order: SortOrder.Asc,
-			include: ["thumbnail"],
-		}),
-	);
 
 	const singleMovieDuration = useMemo(() => {
 		const firstPage = moviesData?.pages.at(0);
@@ -54,34 +47,78 @@ export function PackagePage() {
 		}
 		return firstPage[0].file.duration;
 	}, [moviesData]);
+
 	return (
 		<>
 			<BackgroundGradient image={packageData?.poster} />
-			<ScrollView style={styles.root}>
-				<Header
-					package={packageData}
-					stats={{ duration: singleMovieDuration }}
+			<View style={styles.root}>
+				{/* @ts-expect-error */}
+				<Infinite
+					header={
+						<View style={{ flexDirection: "row" }}>
+							{/* NOTE: not sure why that style the issue */}
+							<Header
+								package={packageData}
+								stats={{ duration: singleMovieDuration }}
+							/>
+						</View>
+					}
+					{...(!moviesData || movies.length === 0 //NOTE: When loading movies or extra-only
+						? {
+								layout: "grid",
+								query: getExtras({
+									filters: { package: packageId },
+									sort: ExtraSortingKey.Index,
+									order: SortOrder.Asc,
+									include: ["thumbnail", "artist"],
+								}),
+								//TODO: Second title
+								render: (
+									e: ExtraWithRelations<"thumbnail" | "artist"> | undefined,
+								) => (
+									<ExtraTile
+										extra={e ? { ...e, package: packageData! } : undefined}
+									/>
+								),
+							}
+						: movies.length === 1
+							? {
+									layout: "grid",
+									query: getChapters({
+										filters: { movie: movies[0].id },
+										sort: ChapterSortingKey.StartTime,
+										order: SortOrder.Asc,
+										include: ["thumbnail"],
+									}),
+									render: (
+										c: ChapterWithRelations<"thumbnail"> | undefined,
+									) => <ChapterTile chapter={c} />,
+								}
+							: {
+									layout: "list",
+									query: getMovies({
+										filters: { package: packageId },
+										sort: MovieSortingKey.Name,
+										order: SortOrder.Asc,
+										include: [],
+									}),
+									render: (m: Movie | undefined) =>
+										m && (
+											<ChaptersRow
+												query={getChapters({
+													filters: { movie: m.id },
+													sort: ChapterSortingKey.StartTime,
+													order: SortOrder.Asc,
+													include: ["thumbnail"],
+												})}
+											/>
+										),
+								})}
+					footer={
+						!moviesData || movies.length === 0 ? undefined : undefined //TODO: Extras row
+					}
 				/>
-				<View style={styles.bodyContainer}>
-					<View style={styles.body}>
-						{chapterQueries?.map((q, i) => (
-							<View key={i} style={styles.chapterRow}>
-								<Text
-									variant="thirdTitle"
-									content={
-										moviesData === undefined
-											? undefined
-											: movies.length > 1
-												? movies[i].name
-												: t("models.chapter_plural")
-									}
-								/>
-								<ChaptersRow key={i} query={q} />
-							</View>
-						))}
-					</View>
-				</View>
-			</ScrollView>
+			</View>
 		</>
 	);
 }

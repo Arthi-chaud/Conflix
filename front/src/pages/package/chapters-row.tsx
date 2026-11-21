@@ -3,8 +3,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
-import { Image } from "@/components/image";
-import { Tile } from "@/components/item/tile";
+import { ChapterTile } from "@/components/item/resource/chapter";
 import type { ChapterWithRelations } from "@/models/chapter";
 import { Breakpoints } from "@/theme";
 
@@ -26,19 +25,7 @@ export const ChaptersRow = ({
 			keyExtractor={(c) => c.id}
 			renderItem={({ item: c }) => (
 				<View style={styles.item}>
-					<Tile
-						title={c.name}
-						subtitle={null}
-						imageRatio="thumbnail"
-						//TODO:
-						onPress={() => {}}
-					>
-						<Image
-							image={c.thumbnail}
-							containerRatio="thumbnail"
-							quality="original"
-						/>
-					</Tile>
+					<ChapterTile chapter={c} />
 				</View>
 			)}
 		/>
