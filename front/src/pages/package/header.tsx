@@ -22,15 +22,15 @@ export const Header = ({
 		| undefined;
 	stats: { duration: number | undefined | null };
 }) => {
-	styles.useVariants({ hasBackdrop: !!p?.backdrop });
+	styles.useVariants({ hasBackdrop: p === undefined || !!p?.backdrop });
 	return (
 		<View style={styles.root}>
-			{p?.backdrop && (
+			{(p === undefined || p?.backdrop) && (
 				<View style={styles.backdropContainer}>
 					<GradientMask>
 						<Image
 							borderRadius={false}
-							image={p.backdrop}
+							image={p?.backdrop}
 							containerRatio="thumbnail"
 							quality="original"
 						/>
@@ -43,7 +43,6 @@ export const Header = ({
 				</View>
 				<View style={styles.textContainer}>
 					<Text content={p?.name} variant="title" />
-
 					<Text content={p?.artist.name} variant="secondaryTitle" />
 					{(p?.metadata.rating !== null ||
 						!!p?.releaseDate ||

@@ -1,5 +1,11 @@
 import { LegendList } from "@legendapp/list/react-native";
-import { type ComponentProps, type ReactNode, useMemo } from "react";
+import {
+	type ComponentProps,
+	type ReactElement,
+	type ReactNode,
+	useMemo,
+} from "react";
+import type { ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
@@ -19,17 +25,21 @@ const LLargeGrid = withUnistyles(LegendList, (theme, rt) => {
 	return { numColumns: colCount };
 });
 
-export default function InfiniteView<T extends { id: string }>({
+export const Infinite = <T extends { id: string }>({
 	query,
 	layout,
 	render,
-	controls,
+	header,
+	footer,
+	style,
 }: {
 	query: InfiniteQuery<T>;
 	layout: Layout;
 	render: (item: T | undefined) => ReactNode;
-	controls?: ComponentProps<typeof ControlsComponent>;
-}) {
+	header?: ReactElement;
+	footer?: ReactElement;
+	style?: ViewStyle;
+}) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
 	const Container =
@@ -37,11 +47,10 @@ export default function InfiniteView<T extends { id: string }>({
 
 	return (
 		<Container
-			style={styles.root}
+			style={style}
 			data={items}
-			ListHeaderComponent={
-				controls && (() => <ControlsComponent {...controls} />)
-			}
+			ListHeaderComponent={header}
+			ListFooterComponent={footer}
 			renderItem={({ item }) => render(item as T | undefined)}
 			keyExtractor={(item, idx) =>
 				item === undefined ? `skeleton-${idx}` : (item as T).id
@@ -51,6 +60,24 @@ export default function InfiniteView<T extends { id: string }>({
 			}
 			recycleItems={true}
 			onEndReached={() => hasNextPage && fetchNextPage()}
+		/>
+	);
+};
+
+export default function InfiniteView<T extends { id: string }>({
+	controls,
+	...props
+}: {
+	query: InfiniteQuery<T>;
+	layout: Layout;
+	render: (item: T | undefined) => ReactNode;
+	controls?: ComponentProps<typeof ControlsComponent>;
+}) {
+	return (
+		<Infinite
+			{...props}
+			style={styles.root}
+			header={controls ? <ControlsComponent {...controls} /> : undefined}
 		/>
 	);
 }
