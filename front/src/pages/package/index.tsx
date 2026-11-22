@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { getChapters, getExtras, getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
 import { Infinite } from "@/components/infinite";
+import { InfiniteRow } from "@/components/infinite/row";
 import { ChapterTile } from "@/components/item/resource/chapter";
 import { ExtraTile } from "@/components/item/resource/extra";
 import { ChapterSortingKey, type ChapterWithRelations } from "@/models/chapter";
@@ -13,7 +14,6 @@ import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
 import { Breakpoints } from "@/theme";
 import { BackgroundGradient } from "./background-gradient";
-import { ChaptersRow } from "./chapters-row";
 import { Header } from "./header";
 
 export function PackagePage() {
@@ -36,6 +36,12 @@ export function PackagePage() {
 		}),
 	);
 	const movies = moviesData?.pages.flat() ?? [];
+	const extrasQuery = getExtras({
+		filters: { package: packageId },
+		sort: ExtraSortingKey.Index,
+		order: SortOrder.Asc,
+		include: ["thumbnail", "artist"],
+	});
 
 	const singleMovieDuration = useMemo(() => {
 		const firstPage = moviesData?.pages.at(0);
@@ -66,12 +72,7 @@ export function PackagePage() {
 					{...(!moviesData || movies.length === 0 //NOTE: When loading movies or extra-only
 						? {
 								layout: "grid",
-								query: getExtras({
-									filters: { package: packageId },
-									sort: ExtraSortingKey.Index,
-									order: SortOrder.Asc,
-									include: ["thumbnail", "artist"],
-								}),
+								query: extrasQuery,
 								//TODO: Second title
 								render: (
 									e: ExtraWithRelations<"thumbnail" | "artist"> | undefined,
@@ -104,7 +105,8 @@ export function PackagePage() {
 									}),
 									render: (m: Movie | undefined) =>
 										m && (
-											<ChaptersRow
+											<InfiniteRow
+												render={(c) => <ChapterTile chapter={c} />}
 												query={getChapters({
 													filters: { movie: m.id },
 													sort: ChapterSortingKey.StartTime,
@@ -115,7 +117,18 @@ export function PackagePage() {
 										),
 								})}
 					footer={
-						!moviesData || movies.length === 0 ? undefined : undefined //TODO: Extras row
+						//NOTE: Display extra row if has at least one movie
+						packageData && (!moviesData || movies.length !== 0) ? (
+							<InfiniteRow
+								query={extrasQuery}
+								//TODO: subtitle
+								render={(e) => (
+									<ExtraTile
+										extra={e ? { ...e, package: packageData } : undefined}
+									/>
+								)}
+							/>
+						) : undefined
 					}
 				/>
 			</View>

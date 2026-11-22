@@ -1,16 +1,16 @@
 import { LegendList } from "@legendapp/list/react-native";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
-import { ChapterTile } from "@/components/item/resource/chapter";
-import type { ChapterWithRelations } from "@/models/chapter";
 import { Breakpoints } from "@/theme";
 
-export const ChaptersRow = ({
+export const InfiniteRow = <T extends { id: string }>({
 	query,
+	render,
 }: {
-	query: InfiniteQuery<ChapterWithRelations<"thumbnail">>;
+	query: InfiniteQuery<T>;
+	render: (item: T | undefined) => ReactNode;
 }) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
@@ -23,11 +23,7 @@ export const ChaptersRow = ({
 			numColumns={1}
 			recycleItems
 			keyExtractor={(c) => c.id}
-			renderItem={({ item: c }) => (
-				<View style={styles.item}>
-					<ChapterTile chapter={c} />
-				</View>
-			)}
+			renderItem={({ item }) => <View style={styles.item}>{render(item)}</View>}
 		/>
 	);
 };
