@@ -3,9 +3,10 @@ import {
 	type ComponentProps,
 	type ReactElement,
 	type ReactNode,
+	type RefObject,
 	useMemo,
 } from "react";
-import type { ViewStyle } from "react-native";
+import type { ScrollView, ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
@@ -32,6 +33,8 @@ export const Infinite = <T extends { id: string }>({
 	header,
 	footer,
 	style,
+	divider,
+	scrollRef,
 }: {
 	query: InfiniteQuery<T>;
 	layout: Layout;
@@ -39,6 +42,8 @@ export const Infinite = <T extends { id: string }>({
 	header?: ReactElement;
 	footer?: ReactElement;
 	style?: ViewStyle;
+	divider?: false | ReactElement | undefined;
+	scrollRef?: RefObject<ScrollView>;
 }) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
@@ -47,6 +52,7 @@ export const Infinite = <T extends { id: string }>({
 
 	return (
 		<Container
+			scrollViewRef={scrollRef}
 			style={style}
 			data={items}
 			ListHeaderComponent={header}
@@ -56,7 +62,10 @@ export const Infinite = <T extends { id: string }>({
 				item === undefined ? `skeleton-${idx}` : (item as T).id
 			}
 			ItemSeparatorComponent={
-				layout === "list" ? () => <Divider h withInsets /> : undefined
+				divider === false
+					? undefined
+					: (divider ??
+						(layout === "list" ? () => <Divider h withInsets /> : undefined))
 			}
 			recycleItems={true}
 			onEndReached={() => hasNextPage && fetchNextPage()}

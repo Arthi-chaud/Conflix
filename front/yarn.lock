@@ -1649,9 +1649,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@legendapp/list@npm:^3.7.0":
-  version: 3.7.0
-  resolution: "@legendapp/list@npm:3.7.0"
+"@legendapp/list@npm:^3.7.3":
+  version: 3.7.3
+  resolution: "@legendapp/list@npm:3.7.3"
   dependencies:
     use-sync-external-store: "npm:^1.5.0"
   peerDependencies:
@@ -1661,7 +1661,7 @@ __metadata:
       optional: true
     react-native:
       optional: true
-  checksum: 10c0/56296b61ca510ac88d5929db6682a968cde93a3e4ffb1a61133065eefed1609cbe0227196e608511185e948a2e1ac9df909bf54eb96bdbcc758c3ced79e11c30
+  checksum: 10c0/2090fe6acd8a402d050e6ffd2b1ce917a6bddba60bbedcb49e72dd2cd959cf1e8ffda97c7a924bceb5c686094c9547110f0ca8a1cdcf73ae7f84d5f4c8d9301e
   languageName: node
   linkType: hard
 
@@ -3512,7 +3512,7 @@ __metadata:
     "@biomejs/biome": "npm:^2.5.15"
     "@expo/metro-runtime": "npm:~57.0.16"
     "@expo/ui": "npm:~57.0.21"
-    "@legendapp/list": "npm:^3.7.0"
+    "@legendapp/list": "npm:^3.7.3"
     "@radix-ui/react-dropdown-menu": "npm:^2.2.1"
     "@tanstack/react-query": "npm:^5.104.1"
     "@tanstack/react-query-devtools": "npm:^5.104.1"
