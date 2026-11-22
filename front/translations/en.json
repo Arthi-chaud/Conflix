@@ -19,5 +19,5 @@
 		}
 	},
 	"nav": { "artists": "Artists", "packages": "DVDs", "extras": "Extras" },
-	"models": { "chapter_plural": "Chapters" }
+	"models": { "chapter_plural": "Chapters", "extra_plural": "Extras" }
 }

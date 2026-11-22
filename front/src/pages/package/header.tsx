@@ -132,9 +132,8 @@ const styles = StyleSheet.create((theme, rt) => ({
 		variants: {
 			hasBackdrop: {
 				true: {
-					//NOTE: Make sure the values stay consistent with each other
 					top: { xs: "-15%", [LargeViewBreakpoint]: "-10%" },
-					marginBottom: { xs: "-15%", [LargeViewBreakpoint]: "-10%" },
+					marginBottom: { xs: "-15%", [LargeViewBreakpoint]: "0%" },
 				},
 				false: {},
 			},

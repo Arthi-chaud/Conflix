@@ -36,7 +36,7 @@ export const BaseTheme = {
 				sm: 4,
 				md: 5,
 				lg: 6,
-				xl: 8,
+				xl: 7,
 			} satisfies Record<keyof typeof Breakpoints, number>,
 		},
 
