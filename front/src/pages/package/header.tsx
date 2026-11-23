@@ -8,6 +8,8 @@ import {
 } from "react-native-unistyles";
 import { Image } from "@/components/image";
 import type { PackageWithRelations } from "@/models/package";
+import { Button } from "@/primitives/button";
+import { Play } from "@/primitives/icons";
 import { Text } from "@/primitives/text";
 import { Breakpoints } from "@/theme";
 import { formatMovieDuration } from "@/utils/duration";
@@ -20,7 +22,10 @@ export const Header = ({
 	package:
 		| PackageWithRelations<"artist" | "poster" | "metadata" | "backdrop">
 		| undefined;
-	stats: { duration: number | undefined | null };
+	stats: {
+		duration: number | undefined | null;
+		moviesCount: number | undefined;
+	};
 }) => {
 	styles.useVariants({ hasBackdrop: p === undefined || !!p?.backdrop });
 	return (
@@ -74,6 +79,14 @@ export const Header = ({
 									</>
 								)) || null}
 						</View>
+					)}
+					{(stats.moviesCount === undefined || stats.moviesCount >= 1) && (
+						<Button
+							icon={Play}
+							title="Play"
+							//TODO: Callback
+							disabled={stats.moviesCount === undefined}
+						/>
 					)}
 				</View>
 			</View>

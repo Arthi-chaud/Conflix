@@ -1,4 +1,5 @@
 {
+	"actions": { "play": "Play" },
 	"sorting": {
 		"artist": { "name": "Name" },
 		"package": { "releaseDate": "Release Date" },

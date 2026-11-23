@@ -14,12 +14,7 @@ import { ChapterSortingKey, type ChapterWithRelations } from "@/models/chapter";
 import { ExtraSortingKey, type ExtraWithRelations } from "@/models/extra";
 import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
-import {
-	BaseTheme,
-	Breakpoints,
-	getBreakpoint,
-	resolveBreakpoint,
-} from "@/theme";
+import { BaseTheme, Breakpoints, getBreakpoint } from "@/theme";
 import { BackgroundGradient } from "./background-gradient";
 import { Header } from "./header";
 
@@ -85,7 +80,10 @@ export function PackagePage() {
 						<View style={{ flexDirection: "row" }}>
 							<Header
 								package={packageData}
-								stats={{ duration: singleMovieDuration }}
+								stats={{
+									duration: singleMovieDuration,
+									moviesCount: !moviesData ? undefined : movies.length,
+								}}
 							/>
 						</View>
 					}
@@ -115,6 +113,7 @@ export function PackagePage() {
 							: {
 									layout: "list",
 									query: moviesQuery,
+									numColumns: 1,
 									divider: false,
 									render: (m: Movie | undefined) =>
 										m && (
