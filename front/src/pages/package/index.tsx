@@ -42,7 +42,7 @@ export function PackagePage() {
 		filters: { package: packageId },
 		sort: ExtraSortingKey.Index,
 		order: SortOrder.Asc,
-		include: ["thumbnail", "artist"],
+		include: ["thumbnail", "artist", "file"],
 	});
 
 	const singleMovieDuration = useMemo(() => {
@@ -82,14 +82,11 @@ export function PackagePage() {
 						? {
 								layout: "grid",
 								query: extrasQuery,
-								//TODO: Second title
 								render: (
-									e: ExtraWithRelations<"thumbnail" | "artist"> | undefined,
-								) => (
-									<ExtraTile
-										extra={e ? { ...e, package: packageData! } : undefined}
-									/>
-								),
+									e:
+										| ExtraWithRelations<"thumbnail" | "artist" | "file">
+										| undefined,
+								) => <ExtraTile extra={e} secondTitle="duration" />,
 							}
 						: movies.length === 1
 							? {
@@ -131,12 +128,7 @@ export function PackagePage() {
 								<InfiniteRow
 									header={<SectionHeader title={t("models.extra_plural")} />}
 									query={extrasQuery}
-									//TODO: subtitle
-									render={(e) => (
-										<ExtraTile
-											extra={e ? { ...e, package: packageData } : undefined}
-										/>
-									)}
+									render={(e) => <ExtraTile extra={e} secondTitle="duration" />}
 								/>
 							</>
 						) : (
