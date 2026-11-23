@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { getChapters, getExtras, getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
@@ -14,7 +14,12 @@ import { ChapterSortingKey, type ChapterWithRelations } from "@/models/chapter";
 import { ExtraSortingKey, type ExtraWithRelations } from "@/models/extra";
 import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
-import { Breakpoints } from "@/theme";
+import {
+	BaseTheme,
+	Breakpoints,
+	getBreakpoint,
+	resolveBreakpoint,
+} from "@/theme";
 import { BackgroundGradient } from "./background-gradient";
 import { Header } from "./header";
 
@@ -56,6 +61,11 @@ export function PackagePage() {
 		return firstPage[0].file.duration;
 	}, [moviesData]);
 	const r = useRef<ScrollView>();
+	const dims = useWindowDimensions();
+	const gridCols = useMemo(() => {
+		const bp = getBreakpoint(dims.width);
+		return BaseTheme.layout.grid.columnCount[bp] - (bp === "xs" ? 0 : 1);
+	}, [dims.width]);
 
 	return (
 		<>
@@ -68,6 +78,7 @@ export function PackagePage() {
 				{/* @ts-expect-error */}
 				<Infinite
 					scrollRef={r}
+					numColumns={gridCols}
 					style={styles.content}
 					//TODO: apply padding
 					header={
