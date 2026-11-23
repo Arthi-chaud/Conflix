@@ -57,7 +57,7 @@ export const Infinite = <T extends { id: string }>({
 			scrollViewRef={scrollRef}
 			style={style}
 			data={items}
-			{...(numColumns !== undefined ? { numColumns } : {})}
+			{...(layout !== "list" && numColumns !== undefined ? { numColumns } : {})}
 			ListHeaderComponent={header}
 			ListFooterComponent={footer}
 			renderItem={({ item }) => render(item as T | undefined)}
