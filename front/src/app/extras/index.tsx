@@ -35,7 +35,7 @@ export default function ExtrasPage() {
 	return (
 		<InfiniteView
 			query={query}
-			render={(p) => <ExtraTile extra={p} />}
+			render={(p) => <ExtraTile extra={p} secondTitle="artist" />}
 			controls={{ filter: filterControl, sort: sortControl }}
 			layout="grid"
 		/>

@@ -42,7 +42,7 @@ export const Infinite = <T extends { id: string }>({
 	header?: ReactElement;
 	footer?: ReactElement;
 	style?: ViewStyle;
-	divider?: false | ReactElement | undefined;
+	divider?: false | undefined;
 	scrollRef?: RefObject<ScrollView>;
 }) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
@@ -64,8 +64,9 @@ export const Infinite = <T extends { id: string }>({
 			ItemSeparatorComponent={
 				divider === false
 					? undefined
-					: (divider ??
-						(layout === "list" ? () => <Divider h withInsets /> : undefined))
+					: layout === "list"
+						? () => <Divider h withInsets />
+						: undefined
 			}
 			recycleItems={true}
 			onEndReached={() => hasNextPage && fetchNextPage()}
