@@ -167,6 +167,13 @@ export const resolveBreakpoint = (
 			: (breakpoint ?? "sm");
 };
 
+export const getBreakpoint = (width: number) => {
+	const entries = Object.entries(Breakpoints);
+	const res = entries.findLastIndex(([_, bp]) => bp < width);
+	if (res === -1) return "xs";
+	return entries[res][0] as keyof typeof Breakpoints;
+};
+
 export const AppThemes = {
 	light: { ...LightTheme, op: DarkTheme },
 	dark: { ...DarkTheme, op: LightTheme },

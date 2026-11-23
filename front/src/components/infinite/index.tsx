@@ -35,6 +35,7 @@ export const Infinite = <T extends { id: string }>({
 	style,
 	divider,
 	scrollRef,
+	numColumns,
 }: {
 	query: InfiniteQuery<T>;
 	layout: Layout;
@@ -44,6 +45,7 @@ export const Infinite = <T extends { id: string }>({
 	style?: ViewStyle;
 	divider?: false | undefined;
 	scrollRef?: RefObject<ScrollView>;
+	numColumns?: number;
 }) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);
 	const items = useMemo(() => data?.pages.flat() ?? [], [data]);
@@ -55,6 +57,7 @@ export const Infinite = <T extends { id: string }>({
 			scrollViewRef={scrollRef}
 			style={style}
 			data={items}
+			{...(numColumns !== undefined ? { numColumns } : {})}
 			ListHeaderComponent={header}
 			ListFooterComponent={footer}
 			renderItem={({ item }) => render(item as T | undefined)}
