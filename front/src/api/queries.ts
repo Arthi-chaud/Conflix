@@ -37,6 +37,16 @@ import type { InfiniteQuery, Query } from "./query";
 
 type Id = string;
 
+export const getArtist = <I extends ArtistInclude | never = never>(
+	artistId: Id,
+	include: I[] = [],
+): Query<ArtistWithRelations<I>> =>
+	mkApiQuery({
+		path: `/artists/${artistId}`,
+		validator: ArtistWithRelationsSchema(include),
+		queryArgs: { includes: include },
+	});
+
 export const getArtists = <I extends ArtistInclude | never = never>(options: {
 	sort: ArtistSortingKey;
 	order: SortOrder;
@@ -115,7 +125,7 @@ export const getPackages = <I extends PackageInclude | never = never>(options: {
 	});
 
 export const getMovies = <I extends MovieInclude | never = never>(options: {
-	filters: Partial<{ package: Id }>;
+	filters: Partial<{ package: Id; artist: Id }>;
 	sort: MovieSortingKey;
 	order: SortOrder;
 	include: I[];
