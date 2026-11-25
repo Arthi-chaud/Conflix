@@ -39,6 +39,7 @@ export type IconType = React.FunctionComponent<IconProps>;
 export const Play = Iconsax.Play;
 //Nav
 export const Home = Iconsax.Home2;
+export const Artist = Iconsax.Profile;
 export const Artists = Iconsax.Profile2User;
 export const Movies = Iconsax.VideoHorizontal;
 export const Extras = Iconsax.Video;
