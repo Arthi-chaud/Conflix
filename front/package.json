@@ -28,7 +28,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-i18next": "^18.0.0",
-    "react-native": "0.86.3",
+    "react-native": "0.88.1",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-gradient-mask": "^0.2.5",
     "react-native-mmkv": "^4.3.2",
