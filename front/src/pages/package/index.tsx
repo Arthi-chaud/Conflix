@@ -14,6 +14,7 @@ import { ChapterSortingKey, type ChapterWithRelations } from "@/models/chapter";
 import { ExtraSortingKey, type ExtraWithRelations } from "@/models/extra";
 import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
+import { Text } from "@/primitives/text";
 import { BaseTheme, Breakpoints, getBreakpoint } from "@/theme";
 import { BackgroundGradient } from "./background-gradient";
 import { Header } from "./header";
@@ -28,6 +29,7 @@ export function PackagePage() {
 			"metadata",
 			"banner",
 			"backdrop",
+			"metadata",
 		]),
 	);
 	const moviesQuery = getMovies({
@@ -132,18 +134,43 @@ export function PackagePage() {
 										),
 								})}
 					footer={
-						//NOTE: Display extra row if has at least one movie
-						packageData && (!moviesData || movies.length !== 0) ? (
-							<>
-								<InfiniteRow
-									header={<SectionHeader title={t("models.extra_plural")} />}
-									query={extrasQuery}
-									render={(e) => <ExtraTile extra={e} secondTitle="duration" />}
-								/>
-							</>
-						) : (
-							<View />
-						)
+						<>
+							{
+								//NOTE: Display extra row if has at least one movie
+								packageData && (!moviesData || movies.length !== 0) ? (
+									<>
+										<InfiniteRow
+											header={
+												<SectionHeader title={t("models.extra_plural")} />
+											}
+											query={extrasQuery}
+											render={(e) => (
+												<ExtraTile extra={e} secondTitle="duration" />
+											)}
+										/>
+									</>
+								) : (
+									<View />
+								)
+							}
+							{packageData?.metadata.description === null ? (
+								<View />
+							) : (
+								<>
+									<SectionHeader
+										title={
+											!packageData ? undefined : t("package.descriptionSection")
+										}
+									/>
+									<View style={styles.description}>
+										<Text
+											content={packageData?.metadata.description}
+											variant="itemText"
+										/>
+									</View>
+								</>
+							)}
+						</>
 					}
 				/>
 			</ScrollView>
@@ -163,5 +190,5 @@ const styles = StyleSheet.create((theme) => ({
 		width: "100%",
 		maxWidth: Breakpoints.lg,
 	},
-	chapterRow: { gap: theme.gap(1) },
+	description: { paddingHorizontal: theme.gap(2) },
 }));
