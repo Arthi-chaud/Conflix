@@ -15,7 +15,7 @@ export const Tile = ({
 	children,
 }: {
 	title?: string;
-	subtitle?: string | null;
+	subtitle: string | null | undefined;
 	imageRatio?: ComponentProps<typeof ImageComponent>["containerRatio"];
 	href?: Href;
 	onPress?: () => void;
