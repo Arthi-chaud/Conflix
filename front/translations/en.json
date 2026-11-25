@@ -20,6 +20,11 @@
 		}
 	},
 	"package": { "descriptionSection": "Description" },
-	"nav": { "artists": "Artists", "packages": "DVDs", "extras": "Extras" },
-	"models": { "chapter_plural": "Chapters", "extra_plural": "Extras" }
+	"models": {
+		"artist_plural": "Artists",
+		"chapter_plural": "Chapters",
+		"extra_plural": "Extras",
+		"movie_plural": "Movies",
+		"packages_plural": "DVDs"
+	}
 }

@@ -39,7 +39,7 @@ export default function ArtistPage() {
 				</View>
 			</View>
 			<InfiniteRow
-				header={<SectionHeader title={t("DVDs")} />}
+				header={<SectionHeader title={t("models.packages_plural")} />}
 				query={getPackages({
 					filters: { artist: artistId },
 					sort: PackageSortingKey.ReleaseDate,
@@ -49,7 +49,7 @@ export default function ArtistPage() {
 				render={(p) => <PackageTile package={p} />}
 			/>
 			<InfiniteRow
-				header={<SectionHeader title={t("Movies")} />}
+				header={<SectionHeader title={t("models.movie_plural")} />}
 				query={getMovies({
 					filters: { artist: artistId },
 					sort: MovieSortingKey.Name,
@@ -66,7 +66,7 @@ export default function ArtistPage() {
 				)}
 			/>
 			<InfiniteRow
-				header={<SectionHeader title={t("Extras")} />}
+				header={<SectionHeader title={t("models.extra_plural")} />}
 				query={getExtras({
 					filters: { artist: artistId },
 					sort: ExtraSortingKey.Name,

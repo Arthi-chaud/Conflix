@@ -36,19 +36,19 @@ const NavigationBar = () => {
 					<Divider v />
 					<NavigationItem
 						icon={Artists}
-						label={t("nav.artists")}
+						label={t("models.artist_plural")}
 						href="/artists"
 					/>
 					<Divider v />
 					<NavigationItem
 						icon={Disc}
-						label={t("nav.packages")}
+						label={t("models.packages_plural")}
 						href="/packages"
 					/>
 					<Divider v />
 					<NavigationItem
 						icon={Videos}
-						label={t("nav.extras")}
+						label={t("models.movie_plural")}
 						href="/extras"
 					/>
 				</View>
