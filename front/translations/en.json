@@ -19,7 +19,7 @@
 			"other": "Other"
 		}
 	},
-	"package": { "descriptionSection": "Description" },
+	"sections": { "description": "Description" },
 	"models": {
 		"artist_plural": "Artists",
 		"chapter_plural": "Chapters",

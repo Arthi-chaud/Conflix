@@ -28,7 +28,7 @@ export const ArtistTile = ({
 }) => {
 	return (
 		<Tile
-			href={a ? `/a/${a.id}` : undefined}
+			href={a ? `/artists/${a.id}` : undefined}
 			title={a?.name}
 			subtitle={null}
 			imageRatio="avatar"

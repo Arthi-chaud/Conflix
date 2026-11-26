@@ -158,9 +158,7 @@ export function PackagePage() {
 							) : (
 								<>
 									<SectionHeader
-										title={
-											!packageData ? undefined : t("package.descriptionSection")
-										}
+										title={!packageData ? undefined : t("sections.description")}
 									/>
 									<View style={styles.description}>
 										<Text

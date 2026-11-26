@@ -75,6 +75,14 @@ export default function ArtistPage() {
 				})}
 				render={(e) => <ExtraTile extra={e} secondTitle="duration" />}
 			/>
+			{artist?.metadata.description !== null && (
+				<>
+					<SectionHeader title={t("sections.description")} />
+					<View style={styles.description}>
+						<Text content={artist?.metadata.description} variant="itemText" />
+					</View>
+				</>
+			)}
 		</ScrollView>
 	);
 }
@@ -114,4 +122,5 @@ const styles = StyleSheet.create((theme) => ({
 		maxWidth: { xs: theme.gap(50), [LargeViewPointBreakpoint]: undefined },
 		height: { xs: undefined, [LargeViewPointBreakpoint]: theme.gap(30) },
 	},
+	description: { width: "100%" },
 }));
