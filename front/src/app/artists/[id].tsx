@@ -16,12 +16,14 @@ import { PackageSortingKey } from "@/models/package";
 import { SortOrder } from "@/models/sort";
 import { Artist } from "@/primitives/icons";
 import { Text } from "@/primitives/text";
+import { useImageColorGradient } from "@/state/background-gradient";
 import { Breakpoints } from "@/theme";
 
 export default function ArtistPage() {
 	const { id: artistId } = useLocalSearchParams<{ id: string }>();
 	const { data: artist } = useQuery(getArtist(artistId, ["image", "metadata"]));
 	const { t } = useTranslation();
+	useImageColorGradient(artist?.image);
 	return (
 		<ScrollView style={styles.root} contentContainerStyle={styles.content}>
 			<View style={styles.header}>
@@ -122,5 +124,5 @@ const styles = StyleSheet.create((theme) => ({
 		maxWidth: { xs: theme.gap(50), [LargeViewPointBreakpoint]: undefined },
 		height: { xs: undefined, [LargeViewPointBreakpoint]: theme.gap(30) },
 	},
-	description: { width: "100%" },
+	description: { paddingHorizontal: theme.gap(1), width: "100%" },
 }));
