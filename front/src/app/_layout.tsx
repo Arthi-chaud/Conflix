@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { initReactI18next } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
+import { BackgroundGradient } from "@/components/background-gradient";
 import { Navigation } from "@/components/nav";
 import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
@@ -66,7 +67,13 @@ export default function RootLayout() {
 	return (
 		<Provider store={store}>
 			<QueryClientProvider client={queryClient}>
-				<ThemeProvider value={DefaultTheme}>
+				<ThemeProvider
+					value={{
+						...DefaultTheme,
+						colors: { ...DefaultTheme.colors, background: "transparent" },
+					}}
+				>
+					<BackgroundGradient />
 					<Navigation>
 						<Stack
 							screenOptions={{
@@ -74,10 +81,7 @@ export default function RootLayout() {
 									actualColorScheme === "light" ? "dark" : "light",
 								headerShown: false,
 								contentStyle: {
-									backgroundColor: (actualColorScheme === "light"
-										? AppThemes.light
-										: AppThemes.dark
-									).colors.background,
+									backgroundColor: "transparent",
 								},
 							}}
 						/>

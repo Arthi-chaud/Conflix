@@ -5,6 +5,7 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { getChapters, getExtras, getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
+import { BackgroundGradient } from "@/components/background-gradient";
 import { Infinite } from "@/components/infinite";
 import { InfiniteRow } from "@/components/infinite/row";
 import { ChapterTile } from "@/components/item/resource/chapter";
@@ -15,8 +16,8 @@ import { ExtraSortingKey, type ExtraWithRelations } from "@/models/extra";
 import { type Movie, MovieSortingKey } from "@/models/movie";
 import { SortOrder } from "@/models/sort";
 import { Text } from "@/primitives/text";
+import { useImageColorGradient } from "@/state/background-gradient";
 import { BaseTheme, Breakpoints, getBreakpoint } from "@/theme";
-import { BackgroundGradient } from "./background-gradient";
 import { Header } from "./header";
 
 export function PackagePage() {
@@ -63,116 +64,108 @@ export function PackagePage() {
 		const bp = getBreakpoint(dims.width);
 		return BaseTheme.layout.grid.columnCount[bp] - (bp === "xs" ? 0 : 1);
 	}, [dims.width]);
+	useImageColorGradient(packageData?.poster);
 
 	return (
-		<>
-			<BackgroundGradient image={packageData?.poster} />
-			<ScrollView
-				style={styles.root}
-				ref={r}
-				contentContainerStyle={styles.body}
-			>
-				{/* @ts-expect-error */}
-				<Infinite
-					scrollRef={r}
-					numColumns={gridCols}
-					style={styles.content}
-					//TODO: apply padding
-					header={
-						<View style={{ flexDirection: "row" }}>
-							<Header
-								package={packageData}
-								stats={{
-									duration: singleMovieDuration,
-									moviesCount: !moviesData ? undefined : movies.length,
-								}}
-							/>
-						</View>
-					}
-					{...(!moviesData || movies.length === 0 //NOTE: When loading movies or extra-only
+		<ScrollView style={styles.root} ref={r} contentContainerStyle={styles.body}>
+			{/* @ts-expect-error */}
+			<Infinite
+				scrollRef={r}
+				numColumns={gridCols}
+				style={styles.content}
+				//TODO: apply padding
+				header={
+					<View style={{ flexDirection: "row" }}>
+						<Header
+							package={packageData}
+							stats={{
+								duration: singleMovieDuration,
+								moviesCount: !moviesData ? undefined : movies.length,
+							}}
+						/>
+					</View>
+				}
+				{...(!moviesData || movies.length === 0 //NOTE: When loading movies or extra-only
+					? {
+							layout: "grid",
+							query: extrasQuery,
+							render: (
+								e:
+									| ExtraWithRelations<"thumbnail" | "artist" | "file">
+									| undefined,
+							) => <ExtraTile extra={e} secondTitle="duration" />,
+						}
+					: movies.length === 1
 						? {
 								layout: "grid",
-								query: extrasQuery,
-								render: (
-									e:
-										| ExtraWithRelations<"thumbnail" | "artist" | "file">
-										| undefined,
-								) => <ExtraTile extra={e} secondTitle="duration" />,
+								query: getChapters({
+									filters: { movie: movies[0].id },
+									sort: ChapterSortingKey.StartTime,
+									order: SortOrder.Asc,
+									include: ["thumbnail"],
+								}),
+								render: (c: ChapterWithRelations<"thumbnail"> | undefined) => (
+									<ChapterTile chapter={c} />
+								),
 							}
-						: movies.length === 1
-							? {
-									layout: "grid",
-									query: getChapters({
-										filters: { movie: movies[0].id },
-										sort: ChapterSortingKey.StartTime,
-										order: SortOrder.Asc,
-										include: ["thumbnail"],
-									}),
-									render: (
-										c: ChapterWithRelations<"thumbnail"> | undefined,
-									) => <ChapterTile chapter={c} />,
-								}
-							: {
-									layout: "list",
-									query: moviesQuery,
-									numColumns: 1,
-									divider: false,
-									render: (m: Movie | undefined) =>
-										m && (
-											<>
-												<SectionHeader title={m.name} />
-												<InfiniteRow
-													render={(c) => <ChapterTile chapter={c} />}
-													query={getChapters({
-														filters: { movie: m.id },
-														sort: ChapterSortingKey.StartTime,
-														order: SortOrder.Asc,
-														include: ["thumbnail"],
-													})}
-												/>
-											</>
-										),
-								})}
-					footer={
-						<>
-							{
-								//NOTE: Display extra row if has at least one movie
-								packageData && (!moviesData || movies.length !== 0) ? (
-									<>
-										<InfiniteRow
-											header={
-												<SectionHeader title={t("models.extra_plural")} />
-											}
-											query={extrasQuery}
-											render={(e) => (
-												<ExtraTile extra={e} secondTitle="duration" />
-											)}
-										/>
-									</>
-								) : (
-									<View />
-								)
-							}
-							{packageData?.metadata.description === null ? (
-								<View />
-							) : (
+						: {
+								layout: "list",
+								query: moviesQuery,
+								numColumns: 1,
+								divider: false,
+								render: (m: Movie | undefined) =>
+									m && (
+										<>
+											<SectionHeader title={m.name} />
+											<InfiniteRow
+												render={(c) => <ChapterTile chapter={c} />}
+												query={getChapters({
+													filters: { movie: m.id },
+													sort: ChapterSortingKey.StartTime,
+													order: SortOrder.Asc,
+													include: ["thumbnail"],
+												})}
+											/>
+										</>
+									),
+							})}
+				footer={
+					<>
+						{
+							//NOTE: Display extra row if has at least one movie
+							packageData && (!moviesData || movies.length !== 0) ? (
 								<>
-									<SectionHeader
-										title={!packageData ? undefined : t("sections.description")}
+									<InfiniteRow
+										header={<SectionHeader title={t("models.extra_plural")} />}
+										query={extrasQuery}
+										render={(e) => (
+											<ExtraTile extra={e} secondTitle="duration" />
+										)}
 									/>
-									<View style={styles.description}>
-										<Text
-											content={packageData?.metadata.description}
-											variant="itemText"
-										/>
-									</View>
 								</>
-							)}
-						</>
-					}
-				/>
-			</ScrollView>
-		</>
+							) : (
+								<View />
+							)
+						}
+						{packageData?.metadata.description === null ? (
+							<View />
+						) : (
+							<>
+								<SectionHeader
+									title={!packageData ? undefined : t("sections.description")}
+								/>
+								<View style={styles.description}>
+									<Text
+										content={packageData?.metadata.description}
+										variant="itemText"
+									/>
+								</View>
+							</>
+						)}
+					</>
+				}
+			/>
+		</ScrollView>
 	);
 }
 
