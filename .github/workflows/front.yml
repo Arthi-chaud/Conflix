@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Restore Dependencies
         uses: ./.github/actions/cache-front
       - name: Install Dependencies
@@ -36,12 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     steps: 
       - name: Check out the repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
   Lint:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Restore Dependencies
         uses: ./.github/actions/cache-front
       - name: Install Dependencies
