@@ -58,7 +58,7 @@ export function PackagePage() {
 		}
 		return firstPage[0].file.duration;
 	}, [moviesData]);
-	const r = useRef<ScrollView>();
+	const r = useRef<ScrollView>(undefined as any);
 	const dims = useWindowDimensions();
 	const gridCols = useMemo(() => {
 		const bp = getBreakpoint(dims.width);
