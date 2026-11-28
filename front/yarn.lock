@@ -793,6 +793,11 @@
   resolved "https://registry.yarnpkg.com/@expo/dom-webview/-/dom-webview-57.0.1.tgz#e41e9ab9b691046c944ef2d0cd874cf316894097"
   integrity sha512-lAKsME4SAq+8sf56oN0DX5TBYyruupoRxbWbD2xf9RnKY8y6x8eb9LCE5pxSN0qyWdqnp+0wmyWzDkKboThKAw==
 
+"@expo/dom-webview@^58.0.2":
+  version "58.0.2"
+  resolved "https://registry.yarnpkg.com/@expo/dom-webview/-/dom-webview-58.0.2.tgz#f90a43ebc4647bb42a40fd4c080c39f1e689e760"
+  integrity sha512-bLkREoP7qL3rEuzxP60xG+TjdPoGjbnZfxkvYo5imJxGWfKMOf7x962W06Pu+WWAr4gcDRk16iA+Clg8D0zjCg==
+
 "@expo/env@^2.4.4":
   version "2.6.0"
   resolved "https://registry.yarnpkg.com/@expo/env/-/env-2.6.0.tgz#0c78108512b2481bccd6654ae319bf3874dddf40"
@@ -874,12 +879,27 @@
     "@expo/config" "~57.0.11"
     chalk "^4.1.2"
 
+"@expo/log-box-utils@^58.0.2":
+  version "58.0.2"
+  resolved "https://registry.yarnpkg.com/@expo/log-box-utils/-/log-box-utils-58.0.2.tgz#9c6ee08372765020c59723da19cf63295b478049"
+  integrity sha512-My8Lwe9FU/yDwwzqwi5LN2rzzDcJqIAZKrD9f0XHZEKz/FQnWJYdt1rsV7+RwqMGeGq2XsxTCVT1ggTCOvumxw==
+
 "@expo/log-box@^57.0.5":
   version "57.0.5"
   resolved "https://registry.yarnpkg.com/@expo/log-box/-/log-box-57.0.5.tgz#da6bead17913febc418e121bd04d9427d2338eb0"
   integrity sha512-tXg/remL9gGMr7ZWVbvXBjNfif3rb2l2mNpU4j5XmDPKa9HRbontRGGOy32aErSKq2KLrDyKZkc2iKVVSWo0ow==
   dependencies:
     "@expo/dom-webview" "^57.0.1"
+    anser "^1.4.9"
+    stacktrace-parser "^0.1.10"
+
+"@expo/log-box@^58.0.15":
+  version "58.0.15"
+  resolved "https://registry.yarnpkg.com/@expo/log-box/-/log-box-58.0.15.tgz#27680687a3fd29f7ce807095f38634701c421b4b"
+  integrity sha512-IBpaJcTdJlSqmiEtyI9XDiNPSRUZNpeWdRbzE4ic6I4k17mpy0LxWJ4Mz2hB7B48b9BrleUKFeZ+6VseglmvGQ==
+  dependencies:
+    "@expo/dom-webview" "^58.0.2"
+    "@expo/log-box-utils" "^58.0.2"
     anser "^1.4.9"
     stacktrace-parser "^0.1.10"
 
@@ -923,12 +943,23 @@
     jest-worker "^29.7.0"
     walker "^1.0.8"
 
-"@expo/metro-runtime@^57.0.19", "@expo/metro-runtime@~57.0.16":
+"@expo/metro-runtime@^57.0.19":
   version "57.0.19"
   resolved "https://registry.yarnpkg.com/@expo/metro-runtime/-/metro-runtime-57.0.19.tgz#6dfb4ab28b1dbba0af494f14ecac684d305cacd8"
   integrity sha512-Rewu9lOzFAb05GLd7kvaqKgywUbGNTkJa4XSm5o1LY59pIZjWw6uC1aiLVBBvogHfIZ5sqX/ThmZKZarwAzxHg==
   dependencies:
     "@expo/log-box" "^57.0.5"
+    anser "^1.4.9"
+    pretty-format "^29.7.0"
+    stacktrace-parser "^0.1.10"
+    whatwg-fetch "^3.0.0"
+
+"@expo/metro-runtime@~58.0.0":
+  version "58.0.17"
+  resolved "https://registry.yarnpkg.com/@expo/metro-runtime/-/metro-runtime-58.0.17.tgz#5550f4bbc0e4d139db780e0b791f2e59ecaa4595"
+  integrity sha512-onJvBi90uwLj69F1EaVPmPeds/ndxc2/vNc0Z5n8rqcMKToMyLxGaL3Be6yf7OVjPhGvoDj+LWQ/IcbpN1hnoA==
+  dependencies:
+    "@expo/log-box" "^58.0.15"
     anser "^1.4.9"
     pretty-format "^29.7.0"
     stacktrace-parser "^0.1.10"
