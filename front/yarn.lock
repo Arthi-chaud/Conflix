@@ -2505,10 +2505,10 @@ expo-constants@~57.0.20, expo-constants@~57.0.24, expo-constants@~57.0.25:
   dependencies:
     "@expo/env" "~2.4.4"
 
-expo-device@~57.0.2:
-  version "57.0.2"
-  resolved "https://registry.yarnpkg.com/expo-device/-/expo-device-57.0.2.tgz#e6f015372e508d78c7d1ffb1e0a9f0bd366521ac"
-  integrity sha512-1A0/FICR3CgrH43FeiDQP3l5eHDmiMoh4EjXfhfoHHkMgdBQdyD0kwDWskiGZlQ3E0Nd0LHkCFH6vJ1ofm/jow==
+expo-device@~58.0.0:
+  version "58.0.5"
+  resolved "https://registry.yarnpkg.com/expo-device/-/expo-device-58.0.5.tgz#eb931a584ee667a5be4c29b3a9250a20d9f5517f"
+  integrity sha512-GNyaHPwoiI/z2SGR14R6d9J7hFSW2JabZieJtC3l6/LO2mJYVCbhEsQ7/1ljGBeTUnFFWHcFLccdaWEhOWtaQQ==
   dependencies:
     ua-parser-js "^0.7.33"
 
