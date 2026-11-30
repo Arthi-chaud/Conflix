@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
 	"root": true,
 	"vcs": {
 		"enabled": false,
@@ -16,8 +16,8 @@
 			"!**/android",
 			"!**/ios",
 			"!**/assets",
-			"!**/.yarn/**",
-			"!**/dist/**",
+			"!**/.yarn",
+			"!**/dist",
 			"!**/package.json",
 			"!**/.expo"
 		]

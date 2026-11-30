@@ -6,7 +6,7 @@ import {
 	type RefObject,
 	useMemo,
 } from "react";
-import type { ScrollView, ViewStyle } from "react-native";
+import type { ScrollViewInstance, ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { type InfiniteQuery, useInfiniteQuery } from "@/api/query";
 import { Divider } from "@/primitives/divider";
@@ -44,7 +44,7 @@ export const Infinite = <T extends { id: string }>({
 	footer?: ReactElement;
 	style?: ViewStyle;
 	divider?: false | undefined;
-	scrollRef?: RefObject<ScrollView>;
+	scrollRef?: RefObject<ScrollViewInstance>;
 	numColumns?: number;
 }) => {
 	const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(query);

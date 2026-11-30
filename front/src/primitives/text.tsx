@@ -1,10 +1,5 @@
-import { t } from "i18next";
 import type { ReactNode } from "react";
-import {
-	Text as RNText,
-	type TextProps as RNTextProps,
-	View,
-} from "react-native";
+import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import type { RequireExactlyOne } from "type-fest";
 import { TextVariants } from "@/theme";
