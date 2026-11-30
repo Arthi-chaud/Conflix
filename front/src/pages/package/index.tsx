@@ -1,11 +1,15 @@
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import {
+	ScrollView,
+	type ScrollViewInstance,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { getChapters, getExtras, getMovies, getPackage } from "@/api/queries";
 import { useInfiniteQuery, useQuery } from "@/api/query";
-import { BackgroundGradient } from "@/components/background-gradient";
 import { Infinite } from "@/components/infinite";
 import { InfiniteRow } from "@/components/infinite/row";
 import { ChapterTile } from "@/components/item/resource/chapter";
@@ -58,7 +62,7 @@ export function PackagePage() {
 		}
 		return firstPage[0].file.duration;
 	}, [moviesData]);
-	const r = useRef<ScrollView>(undefined as any);
+	const r = useRef<ScrollViewInstance>(undefined as any);
 	const dims = useWindowDimensions();
 	const gridCols = useMemo(() => {
 		const bp = getBreakpoint(dims.width);
@@ -134,15 +138,11 @@ export function PackagePage() {
 						{
 							//NOTE: Display extra row if has at least one movie
 							packageData && (!moviesData || movies.length !== 0) ? (
-								<>
-									<InfiniteRow
-										header={<SectionHeader title={t("models.extra_plural")} />}
-										query={extrasQuery}
-										render={(e) => (
-											<ExtraTile extra={e} secondTitle="duration" />
-										)}
-									/>
-								</>
+								<InfiniteRow
+									header={<SectionHeader title={t("models.extra_plural")} />}
+									query={extrasQuery}
+									render={(e) => <ExtraTile extra={e} secondTitle="duration" />}
+								/>
 							) : (
 								<View />
 							)

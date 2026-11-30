@@ -54,7 +54,7 @@ const NavigationBar = () => {
 				</View>
 
 				<View style={[styles.group, styles.trailing]}>
-					<Pressable href={"/settings"}>
+					<Pressable href={"/" /*TODO:*/}>
 						<Icon icon={Settings} />
 					</Pressable>
 				</View>

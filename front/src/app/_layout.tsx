@@ -13,7 +13,6 @@ import { Navigation } from "@/components/nav";
 import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
 import { store as store_ } from "@/state/store";
-import { AppThemes } from "@/theme";
 import resources from "@/translations";
 
 SplashScreen.preventAutoHideAsync();
