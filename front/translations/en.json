@@ -42,7 +42,9 @@
 				"scan": "Scan New Files",
 				"clean": "Clean Library",
 				"current": "Current Task",
-				"pending": "Pending Tasks"
+				"pending": "Pending Tasks",
+				"failure": "Failed to request Task",
+				"success": "Task requested"
 			}
 		}
 	}
