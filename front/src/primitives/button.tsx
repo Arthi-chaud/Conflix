@@ -110,6 +110,7 @@ const styles = StyleSheet.create((theme) => ({
 			},
 			variant: {
 				text: { elevation: 0 },
+				outlined: { borderWidth: 2, borderColor: theme.colors.text.primary },
 				filled: {
 					backgroundColor: theme.colors.button,
 				},
@@ -153,6 +154,7 @@ const styles = StyleSheet.create((theme) => ({
 			disabled: { true: {}, default: {} },
 			variant: {
 				text: {},
+				outlined: {},
 				filled: {},
 			},
 		},
@@ -170,6 +172,7 @@ const styles = StyleSheet.create((theme) => ({
 			disabled: { true: {}, default: {} },
 			variant: {
 				text: {},
+				outlined: {},
 				filled: {},
 			},
 		},
@@ -193,6 +196,9 @@ const styles = StyleSheet.create((theme) => ({
 			disabled: { true: {}, default: {} },
 			variant: {
 				text: {
+					color: theme.colors.text.primary,
+				},
+				outlined: {
 					color: theme.colors.text.primary,
 				},
 				filled: {

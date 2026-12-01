@@ -30,6 +30,8 @@
 	"settings": {
 		"interface": {
 			"header": "Interface",
+			"language": "Language",
+			"languages": { "en": "English", "fr": "French" },
 			"useDarkMode": "Use Dark Mode",
 			"useSystemTheme": "Use System Theme"
 		}

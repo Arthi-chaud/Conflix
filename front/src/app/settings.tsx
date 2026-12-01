@@ -3,15 +3,19 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Appearance, ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { Menu, MenuItem } from "@/components/menu";
 import { SectionHeader } from "@/components/section-header";
-import { Check, Icon } from "@/primitives/icons";
+import { Check, Icon, OpenMenu } from "@/primitives/icons";
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 import { colorSchemePreference } from "@/state/color-scheme";
+import { languagePreference } from "@/state/lang";
+import { type Language, Languages } from "@/translations";
 
 export default function SettingsPage() {
 	const { t } = useTranslation();
 	const [colorScheme, setColorScheme] = useAtom(colorSchemePreference);
+	const [language, setLanguage] = useAtom(languagePreference);
 	return (
 		<ScrollView style={styles.root}>
 			<SectionHeader title={t("settings.interface.header")} />
@@ -57,6 +61,28 @@ export default function SettingsPage() {
 						</Pressable>
 					}
 				/>
+				<Row
+					title={t("settings.interface.language")}
+					trailing={
+						<Menu
+							variant="outlined"
+							title={t(`settings.interface.languages.${language}`)}
+							icon={OpenMenu}
+							iconPosition="right"
+						>
+							{Languages.map((l) => (
+								<MenuItem
+									key={l}
+									label={t(`settings.interface.languages.${l}`, {
+										lng: l,
+									})}
+									icon={l === language ? Check : undefined}
+									onPress={() => setLanguage(l)}
+								/>
+							))}
+						</Menu>
+					}
+				/>
 			</View>
 		</ScrollView>
 	);
@@ -75,7 +101,7 @@ const styles = StyleSheet.create((theme) => ({
 	root: { padding: theme.gap(1) },
 	section: {
 		gap: theme.gap(1.5),
-		paddingTop: theme.gap(1.5),
+		paddingHorizontal: theme.gap(1.5),
 		paddingLeft: theme.gap(2),
 	},
 	row: {
