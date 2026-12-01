@@ -34,6 +34,16 @@
 			"languages": { "en": "English", "fr": "French" },
 			"useDarkMode": "Use Dark Mode",
 			"useSystemTheme": "Use System Theme"
+		},
+		"files": {
+			"header": "Files",
+			"tasks": {
+				"request": "Request Task",
+				"scan": "Scan New Files",
+				"clean": "Clean Library",
+				"current": "Current Task",
+				"pending": "Pending Tasks"
+			}
 		}
 	}
 }

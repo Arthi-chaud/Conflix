@@ -55,3 +55,5 @@ export const Asc = Iconsax.ArrowUp3;
 export const Desc = Iconsax.ArrowDown3;
 export const OpenMenu = Iconsax.ArrowDown3;
 export const Star = Iconsax.Star1;
+export const Scan = Iconsax.Scan;
+export const Clean = Iconsax.Broom;
