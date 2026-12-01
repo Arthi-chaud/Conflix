@@ -30,6 +30,7 @@ export const Pressable = ({
 	onLongPress,
 	href,
 }: Props) => {
+	styles.useVariants({ disabled: disabled === true });
 	const opacity = useSharedValue(1);
 	const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 	const longPress = disabled ? undefined : onLongPress;
@@ -57,7 +58,9 @@ export const Pressable = ({
 				onLongPress={longPress}
 				style={href ? { flex: 1 } : undefined}
 			>
-				<Animated.View style={[styles.root, animatedStyle, style]}>
+				<Animated.View
+					style={[styles.root, animatedStyle, styles.disabledState, style]}
+				>
 					{children}
 				</Animated.View>
 			</P>
@@ -76,5 +79,8 @@ const styles = StyleSheet.create((theme) => ({
 		transitionProperty: "background-color",
 		transitionDuration: `.${theme.animations.fades.duration}s`,
 		_hover: { backgroundColor: theme.colors.ripple },
+	},
+	disabledState: {
+		variants: { disabled: { true: { opacity: 0.5 }, false: {} } },
 	},
 }));
