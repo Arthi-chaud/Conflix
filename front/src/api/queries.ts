@@ -32,6 +32,7 @@ import {
 } from "@/models/package";
 import { PageSchema } from "@/models/page";
 import type { SortOrder } from "@/models/sort";
+import { type ScannerTasks, ScannerTasksSchema } from "@/models/task";
 import { Service } from "./api";
 import type { InfiniteQuery, Query } from "./query";
 
@@ -139,6 +140,14 @@ export const getMovies = <I extends MovieInclude | never = never>(options: {
 			filters: options.filters,
 			includes: options.include,
 		},
+	});
+
+export const getScannerTasks = (): Query<ScannerTasks> =>
+	mkApiQuery({
+		path: `/tasks`,
+		validator: ScannerTasksSchema,
+		service: Service.Scanner,
+		queryArgs: {},
 	});
 
 type MkApiQueryArgs<Data = never> = {

@@ -33,6 +33,16 @@
 			"language": "Langue",
 			"useDarkMode": "Mode Sombre",
 			"useSystemTheme": "Mode Système"
+		},
+		"files": {
+			"header": "Fichiers",
+			"tasks": {
+				"request": "Lancer une Tâche",
+				"scan": "Scanner",
+				"clean": "Nettoyer",
+				"current": "En cours",
+				"pending": "En attente"
+			}
 		}
 	}
 }

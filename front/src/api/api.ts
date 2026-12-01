@@ -21,6 +21,24 @@ export class Api {
 		return `${this.instanceUrl}/images/${image.id}/${q}`;
 	}
 
+	async requestScan() {
+		return this.fetch({
+			route: "/tasks/scan",
+			service: Service.Scanner,
+			method: "POST",
+			queryParams: {},
+		});
+	}
+
+	async requestClean() {
+		return this.fetch({
+			route: "/tasks/clean",
+			service: Service.Scanner,
+			method: "POST",
+			queryParams: {},
+		});
+	}
+
 	// NOTE: On web app, instanceUrl will be the empty string
 	// We assume that the app will always be served behind the reverse proxy
 	// So /api will hit the Api directly

@@ -1,4 +1,4 @@
-import { type ComponentProps, ComponentType } from "react";
+import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "@/primitives/text";
