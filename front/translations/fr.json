@@ -41,7 +41,9 @@
 				"scan": "Scanner",
 				"clean": "Nettoyer",
 				"current": "En cours",
-				"pending": "En attente"
+				"pending": "En attente",
+				"failure": "Echec lors de la requète",
+				"success": "Tâche ajoutée à la file"
 			}
 		}
 	}

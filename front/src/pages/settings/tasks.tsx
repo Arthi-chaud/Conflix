@@ -8,6 +8,7 @@ import { useQuery } from "@/api/query";
 import { Button } from "@/primitives/button";
 import { Clean, Scan } from "@/primitives/icons";
 import { Text } from "@/primitives/text";
+import { showErrorToast, showSuccessToast } from "@/primitives/toast";
 import { useApi } from "@/state/api";
 import { Row } from "./components";
 
@@ -16,9 +17,21 @@ export const TaskButtonRow = () => {
 	const api = useApi();
 	const { data: scannerState } = useQuery(getScannerTasks());
 	const client = useQueryClient();
-	const onTaskRequest = useCallback(() => {
-		client.invalidateQueries({});
-	}, [client]);
+	const requestTask = useCallback(
+		async (task: "scan" | "clean") => {
+			return (task === "scan" ? api.requestScan() : api.requestClean())
+				.then(() => {
+					showSuccessToast({ text: t("settings.files.tasks.success") });
+					client.invalidateQueries({});
+				})
+				.catch((e) => {
+					showErrorToast({ text: t("settings.files.tasks.failure") });
+					// biome-ignore lint/suspicious/noConsole: For debug
+					console.error(e);
+				});
+		},
+		[t, client],
+	);
 
 	useEffect(() => {
 		const qKey = getScannerTasks().key;
@@ -38,20 +51,13 @@ export const TaskButtonRow = () => {
 							variant="filled"
 							title={t("settings.files.tasks.scan")}
 							icon={Scan}
-							//TODO: Visual feedback
-							onPress={() => {
-								api.requestScan();
-								onTaskRequest();
-							}}
+							onPress={() => requestTask("scan")}
 						/>
 						<Button
 							variant="outlined"
 							title={t("settings.files.tasks.clean")}
 							icon={Clean}
-							onPress={() => {
-								api.requestClean();
-								onTaskRequest();
-							}}
+							onPress={() => requestTask("clean")}
 						/>
 					</View>
 				}

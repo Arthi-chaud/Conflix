@@ -110,7 +110,10 @@ const styles = StyleSheet.create((theme) => ({
 			},
 			variant: {
 				text: { elevation: 0 },
-				outlined: { borderWidth: 2, borderColor: theme.colors.text.primary },
+				outlined: {
+					borderWidth: theme.borderWidth,
+					borderColor: theme.colors.text.primary,
+				},
 				filled: {
 					backgroundColor: theme.colors.button,
 				},
