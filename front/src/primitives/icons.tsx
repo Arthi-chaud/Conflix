@@ -53,4 +53,5 @@ export const Filter = Iconsax.Filter;
 export const Check = Iconsax.TickCircle;
 export const Asc = Iconsax.ArrowUp3;
 export const Desc = Iconsax.ArrowDown3;
+export const OpenMenu = Iconsax.ArrowDown3;
 export const Star = Iconsax.Star1;

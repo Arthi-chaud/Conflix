@@ -41,6 +41,8 @@ const styles = StyleSheet.create((theme) => ({
 		overflow: "hidden",
 		backgroundColor: theme.colors.background,
 		borderRadius: theme.borderRadius.tile,
+		borderWidth: 2,
+		borderColor: theme.colors.divider,
 	},
 	itemRoot: {
 		gap: theme.gap(1),

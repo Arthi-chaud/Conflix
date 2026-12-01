@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { processColor, View } from "react-native";
 import { GradientMaskView } from "react-native-gradient-mask";
 import {
@@ -27,6 +28,7 @@ export const Header = ({
 		moviesCount: number | undefined;
 	};
 }) => {
+	const { t } = useTranslation();
 	styles.useVariants({ hasBackdrop: p === undefined || !!p?.backdrop });
 	return (
 		<View style={styles.root}>
@@ -83,7 +85,7 @@ export const Header = ({
 					{(stats.moviesCount === undefined || stats.moviesCount >= 1) && (
 						<Button
 							icon={Play}
-							title="Play"
+							title={t("actions.play")}
 							//TODO: Callback
 							disabled={stats.moviesCount === undefined}
 						/>

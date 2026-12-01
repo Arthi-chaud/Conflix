@@ -1,0 +1,38 @@
+{
+	"actions": { "play": "Lire" },
+	"sorting": {
+		"artist": { "name": "Nom" },
+		"package": { "releaseDate": "Date de Sortie" },
+		"extra": { "index": "Index" },
+		"common": { "addDate": "Date d'Ajout", "title": "Titre" }
+	},
+	"filter": { "buttonLabel": "Filtres" },
+	"extras": {
+		"type": {
+			"trailer": "Bane Annonce",
+			"interview": "Interview",
+			"behindTheScenes": "En Coulisses",
+			"musicVideo": "Clip Musical",
+			"alternateView": "Angle Alternatif",
+			"backdrops": "Visuels",
+			"performance": "Performance",
+			"other": "Autre"
+		}
+	},
+	"sections": { "description": "Description" },
+	"models": {
+		"artist_plural": "Artistes",
+		"chapter_plural": "Chapitres",
+		"extra_plural": "Bonus",
+		"movie_plural": "Films",
+		"packages_plural": "DVDs"
+	},
+	"settings": {
+		"interface": {
+			"header": "Interface",
+			"language": "Langue",
+			"useDarkMode": "Mode Sombre",
+			"useSystemTheme": "Mode Système"
+		}
+	}
+}

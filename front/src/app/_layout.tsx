@@ -12,6 +12,7 @@ import { BackgroundGradient } from "@/components/background-gradient";
 import { Navigation } from "@/components/nav";
 import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
+import { languagePreference } from "@/state/lang";
 import { store as store_ } from "@/state/store";
 import resources from "@/translations";
 
@@ -54,7 +55,7 @@ export default function RootLayout() {
 			},
 			returnEmptyString: false,
 			fallbackLng: "en",
-			lng: "en",
+			lng: store.get(languagePreference),
 			resources,
 		});
 	});
