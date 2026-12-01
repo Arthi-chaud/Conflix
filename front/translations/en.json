@@ -26,5 +26,12 @@
 		"extra_plural": "Extras",
 		"movie_plural": "Movies",
 		"packages_plural": "DVDs"
+	},
+	"settings": {
+		"interface": {
+			"header": "Interface",
+			"useDarkMode": "Use Dark Mode",
+			"useSystemTheme": "Use System Theme"
+		}
 	}
 }
