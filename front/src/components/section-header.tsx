@@ -1,11 +1,18 @@
+import { type ComponentProps, ComponentType } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "@/primitives/text";
 
-export const SectionHeader = ({ title }: { title: string | undefined }) => {
+export const SectionHeader = ({
+	title,
+	variant,
+}: {
+	title: string | undefined;
+	variant?: ComponentProps<typeof Text>["variant"];
+}) => {
 	return (
 		<View style={styles.root}>
-			<Text content={title} variant="thirdTitle" />
+			<Text content={title} variant={variant ?? "thirdTitle"} />
 		</View>
 	);
 };
