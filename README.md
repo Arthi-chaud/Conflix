@@ -32,5 +32,6 @@ The project is still in active development. Documentation will be published alon
 # :robot: AI Notice
 
 > [!NOTE]
-> This project is **not** powered by AI. 99% percent of the code in this repository (including this README) has been written and engineered by a human.
+> This project is **not** powered or driven by AI. Most of the code in this repository (including this README) has been written and engineered by a human.
+> If AI was used, it will be disclosed with a comment in the code.
 > The goal of this project was to experiment with various technologies.
