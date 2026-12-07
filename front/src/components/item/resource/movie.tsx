@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { MovieWithRelations } from "@/models/movie";
 import { formatMovieDuration } from "@/utils/duration";
+import { mkPlayerPath } from "@/utils/player-path";
 import { LargeTile } from "../large-tile";
 
 export const MovieLargeTile = ({
@@ -35,6 +36,7 @@ export const MovieLargeTile = ({
 	return (
 		<LargeTile
 			title={movie?.name}
+			href={movie ? mkPlayerPath("movie", movie.id) : undefined}
 			thumbnail={movie?.thumbnail}
 			subtitle={subtitle}
 			fallbackPoster={null}

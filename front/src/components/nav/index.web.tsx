@@ -1,5 +1,4 @@
 import { type Href, usePathname } from "expo-router";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -15,16 +14,7 @@ import {
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 
-export const Navigation = ({ children }: { children: ReactNode }) => {
-	return (
-		<View style={{ flex: 1 }}>
-			<NavigationBar />
-			{children}
-		</View>
-	);
-};
-
-const NavigationBar = () => {
+export const NavigationBar = () => {
 	const { t } = useTranslation();
 	return (
 		<View style={styles.root}>
@@ -48,7 +38,7 @@ const NavigationBar = () => {
 					<Divider v />
 					<NavigationItem
 						icon={Videos}
-						label={t("models.movie_plural")}
+						label={t("models.extra_plural")}
 						href="/extras"
 					/>
 				</View>

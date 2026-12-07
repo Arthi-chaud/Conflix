@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { processColor, View } from "react-native";
@@ -14,6 +15,7 @@ import { Play } from "@/primitives/icons";
 import { Text } from "@/primitives/text";
 import { Breakpoints } from "@/theme";
 import { formatMovieDuration } from "@/utils/duration";
+import { mkPlayerPath } from "@/utils/player-path";
 import { Rating } from "./rating";
 
 export const Header = ({
@@ -26,9 +28,11 @@ export const Header = ({
 	stats: {
 		duration: number | undefined | null;
 		moviesCount: number | undefined;
+		firstMovieId: string | null | undefined;
 	};
 }) => {
 	const { t } = useTranslation();
+	const router = useRouter();
 	styles.useVariants({ hasBackdrop: p === undefined || !!p?.backdrop });
 	return (
 		<View style={styles.root}>
@@ -86,7 +90,11 @@ export const Header = ({
 						<Button
 							icon={Play}
 							title={t("actions.play")}
-							//TODO: Callback
+							onPress={() => {
+								stats.firstMovieId
+									? router.navigate(mkPlayerPath("movie", stats.firstMovieId))
+									: undefined;
+							}}
 							disabled={stats.moviesCount === undefined}
 						/>
 					)}

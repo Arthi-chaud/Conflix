@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Image } from "@/components/image";
 import type { ExtraWithRelations } from "@/models/extra";
 import { formatMovieDuration } from "@/utils/duration";
+import { mkPlayerPath } from "@/utils/player-path";
 import { ListItem } from "../list-item";
 import { Tile } from "../tile";
 
@@ -35,7 +36,7 @@ export const ExtraTile = ({
 	}, [e, secondTitle]);
 	return (
 		<Tile
-			//TODO: Callback on press
+			href={e ? mkPlayerPath("extra", e?.id) : undefined}
 			title={e?.name}
 			subtitle={subtitle}
 			imageRatio="thumbnail"
@@ -58,7 +59,7 @@ export const ExtraItem = ({
 		e === undefined ? undefined : `${e.artist.name} • ${e.package.name}`;
 	return (
 		<ListItem
-			//TODO: Callback on press
+			href={e ? mkPlayerPath("extra", e?.id) : undefined}
 			title={e?.name}
 			subtitle={subtitle}
 			leadingRatio="thumbnail"
