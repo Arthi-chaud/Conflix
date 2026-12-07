@@ -21,6 +21,15 @@ export class Api {
 		return `${this.instanceUrl}/images/${image.id}/${q}`;
 	}
 
+	getStreamUrl(filePath: string, method: "direct") {
+		return `${this.instanceUrl}/transcoder/video/${btoa(
+			String.fromCharCode(...new TextEncoder().encode(filePath)),
+		)
+			.replaceAll("+", "-")
+			.replaceAll("/", "_")
+			.replaceAll("=", "")}/direct`;
+	}
+
 	async requestScan() {
 		return this.fetch({
 			route: "/tasks/scan",

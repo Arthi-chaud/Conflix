@@ -85,6 +85,7 @@ export function PackagePage() {
 							stats={{
 								duration: singleMovieDuration,
 								moviesCount: !moviesData ? undefined : movies.length,
+								firstMovieId: movies.at(0)?.id,
 							}}
 						/>
 					</View>
