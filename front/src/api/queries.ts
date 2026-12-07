@@ -64,6 +64,16 @@ export const getArtists = <I extends ArtistInclude | never = never>(options: {
 		},
 	});
 
+export const getExtra = <I extends ExtraInclude | never = never>(
+	extraId: Id,
+	includes: I[] = [],
+): Query<ExtraWithRelations<I>> =>
+	mkApiQuery({
+		path: `/extras/${extraId}`,
+		queryArgs: { includes },
+		validator: ExtraWithRelationsSchema(includes),
+	});
+
 export const getExtras = <I extends ExtraInclude | never = never>(options: {
 	filters: Partial<{ artist: string; package: string; extra_type: ExtraType }>;
 	sort: ExtraSortingKey;
@@ -123,6 +133,16 @@ export const getPackages = <I extends PackageInclude | never = never>(options: {
 			filters: options.filters,
 			includes: options.include,
 		},
+	});
+
+export const getMovie = <I extends MovieInclude | never = never>(
+	movieId: Id,
+	includes: I[] = [],
+): Query<MovieWithRelations<I>> =>
+	mkApiQuery({
+		path: `/movies/${movieId}`,
+		queryArgs: { includes },
+		validator: MovieWithRelationsSchema(includes),
 	});
 
 export const getMovies = <I extends MovieInclude | never = never>(options: {

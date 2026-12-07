@@ -10,6 +10,7 @@ import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
 import { BackgroundGradient } from "@/components/background-gradient";
 import { Navigation } from "@/components/nav";
+import { NavigationBar } from "@/components/nav/index.web";
 import { ToastManager } from "@/primitives/toast";
 import { apiAtom } from "@/state/api";
 import { colorSchemePreference } from "@/state/color-scheme";
@@ -75,18 +76,16 @@ export default function RootLayout() {
 					}}
 				>
 					<BackgroundGradient />
-					<Navigation>
-						<Stack
-							screenOptions={{
-								statusBarStyle:
-									actualColorScheme === "light" ? "dark" : "light",
-								headerShown: false,
-								contentStyle: {
-									backgroundColor: "transparent",
-								},
-							}}
-						/>
-					</Navigation>
+					<Stack
+						screenOptions={{
+							statusBarStyle: actualColorScheme === "light" ? "dark" : "light",
+							headerShown: true,
+							header: () => <NavigationBar />,
+							contentStyle: {
+								backgroundColor: "transparent",
+							},
+						}}
+					/>
 					<ToastManager />
 				</ThemeProvider>
 			</QueryClientProvider>
