@@ -1,0 +1,135 @@
+import { useRouter } from "expo-router";
+import { useAtom, useAtomValue } from "jotai";
+import { View, type ViewStyle } from "react-native";
+import { ScopedTheme, StyleSheet } from "react-native-unistyles";
+import { Image } from "@/components/image";
+import { Slider } from "@/components/slider";
+import type { Image as ImageModel } from "@/models/image";
+import { Back, Icon, Pause, Play } from "@/primitives/icons";
+import { Pressable } from "@/primitives/pressable";
+import { Text } from "@/primitives/text";
+import { DarkTheme } from "@/theme";
+import { isPlayingAtom, progressAtom, requestedProgressAtom } from "./state";
+
+const SurfaceColor = `${DarkTheme.colors.background}55`;
+
+type Metadata = {
+	poster: ImageModel | null | undefined;
+	title: string | undefined;
+	subtitle: string | undefined;
+	duration: number | null | undefined;
+};
+
+export const Controls = ({
+	style,
+	...metadata
+}: { style: ViewStyle } & Metadata) => {
+	return (
+		<ScopedTheme name="dark">
+			<View style={[style, styles.root]}>
+				<HeaderBar />
+				<MediaControls />
+				<Bottom {...metadata} />
+			</View>
+		</ScopedTheme>
+	);
+};
+
+const styles = StyleSheet.create(() => ({
+	root: {
+		width: "100%",
+		height: "100%",
+		justifyContent: "space-between",
+	},
+}));
+
+const HeaderBar = () => {
+	const r = useRouter();
+	return (
+		<View style={headerStyles.root}>
+			<Pressable onPress={() => (r.canGoBack() ? r.back() : r.replace("/"))}>
+				<Icon icon={Back} color="primary" />
+			</Pressable>
+		</View>
+	);
+};
+
+const headerStyles = StyleSheet.create((theme) => ({
+	root: {
+		width: "100%",
+		padding: theme.gap(2),
+		flexDirection: "row",
+		backgroundColor: SurfaceColor,
+	},
+}));
+
+const MediaControls = () => {
+	const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
+	return (
+		<View style={mediaControlStyles.root}>
+			<Pressable
+				onPress={
+					isPlaying ? () => setIsPlaying(false) : () => setIsPlaying(true)
+				}
+			>
+				<Icon icon={isPlaying ? Pause : Play} size="large" />
+			</Pressable>
+		</View>
+	);
+};
+
+const mediaControlStyles = StyleSheet.create(() => ({
+	root: {
+		width: "100%",
+		flexDirection: "row",
+		justifyContent: "center",
+	},
+}));
+
+const Bottom = (metadata: Metadata) => {
+	const progress = useAtomValue(progressAtom);
+	const [requestedProgress, requestProgress] = useAtom(requestedProgressAtom);
+	return (
+		<View style={bottomStyles.root}>
+			<View style={bottomStyles.poster}>
+				<Image
+					image={metadata.poster}
+					quality="original"
+					containerRatio="poster"
+				/>
+			</View>
+			<View style={bottomStyles.textAndSlider}>
+				<Text content={metadata.title} variant="secondaryTitle" />
+				<Text content={metadata.subtitle} variant="thirdTitle" />
+				<View style={{ width: "100%" }}>
+					<Slider
+						value={
+							!metadata.duration
+								? 0
+								: 100 * ((requestedProgress ?? progress) / metadata.duration)
+						}
+						onChange={(newProgress) => {
+							if (metadata.duration) {
+								requestProgress(metadata.duration * (newProgress / 100));
+							}
+						}}
+					/>
+				</View>
+			</View>
+		</View>
+	);
+};
+
+const bottomStyles = StyleSheet.create((theme) => ({
+	root: {
+		width: "100%",
+		height: "15%",
+		maxHeight: 200,
+		flexDirection: "row",
+		backgroundColor: SurfaceColor,
+		paddingBottom: theme.gap(2),
+		paddingRight: theme.gap(2),
+	},
+	poster: { aspectRatio: 1 },
+	textAndSlider: { flex: 1, justifyContent: "space-evenly" },
+}));
