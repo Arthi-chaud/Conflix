@@ -9,19 +9,24 @@ type Props = {
 	icon: IconType;
 	style?: IconStyle | IconStyle[];
 	color?: "primary" | "secondary" | "inverse";
-	size?: "small" | "normal";
+	size?: "small" | "normal" | "large";
 	variant?: IconProps["variant"];
 };
 
 export const Icon = withUnistyles(
 	({ icon: Icon, style, variant, color, size }: Props) => {
 		const { theme } = useUnistyles();
+		size ??= "normal";
 		return (
 			<Icon
 				key={theme.name}
 				style={style as any}
 				size={
-					size === "small" ? theme.fontSize.rem(1) : theme.fontSize.rem(1.5)
+					size === "small"
+						? theme.fontSize.rem(1)
+						: size === "normal"
+							? theme.fontSize.rem(1.5)
+							: theme.fontSize.rem(3)
 				}
 				color={
 					color === "inverse"
@@ -37,6 +42,7 @@ export const Icon = withUnistyles(
 export type IconType = React.FunctionComponent<IconProps>;
 // https://iconsax-react.pages.dev/
 export const Play = Iconsax.Play;
+export const Pause = Iconsax.Pause;
 //Nav
 export const Home = Iconsax.Home2;
 export const Artist = Iconsax.Profile;
@@ -51,6 +57,7 @@ export const LargeGrid = Iconsax.RowVertical;
 export const List = Iconsax.HamburgerMenu;
 export const Filter = Iconsax.Filter;
 export const Check = Iconsax.TickCircle;
+export const Uncheck = Iconsax.CloseCircle;
 export const Asc = Iconsax.ArrowUp3;
 export const Desc = Iconsax.ArrowDown3;
 export const OpenMenu = Iconsax.ArrowDown3;
@@ -58,3 +65,4 @@ export const Star = Iconsax.Star1;
 export const Err = Iconsax.CloseCircle;
 export const Scan = Iconsax.Scan;
 export const Clean = Iconsax.Broom;
+export const Back = Iconsax.ArrowLeft2;
