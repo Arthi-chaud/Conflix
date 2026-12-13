@@ -1,14 +1,22 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useAtom, useAtomValue } from "jotai";
 import { useEffect } from "react";
-import { useVideoPlayer, VideoView } from "react-native-video";
+import { useEvent, useVideoPlayer, VideoView } from "react-native-video";
 import { getExtra, getMovie, getPackage } from "@/api/queries";
 import { useQuery } from "@/api/query";
 import type { Artist } from "@/models/artist";
 import type { File } from "@/models/file";
 import type { Image } from "@/models/image";
 import type { Package } from "@/models/package";
+import { Controls } from "@/pages/player/controls";
+import {
+	isPlayingAtom,
+	progressAtom,
+	requestedProgressAtom,
+} from "@/pages/player/state";
 import { showErrorToast } from "@/primitives/toast";
 import { useApi } from "@/state/api";
+import { store } from "@/state/store";
 import { parsePlayerPathSegment } from "@/utils/player-path";
 
 export default function PlayerPage() {
@@ -61,9 +69,26 @@ const useVideo = (props: Props["video"]) => {
 };
 
 const Player = (props: Props) => {
+	const requestedProgress = useAtomValue(requestedProgressAtom);
+	const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
 	const { video, artist, file, pkg } = useVideo(props.video);
 	const api = useApi();
 	const playerHandle = useVideoPlayer({ uri: "", initializeOnCreation: false });
+	useEvent(playerHandle, "onPlaybackStateChange", (s) => {
+		if (!s.isBuffering) {
+			setIsPlaying(s.isPlaying);
+		}
+	});
+	useEvent(playerHandle, "onProgress", ({ currentTime }) => {
+		store.set(progressAtom, currentTime);
+		store.set(requestedProgressAtom, null);
+	});
+	useEffect(() => {
+		if (isNaN(playerHandle.currentTime) || !playerHandle.currentTime) {
+			return;
+		}
+		!isPlaying ? playerHandle.pause() : playerHandle.play();
+	}, [isPlaying]);
 	useEffect(() => {
 		if (file !== undefined) {
 			const image =
@@ -83,9 +108,22 @@ const Player = (props: Props) => {
 						},
 					}),
 				)
-				.then(() => playerHandle.play());
+				.then(() => {
+					playerHandle.play();
+					setIsPlaying(true);
+				});
 		}
-	});
+		return () => {
+			setIsPlaying(false);
+			store.set(requestedProgressAtom, null);
+			store.set(progressAtom, 0);
+		};
+	}, [video]);
+	useEffect(() => {
+		if (requestedProgress !== null) {
+			playerHandle.seekTo(requestedProgress);
+		}
+	}, [requestedProgress]);
 	return (
 		<>
 			<Stack.Screen
@@ -95,6 +133,13 @@ const Player = (props: Props) => {
 				}}
 			/>
 			<VideoView player={playerHandle} style={{ flex: 1 }} />
+			<Controls
+				style={{ position: "absolute", top: 0 }}
+				poster={pkg?.poster}
+				title={video?.name}
+				subtitle={artist?.name} //TODO: Add package name if video is extra
+				duration={file?.duration ?? playerHandle.duration}
+			/>
 		</>
 	);
 };
