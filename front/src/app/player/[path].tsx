@@ -73,6 +73,7 @@ const Player = (props: Props) => {
 	const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
 	const { video, artist, file, pkg } = useVideo(props.video);
 	const api = useApi();
+	const router = useRouter();
 	const playerHandle = useVideoPlayer({ uri: "", initializeOnCreation: false });
 	useEvent(playerHandle, "onPlaybackStateChange", (s) => {
 		if (!s.isBuffering) {
@@ -82,6 +83,14 @@ const Player = (props: Props) => {
 	useEvent(playerHandle, "onProgress", ({ currentTime }) => {
 		store.set(progressAtom, currentTime);
 		store.set(requestedProgressAtom, null);
+	});
+
+	useEvent(playerHandle, "onEnd", () => {
+		if (router.canGoBack()) {
+			router.back();
+		} else {
+			router.replace("/");
+		}
 	});
 	useEffect(() => {
 		if (isNaN(playerHandle.currentTime) || !playerHandle.currentTime) {
