@@ -110,7 +110,7 @@ export function PackagePage() {
 									include: ["thumbnail"],
 								}),
 								render: (c: ChapterWithRelations<"thumbnail"> | undefined) => (
-									<ChapterTile chapter={c} />
+									<ChapterTile chapter={c} movieId={movies[0].id} />
 								),
 							}
 						: {
@@ -123,7 +123,9 @@ export function PackagePage() {
 										<>
 											<SectionHeader title={m.name} />
 											<InfiniteRow
-												render={(c) => <ChapterTile chapter={c} />}
+												render={(c) => (
+													<ChapterTile chapter={c} movieId={m.id} />
+												)}
 												query={getChapters({
 													filters: { movie: m.id },
 													sort: ChapterSortingKey.StartTime,
