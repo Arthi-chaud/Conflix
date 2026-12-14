@@ -1,6 +1,10 @@
 import { Appearance } from "react-native";
 import { Easing } from "react-native-reanimated";
-import { StyleSheet, type UnistylesBreakpoints } from "react-native-unistyles";
+import {
+	StyleSheet,
+	type UnistylesBreakpoints,
+	type UnistylesMiniRuntime,
+} from "react-native-unistyles";
 import { colorSchemePreference } from "@/state/color-scheme";
 import { store } from "@/state/store";
 
@@ -24,10 +28,8 @@ const FontFamily = "Manrope";
 
 export const BaseTheme = {
 	gap: (n: number) => n * 8,
-	// TODO Use font size from device
 	fontSize: {
-		default: 14,
-		rem: (ratio: number) => 14 * ratio,
+		rem: (rt: UnistylesMiniRuntime, ratio: number) => rt.fontScale * 14 * ratio,
 	},
 	layout: {
 		grid: {
@@ -78,38 +80,14 @@ export const BaseTheme = {
 	} as const,
 };
 
-export const fontSizeAndLineHeight = (rem: number, lineHeightRatio = 1.5) => ({
-	fontSize: BaseTheme.fontSize.rem(rem),
-	lineHeight: BaseTheme.fontSize.rem(lineHeightRatio * rem),
+export const fontSizeAndLineHeight = (
+	rt: UnistylesMiniRuntime,
+	rem: number,
+	lineHeightRatio = 1.5,
+) => ({
+	fontSize: BaseTheme.fontSize.rem(rt, rem),
+	lineHeight: BaseTheme.fontSize.rem(rt, lineHeightRatio * rem),
 });
-
-export const TextVariants = {
-	title: {
-		overflow: "visible" as const,
-		...fontSizeAndLineHeight(2, 1.2),
-		...BaseTheme.fontStyles.semiBold,
-	},
-	secondaryTitle: {
-		...fontSizeAndLineHeight(1.5, 1.2),
-		...BaseTheme.fontStyles.regular,
-	},
-	thirdTitle: {
-		...fontSizeAndLineHeight(1.25),
-		...BaseTheme.fontStyles.regular,
-	},
-	itemLabel: {
-		...fontSizeAndLineHeight(1.125),
-		...BaseTheme.fontStyles.medium,
-	},
-	itemText: {
-		...fontSizeAndLineHeight(1),
-		...BaseTheme.fontStyles.regular,
-	},
-	buttonLabel: {
-		...fontSizeAndLineHeight(1),
-		...BaseTheme.fontStyles.medium,
-	},
-} as const;
 
 export const LightTheme = {
 	...BaseTheme,
