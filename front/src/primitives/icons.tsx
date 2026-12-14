@@ -15,7 +15,7 @@ type Props = {
 
 export const Icon = withUnistyles(
 	({ icon: Icon, style, variant, color, size }: Props) => {
-		const { theme } = useUnistyles();
+		const { theme, rt } = useUnistyles();
 		size ??= "normal";
 		return (
 			<Icon
@@ -23,10 +23,10 @@ export const Icon = withUnistyles(
 				style={style as any}
 				size={
 					size === "small"
-						? theme.fontSize.rem(1)
+						? theme.fontSize.rem(rt, 1)
 						: size === "normal"
-							? theme.fontSize.rem(1.5)
-							: theme.fontSize.rem(3)
+							? theme.fontSize.rem(rt, 1.5)
+							: theme.fontSize.rem(rt, 3)
 				}
 				color={
 					color === "inverse"
