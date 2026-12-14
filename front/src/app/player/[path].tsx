@@ -20,8 +20,8 @@ import { store } from "@/state/store";
 import { parsePlayerPathSegment } from "@/utils/player-path";
 
 export default function PlayerPage() {
-	const { path } = useLocalSearchParams<{ path: string }>();
-	const { err, ok } = parsePlayerPathSegment(path);
+	const { path, s } = useLocalSearchParams<{ path: string; s?: string }>();
+	const { err, ok } = parsePlayerPathSegment(path, s);
 	const router = useRouter();
 
 	useEffect(() => {
@@ -109,6 +109,9 @@ const Player = (props: Props) => {
 					}),
 				)
 				.then(() => {
+					if (props.video.start_time) {
+						playerHandle.seekTo(props.video.start_time);
+					}
 					playerHandle.play();
 					setIsPlaying(true);
 				});

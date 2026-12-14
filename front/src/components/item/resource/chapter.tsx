@@ -1,17 +1,24 @@
 import { Image } from "@/components/image";
 import type { ChapterWithRelations } from "@/models/chapter";
+import { mkPlayerPath } from "@/utils/player-path";
 import { Tile } from "../tile";
 
 export const ChapterTile = ({
 	chapter,
+	movieId,
 }: {
 	chapter: ChapterWithRelations<"thumbnail"> | undefined;
+	movieId: string | undefined;
 }) => (
 	<Tile
 		title={chapter?.name}
 		subtitle={null}
 		imageRatio="thumbnail"
-		//TODO:
+		href={
+			!!chapter && !!movieId
+				? mkPlayerPath("movie", movieId, chapter?.startTime)
+				: undefined
+		}
 		onPress={() => {}}
 	>
 		<Image
