@@ -9,7 +9,6 @@ import { initReactI18next } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { Api } from "@/api/api";
 import { BackgroundGradient } from "@/components/background-gradient";
-import { Navigation } from "@/components/nav";
 import { NavigationBar } from "@/components/nav/index.web";
 import { ToastManager } from "@/primitives/toast";
 import { apiAtom } from "@/state/api";

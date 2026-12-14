@@ -1,13 +1,15 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useAtom, useAtomValue } from "jotai";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useEvent, useVideoPlayer, VideoView } from "react-native-video";
-import { getExtra, getMovie, getPackage } from "@/api/queries";
-import { useQuery } from "@/api/query";
+import { getChapters, getExtra, getMovie, getPackage } from "@/api/queries";
+import { useInfiniteQuery, useQuery } from "@/api/query";
 import type { Artist } from "@/models/artist";
+import { ChapterSortingKey } from "@/models/chapter";
 import type { File } from "@/models/file";
 import type { Image } from "@/models/image";
 import type { Package } from "@/models/package";
+import { SortOrder } from "@/models/sort";
 import { Controls } from "@/pages/player/controls";
 import {
 	isPlayingAtom,
@@ -63,15 +65,40 @@ const useVideo = (props: Props["video"]) => {
 			enabled: !!video,
 		},
 	);
+	const {
+		data: chapterPages,
+		hasNextPage: hasMoreChapters,
+		fetchNextPage: fetchMoreChapters,
+		isFetchingNextPage,
+	} = useInfiniteQuery(
+		getChapters({
+			filters: { movie: props.uuid },
+			sort: ChapterSortingKey.StartTime,
+			order: SortOrder.Asc,
+			include: [],
+		}),
+		{ enabled: props.type === "movie" },
+	);
+	useEffect(() => {
+		if (!hasMoreChapters || isFetchingNextPage) {
+			return;
+		}
+		if (hasMoreChapters) fetchMoreChapters();
+	}, [hasMoreChapters, isFetchingNextPage]);
+	const chapters = useMemo(
+		() => chapterPages?.pages.flat() ?? [],
+		[chapterPages],
+	);
 	const artist = video?.artist;
 	const file = video?.file;
-	return { video, artist, file, pkg };
+	return { video, artist, file, pkg, chapters };
 };
 
 const Player = (props: Props) => {
 	const requestedProgress = useAtomValue(requestedProgressAtom);
+	const progress = useAtomValue(progressAtom);
 	const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
-	const { video, artist, file, pkg } = useVideo(props.video);
+	const { video, artist, file, pkg, chapters } = useVideo(props.video);
 	const api = useApi();
 	const router = useRouter();
 	const playerHandle = useVideoPlayer({ uri: "", initializeOnCreation: false });
@@ -136,6 +163,27 @@ const Player = (props: Props) => {
 			playerHandle.seekTo(requestedProgress);
 		}
 	}, [requestedProgress]);
+	const [title, subtitle] = useMemo(() => {
+		if (props.video.type === "extra") {
+			return [
+				video?.name,
+				artist && pkg ? `${artist.name} • ${pkg.name}` : artist?.name,
+			];
+		}
+		if (progress === null || chapters.length === 0) {
+			return [video?.name, artist?.name];
+		}
+		const chapter = chapters.find(
+			(c) => c.startTime <= progress && progress < c.endTime,
+		);
+		if (!chapter) {
+			return [video?.name, artist?.name];
+		}
+		return [
+			chapter.name,
+			artist && video ? `${artist.name} • ${video?.name}` : artist?.name,
+		];
+	}, [props.video.type, video, chapters, progress, pkg]);
 	return (
 		<>
 			<Stack.Screen
@@ -148,8 +196,9 @@ const Player = (props: Props) => {
 			<Controls
 				style={{ position: "absolute", top: 0 }}
 				poster={pkg?.poster}
-				title={video?.name}
-				subtitle={artist?.name} //TODO: Add package name if video is extra
+				title={title}
+				subtitle={subtitle}
+				chapterMarks={chapters.map((c) => [c.name, c.startTime])}
 				duration={file?.duration ?? playerHandle.duration}
 			/>
 		</>
