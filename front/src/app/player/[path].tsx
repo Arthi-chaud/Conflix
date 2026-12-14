@@ -128,7 +128,7 @@ const Player = (props: Props) => {
 		return () => {
 			setIsPlaying(false);
 			store.set(requestedProgressAtom, null);
-			store.set(progressAtom, 0);
+			store.set(progressAtom, null);
 		};
 	}, [video]);
 	useEffect(() => {

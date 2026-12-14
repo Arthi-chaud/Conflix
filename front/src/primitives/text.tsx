@@ -31,7 +31,7 @@ export const Text = ({ content, children, ...props }: TextProps) => {
 const styles = StyleSheet.create((theme, rt) => ({
 	text: {
 		paddingRight: 0.001,
-		fontSize: rt.fontScale, // to fix typing
+		fontSize: theme.fontSize.rem(rt, 1),
 		variants: {
 			color: {
 				primary: { color: theme.colors.text.primary },
