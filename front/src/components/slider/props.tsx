@@ -3,5 +3,5 @@ export type Props = {
 	maxValue: number;
 	onChange: (newValue: number) => void;
 	disabled?: boolean;
-	marks: number[];
+	marks: [string, number][];
 };
