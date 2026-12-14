@@ -28,15 +28,17 @@ export type UseQueryArgs<Data> = [
 
 export type UseInfiniteQueryArgs<Data> = [
 	query: InfiniteQuery<Data>,
-	options?: Omit<
-		UseInfiniteQueryOptions<
-			Page<Data>,
-			Error,
-			TanStack.InfiniteData<Page<Data>, PageParams>,
-			TanStack.QueryKey,
-			PageParams
-		>,
-		"queryKey" | "queryFn"
+	options?: Partial<
+		Omit<
+			UseInfiniteQueryOptions<
+				Page<Data>,
+				Error,
+				TanStack.InfiniteData<Page<Data>, PageParams>,
+				TanStack.QueryKey,
+				PageParams
+			>,
+			"queryKey" | "queryFn"
+		>
 	>,
 ];
 
@@ -73,7 +75,6 @@ export const useQuery = <Data>(...args: UseQueryArgs<Data>) => {
 };
 
 export const useInfiniteQuery = <Data>(...args: UseInfiniteQueryArgs<Data>) => {
-	//TODO: Get Api
 	const api = useApi();
 	const query = useMemo(
 		() => ({

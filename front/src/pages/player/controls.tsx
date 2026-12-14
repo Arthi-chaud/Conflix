@@ -9,17 +9,14 @@ import { Back, Icon, Pause, Play } from "@/primitives/icons";
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 import { DarkTheme } from "@/theme";
-import {
-	formatMovieDuration,
-	formatProgress,
-	NullProgress,
-} from "@/utils/duration";
+import { formatProgress, NullProgress } from "@/utils/duration";
 import { isPlayingAtom, progressAtom, requestedProgressAtom } from "./state";
 
 const SurfaceColor = `${DarkTheme.colors.background}55`;
 
 type Metadata = {
 	poster: ImageModel | null | undefined;
+	chapterMarks: [string, number][];
 	title: string | undefined;
 	subtitle: string | undefined;
 	duration: number | null | undefined;
@@ -73,6 +70,7 @@ const MediaControls = () => {
 	return (
 		<View style={mediaControlStyles.root}>
 			<Pressable
+				style={mediaControlStyles.button}
 				onPress={
 					isPlaying ? () => setIsPlaying(false) : () => setIsPlaying(true)
 				}
@@ -83,11 +81,16 @@ const MediaControls = () => {
 	);
 };
 
-const mediaControlStyles = StyleSheet.create(() => ({
+const mediaControlStyles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
 		flexDirection: "row",
 		justifyContent: "center",
+	},
+	button: {
+		backgroundColor: SurfaceColor,
+		borderRadius: theme.borderRadius.tile,
+		overflow: "hidden",
 	},
 }));
 
@@ -108,15 +111,12 @@ const Bottom = (metadata: Metadata) => {
 				<Text content={metadata.subtitle} variant="thirdTitle" />
 				<View style={bottomStyles.sliderAndTimes}>
 					<Slider
-						value={
-							!metadata.duration
-								? 0
-								: 100 *
-									((requestedProgress ?? progress ?? 0) / metadata.duration)
-						}
+						value={requestedProgress ?? progress ?? 0}
+						maxValue={metadata.duration ?? 1}
+						marks={metadata.chapterMarks.map(([_, s]) => s)}
 						onChange={(newProgress) => {
 							if (metadata.duration) {
-								requestProgress(metadata.duration * (newProgress / 100));
+								requestProgress(newProgress);
 							}
 						}}
 					/>
@@ -147,7 +147,7 @@ const Bottom = (metadata: Metadata) => {
 const bottomStyles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
-		height: "25%",
+		height: "20%",
 		maxHeight: 200,
 		flexDirection: "row",
 		alignItems: "center",

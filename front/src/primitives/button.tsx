@@ -98,7 +98,7 @@ export const Button = (props: ButtonProps) => {
 	);
 };
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
 	container: {
 		elevation: 3,
 		variants: {
@@ -165,7 +165,7 @@ const styles = StyleSheet.create((theme) => ({
 	icon: {
 		variants: {
 			size: {
-				small: { size: theme.fontSize.rem(1) } as unknown as {},
+				small: { size: theme.fontSize.rem(rt, 1) } as unknown as {},
 				normal: {},
 			},
 			width: {
@@ -186,10 +186,10 @@ const styles = StyleSheet.create((theme) => ({
 		variants: {
 			size: {
 				small: {
-					fontSize: theme.fontSize.rem(0.9),
+					fontSize: theme.fontSize.rem(rt, 0.9),
 				},
 				normal: {
-					fontSize: theme.fontSize.rem(1),
+					fontSize: theme.fontSize.rem(rt, 1),
 				},
 			},
 			width: {

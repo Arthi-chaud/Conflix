@@ -10,7 +10,7 @@ export const formatMovieDuration = (seconds: number) => {
 export const formatProgress = (seconds: number) => {
 	seconds = Math.floor(seconds);
 	if (seconds < 60) {
-		return `0:${seconds.toString()}`;
+		return `0:${seconds.toString().padStart(2, "0")}`;
 	}
 	let str = "";
 	while (seconds >= 60) {
