@@ -39,6 +39,7 @@ export const Pressable = ({
 		? (props: any) => (
 				<Link
 					href={href}
+					asChild
 					{...props}
 					style={{
 						// NOTE: For web
