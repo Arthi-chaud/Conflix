@@ -6,3 +6,19 @@ export const formatMovieDuration = (seconds: number) => {
 	}
 	return `${Math.floor(seconds / 60)} min`;
 };
+
+export const formatProgress = (seconds: number) => {
+	seconds = Math.floor(seconds);
+	if (seconds < 60) {
+		return `0:${seconds.toString()}`;
+	}
+	let str = "";
+	while (seconds >= 60) {
+		str = `${(seconds % 60).toString().padStart(2, "0")}${str ? ":" + str : str}`;
+		seconds = Math.floor(seconds / 60);
+	}
+	if (str.length) return `${seconds.toString()}:${str}`;
+	return seconds.toString();
+};
+
+export const NullProgress = "--:--";

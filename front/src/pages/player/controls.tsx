@@ -9,6 +9,11 @@ import { Back, Icon, Pause, Play } from "@/primitives/icons";
 import { Pressable } from "@/primitives/pressable";
 import { Text } from "@/primitives/text";
 import { DarkTheme } from "@/theme";
+import {
+	formatMovieDuration,
+	formatProgress,
+	NullProgress,
+} from "@/utils/duration";
 import { isPlayingAtom, progressAtom, requestedProgressAtom } from "./state";
 
 const SurfaceColor = `${DarkTheme.colors.background}55`;
@@ -101,12 +106,13 @@ const Bottom = (metadata: Metadata) => {
 			<View style={bottomStyles.textAndSlider}>
 				<Text content={metadata.title} variant="secondaryTitle" />
 				<Text content={metadata.subtitle} variant="thirdTitle" />
-				<View style={{ width: "100%" }}>
+				<View style={bottomStyles.sliderAndTimes}>
 					<Slider
 						value={
 							!metadata.duration
 								? 0
-								: 100 * ((requestedProgress ?? progress) / metadata.duration)
+								: 100 *
+									((requestedProgress ?? progress ?? 0) / metadata.duration)
 						}
 						onChange={(newProgress) => {
 							if (metadata.duration) {
@@ -114,6 +120,24 @@ const Bottom = (metadata: Metadata) => {
 							}
 						}}
 					/>
+					<View style={bottomStyles.times}>
+						<Text
+							content={
+								progress === null ? NullProgress : formatProgress(progress)
+							}
+						/>
+						{metadata.duration === null ? (
+							<View />
+						) : (
+							<Text
+								content={
+									metadata.duration === undefined
+										? NullProgress
+										: formatProgress(metadata.duration)
+								}
+							/>
+						)}
+					</View>
 				</View>
 			</View>
 		</View>
@@ -123,13 +147,30 @@ const Bottom = (metadata: Metadata) => {
 const bottomStyles = StyleSheet.create((theme) => ({
 	root: {
 		width: "100%",
-		height: "15%",
+		height: "25%",
 		maxHeight: 200,
 		flexDirection: "row",
+		alignItems: "center",
 		backgroundColor: SurfaceColor,
+		paddingTop: theme.gap(2),
 		paddingBottom: theme.gap(2),
 		paddingRight: theme.gap(2),
+		gap: theme.gap(1),
 	},
-	poster: { aspectRatio: 1 },
-	textAndSlider: { flex: 1, justifyContent: "space-evenly" },
+	poster: {
+		height: "100%",
+		aspectRatio: 1,
+	},
+	sliderAndTimes: {
+		width: "100%",
+		gap: theme.gap(1),
+		flexDirection: "column",
+	},
+	times: {
+		width: "100%",
+		flexDirection: "row",
+		justifyContent: "space-between",
+		alignItems: "center",
+	},
+	textAndSlider: { flex: 1, justifyContent: "space-evenly", gap: theme.gap(2) },
 }));
