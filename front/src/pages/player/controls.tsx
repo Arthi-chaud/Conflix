@@ -113,7 +113,7 @@ const Bottom = (metadata: Metadata) => {
 					<Slider
 						value={requestedProgress ?? progress ?? 0}
 						maxValue={metadata.duration ?? 1}
-						marks={metadata.chapterMarks.map(([_, s]) => s)}
+						marks={metadata.chapterMarks}
 						onChange={(newProgress) => {
 							if (metadata.duration) {
 								requestProgress(newProgress);
