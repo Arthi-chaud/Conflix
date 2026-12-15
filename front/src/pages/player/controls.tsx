@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useAtom, useAtomValue } from "jotai";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View, type ViewStyle } from "react-native";
 import { ScopedTheme, StyleSheet } from "react-native-unistyles";
 import { Image } from "@/components/image";
@@ -26,9 +27,40 @@ export const Controls = ({
 	style,
 	...metadata
 }: { style: ViewStyle } & Metadata) => {
+	const [hidden, setHide] = useState(false);
+	const timerRef = useRef<number | null>(null);
+	const onMove = useCallback(() => {
+		if (timerRef.current !== null) {
+			clearTimeout(timerRef.current);
+		}
+		setHide(false);
+		timerRef.current = setTimeout(() => setHide(true), 5000);
+	}, [setHide]);
+
+	const onToggle = useCallback(() => {
+		if (!hidden) {
+			setHide(true);
+		} else {
+			onMove();
+		}
+	}, [setHide, onMove]);
+	useEffect(() => {
+		return () => {
+			if (timerRef.current !== null) {
+				clearTimeout(timerRef.current);
+			}
+		};
+	}, []);
 	return (
 		<ScopedTheme name="dark">
-			<View style={[style, styles.root]}>
+			<View
+				style={[style, styles.root, { opacity: hidden ? 0 : 1 }]}
+				onPointerMove={onMove}
+				onMouseEnter={onMove}
+				onTouchStart={onToggle}
+				onPointerDown={onToggle}
+				onClick={onToggle} // TODO: Prevent click from toggle play/pause
+			>
 				<HeaderBar />
 				<MediaControls />
 				<Bottom {...metadata} />

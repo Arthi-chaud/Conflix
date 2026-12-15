@@ -132,9 +132,11 @@ const Player = (props: Props) => {
 					? pkg?.poster
 					: (video?.thumbnail ?? pkg?.poster);
 			playerHandle.showNotificationControls = true;
+			playerHandle.ignoreSilentSwitchMode = "ignore";
 			playerHandle
 				.initialize()
 				.then(() =>
+					// BUG: In most cases, the pkg is not loaded yet, so the image is missing most of the time for movies
 					playerHandle.replaceSourceAsync({
 						uri: api.getStreamUrl(file.path!, "direct"),
 						metadata: {
