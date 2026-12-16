@@ -160,7 +160,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.conflix-dev-front.rule=PathPrefix(`/`)"
   transcoder:
-    image: ghcr.io/zoriya/kyoo_transcoder:5.2.1
+    image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
     restart: on-failure
     cpus: 1
     expose:
