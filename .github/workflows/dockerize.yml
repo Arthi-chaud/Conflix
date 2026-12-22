@@ -23,11 +23,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - context: ./
-          name: api
+        - name: api
+          display_name: API
           source_dir: ./api 
-        # TODO: Scanner, Matcher, Front, Images
-    name: Dockerize ${{ matrix.name }}
+        - name: scanner
+          display_name: Scanner
+          source_dir: ./scanner
+        - name: matcher
+          display_name: Matcher
+          source_dir: ./matcher
+        - name: images
+          display_name: Images
+          source_dir: ./images
+        - name: front
+          display_name: Front
+          source_dir: ./front
+    name: ${{ matrix.display_name }} 
     env:
       USE_DOCKERHUB: ${{ secrets.DOCKER_USERNAME && secrets.DOCKER_TOKEN && 'true' || 'false' }}
     steps:
@@ -82,7 +93,7 @@ jobs:
       uses: docker/build-push-action@v7
       if: steps.filter.outputs.source_changed == 'true' || github.event_name == 'workflow_dispatch' 
       with:
-        context: ${{ matrix.context }}
+        context: ./ 
         push: ${{ env.SHOULD_PUBLISH == 'true' }}
         file: ${{matrix.source_dir}}/Dockerfile
         platforms: ${{ env.SHOULD_PUBLISH == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
