@@ -40,6 +40,7 @@ import Log (LogLevel (..), LogMessage (..))
 import qualified Log
 import qualified Log.Internal.Logger as Log
 import System.Environment.Blank
+import System.IO (stderr)
 import Text.Printf
 
 type Logger = LogLevel -> T.Text -> [Pair] -> IO ()
@@ -76,7 +77,7 @@ readEnvMinLogLevel = do
 
 withStdoutLogger :: Text -> LogLevel -> (Logger -> IO ()) -> IO ()
 withStdoutLogger appName minLogLevel action = do
-    logger <- Log.mkLogger appName (Text.putStrLn . formatLogMessage)
+    logger <- Log.mkLogger appName (Text.hPutStrLn stderr . formatLogMessage)
     Log.withLogger
         logger
         ( \lgr ->
