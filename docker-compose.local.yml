@@ -44,30 +44,23 @@ services:
       - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
       - "traefik.http.routers.conflix-local-api.middlewares=strip-api@docker"
 
-#   images:
-#     init: true
-#     restart: "on-failure"
-#     build:
-#       context: ./images
-#       dockerfile: Dockerfile.local
-#     environment:
-#       VERSION: local
-#       PORT: 4002
-#       LOG_LEVEL: 0
-#       POSTGRES_HOST: db
-#       IMG_DIR: /app/data/img
-#     ports:
-#       - 4002:4002
-#     volumes:
-#       - ./:/app
-#       - ./data/img:/app/data/img
-#       - root_stack:/root/.stack
-#       - project_stack:/app/.stack-work
-#     labels:
-#       - "traefik.enable=true"
-#       - "traefik.http.routers.conflix-local-images.rule=PathPrefix(`/images/`)"
-#       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
-#       - "traefik.http.routers.conflix-local-images.middlewares=strip-images@docker"
+  images:
+    restart: "unless-stopped"
+    build:
+      context: ./
+      dockerfile: ./images/Dockerfile
+    environment:
+      VERSION: local
+      IMG_DIR: /app/data/img
+    ports:
+      - 4002:80
+    volumes:
+      - ./data/img:/app/data/img
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-local-images.rule=PathPrefix(`/images/`)"
+      - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
+      - "traefik.http.routers.conflix-local-images.middlewares=strip-images@docker"
 #
 #   scanner:
 #     init: true
