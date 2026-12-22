@@ -1,3 +1,4 @@
+name: conflix-dev
 services:
   traefik:
     image: traefik:v3.8
