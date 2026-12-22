@@ -78,13 +78,15 @@ jobs:
       uses: docker/setup-qemu-action@v4
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
+    - name: Get GHCR image name 
+      run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.name }}" >> "$GITHUB_ENV"
     - name: Extract metadata (tags, labels) for Docker
       id: meta
       uses: docker/metadata-action@v6
       with:
         images: |
           arthichaud/conflix-${{ matrix.name }},enable=${{ env.USE_DOCKERHUB }}
-          ghcr.io/${{ github.repository }}-${{ matrix.name }}
+          ${{ env.IMAGE }}
         tags: |
           type=edge
           type=semver,pattern={{version}}
@@ -97,8 +99,8 @@ jobs:
         push: ${{ env.SHOULD_PUBLISH == 'true' }}
         file: ${{matrix.source_dir}}/Dockerfile
         platforms: ${{ env.SHOULD_PUBLISH == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
-        cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-${{ matrix.name }}:cache-do-not-use
-        cache-to: ${{ env.SHOULD_PUBLISH == 'true' && format('type=registry,ref=ghcr.io/{0}-{1}:cache-do-not-use,mode=max', github.repository, matrix.name) || '' }}
+        cache-from: type=registry,ref=ghcr.io/${{ env.IMAGE }}:cache-do-not-use
+        cache-to: ${{ env.SHOULD_PUBLISH == 'true' && format('type=registry,{0}:cache-do-not-use,mode=max', env.IMAGE) || '' }}
         build-args: |
           VERSION=${{ env.VERSION }}
         tags: ${{steps.meta.outputs.tags}}
