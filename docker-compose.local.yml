@@ -1,0 +1,206 @@
+name: conflix-local
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: "on-failure"
+    command:
+      - "--api.insecure=true"
+      - "--accesslog=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=WARN"
+    ports:
+      - 4000:80
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  api:
+    restart: "unless-stopped"
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      VERSION: local
+      POSTGRES_HOST: db
+      RABBITMQ_HOST: mq 
+      IMG_DIR: /app/data/img
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 3s
+      timeout: 3s
+      retries: 10 
+    volumes:
+      - ./data/img:/app/data/img
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-local-api.rule=PathPrefix(`/api/`)"
+      - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
+      - "traefik.http.routers.conflix-local-api.middlewares=strip-api@docker"
+
+#   images:
+#     init: true
+#     restart: "on-failure"
+#     build:
+#       context: ./images
+#       dockerfile: Dockerfile.local
+#     environment:
+#       VERSION: local
+#       PORT: 4002
+#       LOG_LEVEL: 0
+#       POSTGRES_HOST: db
+#       IMG_DIR: /app/data/img
+#     ports:
+#       - 4002:4002
+#     volumes:
+#       - ./:/app
+#       - ./data/img:/app/data/img
+#       - root_stack:/root/.stack
+#       - project_stack:/app/.stack-work
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.http.routers.conflix-local-images.rule=PathPrefix(`/images/`)"
+#       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
+#       - "traefik.http.routers.conflix-local-images.middlewares=strip-images@docker"
+#
+#   scanner:
+#     init: true
+#     restart: "on-failure"
+#     build:
+#       context: ./scanner
+#       dockerfile: Dockerfile.local
+#     ports:
+#       - 4003:4003
+#     environment:
+#       VERSION: local
+#       PORT: 4003
+#       LOG_LEVEL: 0
+#       API_URL: "http://api:4001"
+#       LIBRARY_ROOT: /videos/
+#     env_file:
+#       - .env.path
+#       - .env
+#     volumes:
+#       - ./:/app
+#       - root_stack:/root/.stack
+#       - project_stack:/app/.stack-work
+#       - ${LIBRARY_ROOT}:/videos
+#     depends_on:
+#       api:
+#         condition: service_healthy
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.http.routers.conflix-local-scanner.rule=PathPrefix(`/scanner/`)"
+#       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
+#       - "traefik.http.routers.conflix-local-scanner.middlewares=strip-scanner@docker"
+#
+#   matcher:
+#     init: true
+#     restart: "on-failure"
+#     build:
+#       context: ./matcher
+#       dockerfile: Dockerfile.local
+#     ports:
+#       - 4004:4004
+#     env_file:
+#       - .env
+#     environment:
+#       VERSION: local
+#       PORT: 4004
+#       LOG_LEVEL: 0
+#       API_URL: "http://api:4001"
+#       RABBITMQ_HOST: conflix-mq
+#     volumes:
+#       - ./:/app
+#       - root_stack:/root/.stack
+#       - project_stack:/app/.stack-work
+#     depends_on:
+#       api:
+#         condition: service_healthy
+#       mq:
+#         condition: service_healthy
+#
+#
+#   front:
+#     init: true
+#     restart: "on-failure"
+#     build:
+#       context: ./front
+#       dockerfile: Dockerfile.local
+#     depends_on:
+#       api:
+#         condition: service_healthy
+#     expose:
+#       - 80
+#     volumes:
+#       - ./front/src:/app/src
+#       - ./front/assets:/app/assets
+#       - ./front/translations:/app/translations
+#       - ./front/app.config.ts:/app/app.config.ts
+#       - ./front/babel.config.js:/app/babel.config.js
+#       - ./front/index.ts:/app/index.ts
+#       - ./front/tsconfig.json:/app/tsconfig.json
+#       - ./front/package.json:/app/package.json
+#       - front_deps:/app/node_modules
+#       - front_expo_cache:/app/.expo
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.http.routers.conflix-local-front.rule=PathPrefix(`/`)"
+#   transcoder:
+#     image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
+#     restart: on-failure
+#     cpus: 1
+#     expose:
+#       - 7666
+#     environment:
+#       - GOCODER_SAFE_PATH=/videos
+#       - PGUSER=${POSTGRES_USER}
+#       - PGPASSWORD=${POSTGRES_PASSWORD}
+#       - PGDATABASE=${POSTGRES_DB}
+#       - PGHOST=db
+#       - PGPORT=5432
+#     volumes:
+#       - ${LIBRARY_ROOT}:/videos:ro
+#       - transcoder_cache:/cache
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.http.routers.conflix-local-transcoder.rule=PathPrefix(`/transcoder/`)"
+#       - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
+#       - "traefik.http.routers.conflix-local-transcoder.middlewares=strip-transcoder@docker"
+#     depends_on:
+#       db:
+#         condition: service_healthy
+  db:
+    image: postgres:alpine3.22
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  mq:
+    image: rabbitmq:4.3.6-alpine
+    hostname: conflix-mq-local
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+#
+volumes:
+  rabbitmq_data:
+#   front_deps:
+#   front_expo_cache:
+#   transcoder_cache:
+

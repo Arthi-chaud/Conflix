@@ -1,0 +1,21 @@
+name: Dockerize
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/dockerize.yml
+      - "*/Dockerfile"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
+# jobs:
+#   Dockerize:
+#     strategy:
+#       matrix:
+#         include:
+#           - arch: amd64
+#     runs-on: ${{ matrix.runner }}     

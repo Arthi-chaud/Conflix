@@ -1,0 +1,8 @@
+**/.stack-work
+**/dist-newstyle
+**/node_modules
+**/ios
+**/Dockerfile*
+**/*.cabal*
+**/android
+.git
