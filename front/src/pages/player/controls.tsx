@@ -56,10 +56,7 @@ export const Controls = ({
 			<View
 				style={[style, styles.root, { opacity: hidden ? 0 : 1 }]}
 				onPointerMove={onMove}
-				onMouseEnter={onMove}
-				onTouchStart={onToggle}
-				onPointerDown={onToggle}
-				onClick={onToggle} // TODO: Prevent click from toggle play/pause
+				onMouseLeave={() => setHide(true)}
 			>
 				<HeaderBar />
 				<MediaControls />
