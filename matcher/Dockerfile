@@ -30,7 +30,11 @@ RUN apt-get update && \
 RUN mkdir -p /app
 COPY --from=builder --chmod=0755 /out/matcher /app/matcher
 
+ARG VERSION
+ENV VERSION=$VERSION
+
 USER nobody
 WORKDIR /app
 EXPOSE 80
+ENV PORT=80
 ENTRYPOINT ["./matcher"] 

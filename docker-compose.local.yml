@@ -20,6 +20,8 @@ services:
     build:
       context: .
       dockerfile: ./api/Dockerfile
+      args:
+        - VERSION=local
     depends_on:
       db:
         condition: service_healthy
@@ -27,7 +29,6 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      VERSION: local
       POSTGRES_HOST: db
       RABBITMQ_HOST: mq 
       IMG_DIR: /app/data/img
@@ -49,6 +50,8 @@ services:
     build:
       context: ./
       dockerfile: ./images/Dockerfile
+      args:
+        - VERSION=local
     environment:
       VERSION: local
       IMG_DIR: /app/data/img
@@ -65,6 +68,8 @@ services:
     build:
       context: ./
       dockerfile: ./scanner/Dockerfile
+      args:
+        - VERSION=local
     environment:
       VERSION: local
       API_URL: "http://api"
@@ -88,6 +93,8 @@ services:
     build:
       context: ./
       dockerfile: ./matcher/Dockerfile
+      args:
+        - VERSION=local
     env_file:
       - .env
     environment:
@@ -160,7 +167,6 @@ services:
       retries: 10
   mq:
     image: rabbitmq:4.3.6-alpine
-    hostname: conflix-mq-local
     environment:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
