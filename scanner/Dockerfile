@@ -25,26 +25,12 @@ RUN stack build conflix-scanner --ghc-options=-O2 \
 	--copy-bins --local-bin-path "/out"
 
 
-FROM debian:bookworm-slim AS base-runner
-FROM base-runner AS ffmpeg
-RUN mkdir /out/
-RUN apt-get update && \
-	apt install --no-install-recommends -y wget \
-		ca-certificates xz-utils
-# TODO: Bump debian to be able to get ffmpeg v7 ootb
-RUN export ARCH=`dpkg --print-architecture`; \
-	wget https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-$ARCH-static.tar.xz && \
-	tar -xf ffmpeg-release-$ARCH-static.tar.xz && \
-	cp ffmpeg-*-$ARCH-static/ff* /out/ && \
-	chmod +x /out/ffmpeg /out/ffprobe
-
-
-FROM base-runner AS runner
+FROM debian:bookworm-slim AS runner
 RUN apt-get update && \
 	apt install --no-install-recommends -y curl libpcre3-dev
 
 RUN mkdir -p /app
-COPY --from=ffmpeg --chmod=0755 /out/ffmpeg /out/ffprobe /usr/local/bin/
+COPY --from=mwader/static-ffmpeg:7.1 /ffmpeg /ffprobe /usr/local/bin/
 COPY --from=builder --chmod=0755 /out/scanner /app/scanner
 
 ARG VERSION
