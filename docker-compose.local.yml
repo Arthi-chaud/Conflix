@@ -52,8 +52,6 @@ services:
     environment:
       VERSION: local
       IMG_DIR: /app/data/img
-    ports:
-      - 4002:80
     volumes:
       - ./data/img:/app/data/img
     labels:
@@ -67,8 +65,6 @@ services:
     build:
       context: ./
       dockerfile: ./scanner/Dockerfile
-    ports:
-      - 4003:80
     environment:
       VERSION: local
       API_URL: "http://api"
@@ -87,32 +83,23 @@ services:
       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
       - "traefik.http.routers.conflix-local-scanner.middlewares=strip-scanner@docker"
 
-#   matcher:
-#     init: true
-#     restart: "on-failure"
-#     build:
-#       context: ./matcher
-#       dockerfile: Dockerfile.local
-#     ports:
-#       - 4004:4004
-#     env_file:
-#       - .env
-#     environment:
-#       VERSION: local
-#       PORT: 4004
-#       LOG_LEVEL: 0
-#       API_URL: "http://api:4001"
-#       RABBITMQ_HOST: conflix-mq
-#     volumes:
-#       - ./:/app
-#       - root_stack:/root/.stack
-#       - project_stack:/app/.stack-work
-#     depends_on:
-#       api:
-#         condition: service_healthy
-#       mq:
-#         condition: service_healthy
-#
+  matcher:
+    restart: "unless-stopped"
+    build:
+      context: ./
+      dockerfile: ./matcher/Dockerfile
+    env_file:
+      - .env
+    environment:
+      VERSION: local
+      API_URL: "http://api"
+      RABBITMQ_HOST: mq
+    depends_on:
+      api:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+
 #
 #   front:
 #     init: true
