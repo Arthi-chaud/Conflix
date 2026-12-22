@@ -61,38 +61,32 @@ services:
       - "traefik.http.routers.conflix-local-images.rule=PathPrefix(`/images/`)"
       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
       - "traefik.http.routers.conflix-local-images.middlewares=strip-images@docker"
-#
-#   scanner:
-#     init: true
-#     restart: "on-failure"
-#     build:
-#       context: ./scanner
-#       dockerfile: Dockerfile.local
-#     ports:
-#       - 4003:4003
-#     environment:
-#       VERSION: local
-#       PORT: 4003
-#       LOG_LEVEL: 0
-#       API_URL: "http://api:4001"
-#       LIBRARY_ROOT: /videos/
-#     env_file:
-#       - .env.path
-#       - .env
-#     volumes:
-#       - ./:/app
-#       - root_stack:/root/.stack
-#       - project_stack:/app/.stack-work
-#       - ${LIBRARY_ROOT}:/videos
-#     depends_on:
-#       api:
-#         condition: service_healthy
-#     labels:
-#       - "traefik.enable=true"
-#       - "traefik.http.routers.conflix-local-scanner.rule=PathPrefix(`/scanner/`)"
-#       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
-#       - "traefik.http.routers.conflix-local-scanner.middlewares=strip-scanner@docker"
-#
+
+  scanner:
+    restart: "unless-stopped"
+    build:
+      context: ./
+      dockerfile: ./scanner/Dockerfile
+    ports:
+      - 4003:80
+    environment:
+      VERSION: local
+      API_URL: "http://api"
+      LIBRARY_ROOT: /videos/
+    env_file:
+      - .env.path
+      - .env
+    volumes:
+      - ${LIBRARY_ROOT}:/videos
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-local-scanner.rule=PathPrefix(`/scanner/`)"
+      - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
+      - "traefik.http.routers.conflix-local-scanner.middlewares=strip-scanner@docker"
+
 #   matcher:
 #     init: true
 #     restart: "on-failure"
