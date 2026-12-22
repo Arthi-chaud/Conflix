@@ -7,7 +7,6 @@ ENV EXPO_NO_TELEMETRY=true
 WORKDIR /app
 
 # Yarn stuff
-COPY ./front/.yarn ./.yarn
 COPY ./front/.yarnrc.yml ./front/*.lock  ./
 COPY ./front/package.json ./
 RUN yarn install
