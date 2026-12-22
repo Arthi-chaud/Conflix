@@ -107,56 +107,43 @@ services:
       mq:
         condition: service_healthy
 
-#
-#   front:
-#     init: true
-#     restart: "on-failure"
-#     build:
-#       context: ./front
-#       dockerfile: Dockerfile.local
-#     depends_on:
-#       api:
-#         condition: service_healthy
-#     expose:
-#       - 80
-#     volumes:
-#       - ./front/src:/app/src
-#       - ./front/assets:/app/assets
-#       - ./front/translations:/app/translations
-#       - ./front/app.config.ts:/app/app.config.ts
-#       - ./front/babel.config.js:/app/babel.config.js
-#       - ./front/index.ts:/app/index.ts
-#       - ./front/tsconfig.json:/app/tsconfig.json
-#       - ./front/package.json:/app/package.json
-#       - front_deps:/app/node_modules
-#       - front_expo_cache:/app/.expo
-#     labels:
-#       - "traefik.enable=true"
-#       - "traefik.http.routers.conflix-local-front.rule=PathPrefix(`/`)"
-#   transcoder:
-#     image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
-#     restart: on-failure
-#     cpus: 1
-#     expose:
-#       - 7666
-#     environment:
-#       - GOCODER_SAFE_PATH=/videos
-#       - PGUSER=${POSTGRES_USER}
-#       - PGPASSWORD=${POSTGRES_PASSWORD}
-#       - PGDATABASE=${POSTGRES_DB}
-#       - PGHOST=db
-#       - PGPORT=5432
-#     volumes:
-#       - ${LIBRARY_ROOT}:/videos:ro
-#       - transcoder_cache:/cache
-#     labels:
-#       - "traefik.enable=true"
-#       - "traefik.http.routers.conflix-local-transcoder.rule=PathPrefix(`/transcoder/`)"
-#       - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
-#       - "traefik.http.routers.conflix-local-transcoder.middlewares=strip-transcoder@docker"
-#     depends_on:
-#       db:
-#         condition: service_healthy
+
+  front:
+    init: true
+    restart: "on-failure"
+    build:
+      context: ./
+      dockerfile: ./front/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-local-front.rule=PathPrefix(`/`)"
+  transcoder:
+    image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
+    restart: unless-stopped
+    cpus: 1
+    expose:
+      - 7666
+    environment:
+      - GOCODER_SAFE_PATH=/videos
+      - PGUSER=${POSTGRES_USER}
+      - PGPASSWORD=${POSTGRES_PASSWORD}
+      - PGDATABASE=${POSTGRES_DB}
+      - PGHOST=db
+      - PGPORT=5432
+    volumes:
+      - ${LIBRARY_ROOT}:/videos:ro
+      - transcoder_cache:/cache
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-local-transcoder.rule=PathPrefix(`/transcoder/`)"
+      - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
+      - "traefik.http.routers.conflix-local-transcoder.middlewares=strip-transcoder@docker"
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:alpine3.22
     env_file: .env
@@ -180,7 +167,5 @@ services:
 #
 volumes:
   rabbitmq_data:
-#   front_deps:
-#   front_expo_cache:
-#   transcoder_cache:
+  transcoder_cache:
 

@@ -1,5 +1,6 @@
 **/.stack-work
 **/dist-newstyle
+**/dist
 **/node_modules
 **/ios
 **/Dockerfile*
