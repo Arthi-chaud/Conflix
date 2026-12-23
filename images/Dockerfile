@@ -30,7 +30,6 @@ COPY --from=builder --chmod=0755 /out/images /app/images
 ARG VERSION
 ENV VERSION=$VERSION
 
-USER nobody
 WORKDIR /app
 EXPOSE 80
 ENV PORT=80

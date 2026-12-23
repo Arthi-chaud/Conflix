@@ -6,6 +6,7 @@ services:
     command:
       - "--api.insecure=true"
       - "--accesslog=true"
+      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-dev-${PORT}`)"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"

@@ -4,12 +4,12 @@ services:
     image: traefik:v3.8
     restart: "on-failure"
     command:
-      - "--api.insecure=true"
-      - "--accesslog=true"
-      - "--providers.docker.exposedbydefault=false"
       - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-local-${PORT}`)"
       - "--entrypoints.web.address=:80"
       - "--log.level=WARN"
+      - "--global.checknewversion=false"
     ports:
       - 4000:80
     volumes:

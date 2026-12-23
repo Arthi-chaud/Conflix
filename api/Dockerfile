@@ -38,7 +38,6 @@ COPY ./api/migrations /app/migrations
 ARG VERSION
 ENV VERSION=$VERSION
 
-USER nobody
 WORKDIR /app
 EXPOSE 80
 ENV PORT=80
