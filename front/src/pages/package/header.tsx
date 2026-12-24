@@ -158,7 +158,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 					top: { xs: "-15%", [LargeViewBreakpoint]: "-10%" },
 					marginBottom: { xs: "-15%", [LargeViewBreakpoint]: "0%" },
 				},
-				false: {},
+				false: { paddingVertical: theme.gap(4) },
 			},
 		},
 	},
