@@ -13,7 +13,7 @@ COPY ./front/ ./
 RUN yarn run expo export -p web
 
 
-FROM --platform=${TARGETARCH} nginx:1.31.10-alpine AS runner
+FROM --platform=${TARGETARCH} nginx:1.31.11-alpine AS runner
 EXPOSE 80
 COPY <<EOF /etc/nginx/conf.d/default.conf
 server {
