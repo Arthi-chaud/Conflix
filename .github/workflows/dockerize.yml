@@ -1,7 +1,8 @@
 name: Dockerize
-# TODO: Handle tag releases
 on:
   workflow_dispatch:
+  release:
+    types: [published]
   push:
     branches: [main]
   pull_request:
@@ -49,6 +50,7 @@ jobs:
         echo "SHOULD_PUBLISH=$([ "${GITHUB_REF_NAME}" == "main" ] || [ "${GITHUB_REF_TYPE}" == "tag" ] && echo "true" || echo "false")" >> $GITHUB_ENV
     - uses: dorny/paths-filter@v4
       id: filter
+      if: github.event_name != 'release'
       with:
         filters: |
           source_changed:
@@ -93,7 +95,7 @@ jobs:
           type=semver,pattern={{major}}.{{minor}}
     - name: Build and push Images
       uses: docker/build-push-action@v7
-      if: steps.filter.outputs.source_changed == 'true' || github.event_name == 'workflow_dispatch' 
+      if: github.event_name == 'release' || steps.filter.outputs.source_changed == 'true' || github.event_name == 'workflow_dispatch' 
       with:
         context: ./ 
         push: ${{ env.SHOULD_PUBLISH == 'true' }}
