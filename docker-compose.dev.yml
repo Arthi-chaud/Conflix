@@ -6,7 +6,7 @@ services:
     command:
       - "--api.insecure=true"
       - "--accesslog=true"
-      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-dev-${PORT}`)"
+      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-dev`)"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"
@@ -52,6 +52,7 @@ services:
       - "traefik.http.routers.conflix-dev-api.rule=PathPrefix(`/api/`)"
       - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
       - "traefik.http.routers.conflix-dev-api.middlewares=strip-api@docker"
+      - "traefik.scope=conflix-dev"
 
   images:
     init: true
@@ -77,6 +78,7 @@ services:
       - "traefik.http.routers.conflix-dev-images.rule=PathPrefix(`/images/`)"
       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
       - "traefik.http.routers.conflix-dev-images.middlewares=strip-images@docker"
+      - "traefik.scope=conflix-dev"
 
   scanner:
     init: true
@@ -108,6 +110,7 @@ services:
       - "traefik.http.routers.conflix-dev-scanner.rule=PathPrefix(`/scanner/`)"
       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
       - "traefik.http.routers.conflix-dev-scanner.middlewares=strip-scanner@docker"
+      - "traefik.scope=conflix-dev"
 
   matcher:
     init: true
@@ -161,6 +164,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.conflix-dev-front.rule=PathPrefix(`/`)"
+      - "traefik.scope=conflix-dev"
   transcoder:
     image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
     restart: on-failure
@@ -182,6 +186,7 @@ services:
       - "traefik.http.routers.conflix-dev-transcoder.rule=PathPrefix(`/transcoder/`)"
       - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
       - "traefik.http.routers.conflix-dev-transcoder.middlewares=strip-transcoder@docker"
+      - "traefik.scope=conflix-dev"
     depends_on:
       db:
         condition: service_healthy

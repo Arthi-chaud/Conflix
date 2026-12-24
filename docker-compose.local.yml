@@ -6,7 +6,7 @@ services:
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
-      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-local-${PORT}`)"
+      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-local`)"
       - "--entrypoints.web.address=:80"
       - "--log.level=WARN"
       - "--global.checknewversion=false"
@@ -44,6 +44,7 @@ services:
       - "traefik.http.routers.conflix-local-api.rule=PathPrefix(`/api/`)"
       - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
       - "traefik.http.routers.conflix-local-api.middlewares=strip-api@docker"
+      - "traefik.scope=conflix-local"
 
   images:
     restart: "unless-stopped"
@@ -62,6 +63,7 @@ services:
       - "traefik.http.routers.conflix-local-images.rule=PathPrefix(`/images/`)"
       - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
       - "traefik.http.routers.conflix-local-images.middlewares=strip-images@docker"
+      - "traefik.scope=conflix-local"
 
   scanner:
     restart: "unless-stopped"
@@ -87,6 +89,7 @@ services:
       - "traefik.http.routers.conflix-local-scanner.rule=PathPrefix(`/scanner/`)"
       - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
       - "traefik.http.routers.conflix-local-scanner.middlewares=strip-scanner@docker"
+      - "traefik.scope=conflix-local"
 
   matcher:
     restart: "unless-stopped"
@@ -120,6 +123,8 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.conflix-local-front.rule=PathPrefix(`/`)"
+      - "traefik.scope=conflix-local"
+
   transcoder:
     image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
     restart: unless-stopped
@@ -141,6 +146,7 @@ services:
       - "traefik.http.routers.conflix-local-transcoder.rule=PathPrefix(`/transcoder/`)"
       - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
       - "traefik.http.routers.conflix-local-transcoder.middlewares=strip-transcoder@docker"
+      - "traefik.scope=conflix-local"
     depends_on:
       db:
         condition: service_healthy
@@ -164,7 +170,7 @@ services:
       retries: 20
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-#
+
 volumes:
   rabbitmq_data:
   transcoder_cache:
