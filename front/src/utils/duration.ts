@@ -4,7 +4,9 @@ export const formatMovieDuration = (seconds: number) => {
 		const minutes = (seconds - hours * 3600) % 60;
 		return `${hours}h${minutes}`;
 	}
-	return `${Math.floor(seconds / 60)} min`;
+	if (seconds >= 60) return `${Math.floor(seconds / 60)} min`;
+
+	return `${Math.floor(seconds)}s`;
 };
 
 export const formatProgress = (seconds: number) => {
