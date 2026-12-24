@@ -80,7 +80,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       mq:
-        image: rabbitmq:4.3.6-alpine
+        image: rabbitmq:4.4.1-alpine
         ports:
           - 5672:5672
         env:

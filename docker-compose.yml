@@ -149,7 +149,7 @@ services:
       retries: 10
 
   mq:
-    image: rabbitmq:4.3.6-alpine
+    image: rabbitmq:4.4.1-alpine
     environment:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
