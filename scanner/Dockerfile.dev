@@ -7,7 +7,7 @@ RUN apt update -y && apt install --no-install-recommends -y \
     liblzma-dev 
 
 # TODO: Bump debian to be able to get ffmpeg v7 ootb
-COPY --from=mwader/static-ffmpeg:7.1 /ffmpeg /ffprobe /usr/local/bin/
+COPY --from=mwader/static-ffmpeg:9.1 /ffmpeg /ffprobe /usr/local/bin/
 
 WORKDIR /app
 

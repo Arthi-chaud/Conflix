@@ -30,7 +30,7 @@ RUN apt-get update && \
 	apt install --no-install-recommends -y curl libpcre3-dev
 
 RUN mkdir -p /app
-COPY --from=mwader/static-ffmpeg:7.1 /ffmpeg /ffprobe /usr/local/bin/
+COPY --from=mwader/static-ffmpeg:9.1 /ffmpeg /ffprobe /usr/local/bin/
 COPY --from=builder --chmod=0755 /out/scanner /app/scanner
 
 ARG VERSION
