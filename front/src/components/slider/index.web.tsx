@@ -38,38 +38,41 @@ export const Slider = (props: Props) => {
 
 					{!!props.maxValue && (
 						<View style={styles.marks}>
-							{props.marks.map(([s, m], i) =>
-								Math.ceil(m) ? (
-									<TooltipRoot key={m}>
-										<TooltipTrigger
-											style={{
-												all: "unset",
-												height: "100%",
-												width:
-													i < props.marks.length - 1
-														? `${(100 * (props.marks[i + 1][1] - m)) / props.maxValue}%`
-														: "auto",
-												flex: i === props.marks.length - 1 ? 1 : undefined,
-											}}
-										>
-											<View
-												style={[
-													styles.mark,
-													props.value >= m && { borderColor: "black" },
-												]}
-											/>
-										</TooltipTrigger>
-										<TooltipPortal>
-											<TooltipContent sideOffset={8}>
-												<View style={styles.tooltipContainer}>
-													<Text content={s} />
-												</View>
-												<TooltipArrow style={styles.tooltipArrow} />
-											</TooltipContent>
-										</TooltipPortal>
-									</TooltipRoot>
-								) : null,
-							)}
+							{props.marks.map(([s, m], i) => (
+								<TooltipRoot key={m}>
+									<TooltipTrigger
+										style={{
+											all: "unset",
+											height: "100%",
+											width:
+												i < props.marks.length - 1
+													? `${(100 * (props.marks[i + 1][1] - m)) / props.maxValue}%`
+													: "auto",
+											flex: i === props.marks.length - 1 ? 1 : undefined,
+										}}
+									>
+										<View
+											style={[
+												styles.mark,
+												props.value >= m && {
+													borderColor: "black",
+												},
+												Math.ceil(m) === 0 && {
+													borderColor: "transparent",
+												},
+											]}
+										/>
+									</TooltipTrigger>
+									<TooltipPortal>
+										<TooltipContent sideOffset={8}>
+											<View style={styles.tooltipContainer}>
+												<Text content={s} />
+											</View>
+											<TooltipArrow style={styles.tooltipArrow} />
+										</TooltipContent>
+									</TooltipPortal>
+								</TooltipRoot>
+							))}
 						</View>
 					)}
 				</SliderTrack>
