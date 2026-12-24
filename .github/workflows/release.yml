@@ -1,0 +1,29 @@
+name: Release
+on:
+  release:
+    types: [published]
+
+jobs:
+  release:
+    name: Push artefacts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set Tag env var
+        run: |
+          VERSION=${{ github.event.release.tag_name }}
+          sed "s/TAG=/TAG=$VERSION/" -i .env.example
+      - name: Rename dotenvs
+        run: |
+          mv .env.example env.example
+          mv .env.path env.path
+      - name: Upload release artifacts
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            ./docker-compose.yml
+            ./env.example
+            ./env.path
