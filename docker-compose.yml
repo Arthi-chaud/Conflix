@@ -1,0 +1,166 @@
+name: conflix
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: "on-failure"
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.constraints=Label(`traefik.scope`, `conflix-${PORT}`)"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=WARN"
+      - "--global.checknewversion=false"
+    ports:
+      - ${PORT}:80
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  api:
+    init: true
+    restart: "unless-stopped"
+    image: arthichaud/conflix-api:${TAG}
+    depends_on:
+      db:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: db
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_HOST: mq 
+      IMG_DIR: /app/data/img
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 3s
+      timeout: 3s
+      retries: 10 
+    volumes:
+      - ${IMG_DIR}:/app/data/img
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-api.rule=PathPrefix(`/api/`)"
+      - "traefik.http.middlewares.strip-api.stripprefix.prefixes=/api"
+      - "traefik.http.routers.conflix-api.middlewares=strip-api@docker"
+      - "traefik.scope=conflix-${PORT}"
+
+  images:
+    init: true
+    restart: "unless-stopped"
+    image: arthichaud/conflix-images:${TAG}
+    environment:
+      IMG_DIR: /app/data/img
+    volumes:
+      - ${IMG_DIR}:/app/data/img
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-images.rule=PathPrefix(`/images/`)"
+      - "traefik.http.middlewares.strip-images.stripprefix.prefixes=/images"
+      - "traefik.http.routers.conflix-images.middlewares=strip-images@docker"
+      - "traefik.scope=conflix-${PORT}"
+
+  scanner:
+    init: true
+    restart: "unless-stopped"
+    image: arthichaud/conflix-scanner:${TAG}
+    environment:
+      API_URL: "http://api"
+      LIBRARY_ROOT: /videos/
+    env_file: .env.path
+    volumes:
+      - ${LIBRARY_ROOT}:/videos:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-scanner.rule=PathPrefix(`/scanner/`)"
+      - "traefik.http.middlewares.strip-scanner.stripprefix.prefixes=/scanner"
+      - "traefik.http.routers.conflix-scanner.middlewares=strip-scanner@docker"
+      - "traefik.scope=conflix-${PORT}"
+
+  matcher:
+    init: true
+    restart: "unless-stopped"
+    image: arthichaud/conflix-matcher:${TAG}
+    environment:
+      API_URL: "http://api"
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_HOST: mq
+      DISCOGS_API_KEY: ${DISCOGS_API_KEY}
+      TMDB_API_KEY: ${TMDB_API_KEY}
+    depends_on:
+      api:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=false"
+
+
+  front:
+    restart: "unless-stopped"
+    image: arthichaud/conflix-front:${TAG}
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-front.rule=PathPrefix(`/`)"
+      - "traefik.scope=conflix-${PORT}"
+
+  transcoder:
+    image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
+    restart: unless-stopped
+    cpus: 1
+    expose:
+      - 7666
+    environment:
+      - GOCODER_SAFE_PATH=/videos
+      - PGUSER=${POSTGRES_USER}
+      - PGPASSWORD=${POSTGRES_PASSWORD}
+      - PGDATABASE=${POSTGRES_DB}
+      - PGHOST=db
+      - PGPORT=5432
+    volumes:
+      - ${LIBRARY_ROOT}:/videos:ro
+      - transcoder_cache:/cache
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.conflix-transcoder.rule=PathPrefix(`/transcoder/`)"
+      - "traefik.http.middlewares.strip-transcoder.stripprefix.prefixes=/transcoder"
+      - "traefik.http.routers.conflix-transcoder.middlewares=strip-transcoder@docker"
+      - "traefik.scope=conflix-${PORT}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:alpine3.22
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mq:
+    image: rabbitmq:4.3.6-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  rabbitmq_data:
+  transcoder_cache:
