@@ -1,5 +1,5 @@
 #NOTE: Build me using the root of the repo as context
-FROM haskell:9.10.3-slim-bookworm AS builder
+FROM haskell:9.12.2-slim-bookworm AS builder
 
 RUN apt-get update && \
 	apt install --no-install-recommends -y \
