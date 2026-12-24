@@ -53,8 +53,12 @@ export const Header = ({
 					<Image image={p?.poster} containerRatio="poster" quality="original" />
 				</View>
 				<View style={styles.textContainer}>
-					<Text content={p?.name} variant="title" />
-					<Text content={p?.artist.name} variant="secondaryTitle" />
+					<Text content={p?.name} variant="title" style={styles.text} />
+					<Text
+						content={p?.artist.name}
+						variant="secondaryTitle"
+						style={styles.text}
+					/>
 					{(p?.metadata.rating !== null ||
 						!!p?.releaseDate ||
 						stats.duration !== null) && (
@@ -172,6 +176,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 		justifyContent: "center",
 		gap: { xs: theme.gap(2), [LargeViewBreakpoint]: theme.gap(5) },
 	},
+	text: { textAlign: "center" },
 	gradientMask: { flex: 1 },
 	stats: { flexDirection: "row", alignItems: "center", gap: theme.gap(0.75) },
 }));
