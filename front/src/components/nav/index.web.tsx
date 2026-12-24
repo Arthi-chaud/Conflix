@@ -20,9 +20,11 @@ export const NavigationBar = () => {
 		<View style={styles.root}>
 			<View style={styles.content}>
 				<View style={[styles.group, styles.leading]}>
-					<Pressable style={styles.icon} href="/">
-						<Text variant="secondaryTitle" content="Conflix" />
-					</Pressable>
+					<View>
+						<Pressable href="/">
+							<Text variant="secondaryTitle" content="Conflix" />
+						</Pressable>
+					</View>
 					<Divider v />
 					<NavigationItem
 						icon={Artists}
