@@ -1,0 +1,74 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": [
+		"config:recommended",
+		"group:monorepos"
+	],
+	"labels": [
+		"dependencies",
+		"release-note-ignore"
+	],
+	"minimumReleaseAge": "10 days",
+	"separateMinorPatch": false,
+	"prHourlyLimit": 5,
+	"prConcurrentLimit": 15,
+	"packageRules": [
+		{
+			"matchDatasources": [
+				"docker"
+			],
+			"allowedVersions": "3.14",
+			"matchPackageNames": [
+				"/postgres/"
+			]
+		},
+		{
+			"matchPackageNames": [
+				"/^expo$/",
+				"/expo-/",
+				"/@expo\//",
+				"/babel-preset-expo/",
+				"/eas-cli/"
+			],
+			"groupName": "expo",
+			"schedule": [
+				"* * 1 * *"
+			]
+		},
+		{
+			"matchPackageNames": [
+				"/^i18next$/",
+				"/^react-i18next$/"
+			],
+			"groupName": "i18next",
+			"schedule": [
+				"* * 1 * *"
+			]
+		},
+		{
+			"matchPackageNames": [
+				"/@tanstack\//"
+			],
+			"groupName": "react-query",
+			"schedule": [
+				"* * 1 * *"
+			]
+		},
+		{
+			"matchPackageNames": [
+				"/^react-native$/",
+			],
+			"groupName": "react-native",
+			"enabled": false
+		},
+		{
+			"matchPackageNames": [
+				"/^react-native-worklets$/",
+				"/^react-native-reanimated$/",
+			],
+			"groupName": "reanimated",
+			"enabled": true
+		}
+	],
+	"postUpdateOptions": []
+}
