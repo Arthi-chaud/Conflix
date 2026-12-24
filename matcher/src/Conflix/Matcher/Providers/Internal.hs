@@ -17,7 +17,7 @@ readProviderToggleEnvVar ::
     String ->
     IO Bool
 readProviderToggleEnvVar envVarPrefix =
-    getEnvDefault (envVarPrefix <> "_ENABLE") "1" <&> (\s -> s == "0" || null s)
+    getEnvDefault (envVarPrefix <> "_ENABLE") "1" <&> (\s -> not (s == "0" || null s))
 
 {-# INLINE logProviderEnabled #-}
 logProviderEnabled :: T.Text -> Bool -> Logger -> IO ()
