@@ -159,7 +159,7 @@ const Player = (props: Props) => {
 			store.set(requestedProgressAtom, null);
 			store.set(progressAtom, null);
 		};
-	}, [video]);
+	}, [video?.file.id]);
 	useEffect(() => {
 		if (requestedProgress !== null) {
 			playerHandle.seekTo(requestedProgress);
