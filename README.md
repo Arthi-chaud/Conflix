@@ -1,14 +1,14 @@
-# 📀 Conflix
 
-Your self-hosted streaming platform for concert movies and music-related videos!
-
-> [!WARNING]
-> This project is still a work-in-progress. It is not ready for production use!
+# **<div align="center" style="display: flex; justify-content: center; align-items: center;">📀 Conflix</div>**
 
 <div align="center">
-<img height="500" src="https://github.com/user-attachments/assets/f8a96f73-2864-4d75-8bb2-eea1606a46f7" />
-<img height="500" src="https://github.com/user-attachments/assets/db2c2af4-4e3e-46e4-9d3c-134e0a6e9330" />
+Your self-hosted streaming platform for concert movies and music-related videos!
 </div>
+
+**<div align="center">[Features](#star-features) • [Wiki](https://github.com/Arthi-chaud/Conflix/wiki) • [Screenshots](#camera-screenshots)</div>**
+
+<img width="1920" height="890" alt="2" src="https://github.com/user-attachments/assets/1e836bc2-69f8-4005-af6a-b18ee61f8f88" />
+
 
 # :star: Features
 
@@ -25,9 +25,22 @@ Your self-hosted streaming platform for concert movies and music-related videos!
 - Parse base metadata from path
 - Extract embedded chapters
 
+# :camera: Screenshots
+
+<details>
+<summary>Expand me to see screenshots</summary>
+
+<img width="1344" height="910"  src="https://github.com/user-attachments/assets/c07a5b00-8a13-46aa-b1fd-ce28c4052e0d" />
+<img width="1045" height="825"  src="https://github.com/user-attachments/assets/9f0e4b53-3358-48b2-9cd5-c6d051a7372b" />
+<img width="612" height="1422"  src="https://github.com/user-attachments/assets/94747904-6a46-4988-99c3-7b906485f5a4" />
+<img width="617" height="1732"  src="https://github.com/user-attachments/assets/d4033205-77fe-4bb2-bfb6-302c21f6cc8d" />
+<img width="1536" height="833"  src="https://github.com/user-attachments/assets/cbc81f2c-490d-4a54-92db-171788350aaf" />
+</details>
+
+
 # :open_book: Documentation
 
-The project is still in active development. Documentation will be published along with the first release (coming soon!)
+You can find the setup instructions [here](https://github.com/Arthi-chaud/Conflix/wiki)
 
 # :robot: AI Notice
 
