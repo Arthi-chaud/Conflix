@@ -2,7 +2,7 @@ name: conflix-dev
 services:
   traefik:
     image: traefik:v3.8
-    restart: "on-failure"
+    restart: "unless-stopped"
     command:
       - "--api.insecure=true"
       - "--accesslog=true"
@@ -18,7 +18,7 @@ services:
 
   api:
     init: true
-    restart: "on-failure"
+    restart: "unless-stopped"
     build:
       context: ./api
       dockerfile: Dockerfile.dev
@@ -56,7 +56,7 @@ services:
 
   images:
     init: true
-    restart: "on-failure"
+    restart: "unless-stopped"
     build:
       context: ./images
       dockerfile: Dockerfile.dev
@@ -82,7 +82,7 @@ services:
 
   scanner:
     init: true
-    restart: "on-failure"
+    restart: "unless-stopped"
     build:
       context: ./scanner
       dockerfile: Dockerfile.dev
@@ -114,7 +114,7 @@ services:
 
   matcher:
     init: true
-    restart: "on-failure"
+    restart: "unless-stopped"
     build:
       context: ./matcher
       dockerfile: Dockerfile.dev
@@ -141,7 +141,7 @@ services:
 
   front:
     init: true
-    restart: "on-failure"
+    restart: "unless-stopped"
     build:
       context: ./front
       dockerfile: Dockerfile.dev
@@ -167,7 +167,7 @@ services:
       - "traefik.scope=conflix-dev"
   transcoder:
     image: ghcr.io/zoriya/kyoo_transcoder:5.4.0
-    restart: on-failure
+    restart: "unless-stopped"
     cpus: 1
     expose:
       - 7666

@@ -2,7 +2,7 @@ name: conflix-local
 services:
   traefik:
     image: traefik:v3.8
-    restart: "on-failure"
+    restart: "unless-stopped"
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
