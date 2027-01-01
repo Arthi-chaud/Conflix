@@ -2,7 +2,7 @@
 **/dist-newstyle
 **/dist
 **/node_modules
-**/ios
+**/.yarn
 **/Dockerfile*
 **/*.cabal*
 **/android

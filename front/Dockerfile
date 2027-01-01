@@ -9,7 +9,7 @@ COPY ./front/.yarnrc.yml ./front/*.lock  ./
 COPY ./front/package.json ./
 RUN yarn install
 
-COPY ./front/ ./
+COPY ./front/app.config.ts ./front/assets ./front/babel.config.js ./front/index.ts ./front/src ./front/translations ./front/tsconfig.json ./
 RUN yarn run expo export -p web
 
 
